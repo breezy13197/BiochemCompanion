@@ -118,13 +118,20 @@ function checkTopic(name, allIds, topicIds) {
   if (ctx.TOPIC_ID !== undefined && ctx.TOPIC_ID !== name)
     problem(t, `TOPIC_ID is '${ctx.TOPIC_ID}' but the file is banks/${name}.js. They must match, or saved progress and the hub get mixed up.`);
 
-  const POOL = Array.isArray(ctx.POOL) ? ctx.POOL : [];
-  const CHECKPOINTS = ctx.CHECKPOINTS && typeof ctx.CHECKPOINTS === 'object' ? ctx.CHECKPOINTS : {};
+  /* Wrong shapes break the page, so report them before falling back to empty lists. */
+  if (ctx.POOL !== undefined && !Array.isArray(ctx.POOL)) problem(t, 'POOL must be a list in square brackets [ ... ].');
+  if (ctx.CARDS !== undefined && !Array.isArray(ctx.CARDS)) problem(t, 'CARDS must be a list in square brackets [ ... ]. The flashcards will not work.');
+  if (ctx.CHECKPOINTS !== undefined && (!ctx.CHECKPOINTS || typeof ctx.CHECKPOINTS !== 'object' || Array.isArray(ctx.CHECKPOINTS)))
+    problem(t, 'CHECKPOINTS must be a set of entries in curly braces { ... }.');
+  const RAW_POOL = Array.isArray(ctx.POOL) ? ctx.POOL : [];
+  const CHECKPOINTS = ctx.CHECKPOINTS && typeof ctx.CHECKPOINTS === 'object' && !Array.isArray(ctx.CHECKPOINTS) ? ctx.CHECKPOINTS : {};
   const CARDS = Array.isArray(ctx.CARDS) ? ctx.CARDS : [];
+  /* Later checks only look at real question objects; broken entries are reported below. */
+  const POOL = RAW_POOL.filter((q) => q && typeof q === 'object');
 
   /* quiz questions */
   const localIds = {};
-  POOL.forEach((q, i) => {
+  RAW_POOL.forEach((q, i) => {
     const label = `Question ${q && q.id ? q.id : '#' + (i + 1) + ' in POOL'}`;
     if (!q || typeof q !== 'object') { problem(t, `${label}: is not a question object.`); return; }
     POOL_FIELDS.filter((f) => f !== 'options' && f !== 'answer' && f !== 'why')
@@ -137,7 +144,12 @@ function checkTopic(name, allIds, topicIds) {
     if (q.id) {
       if (localIds[q.id]) problem(t, `${label}: this ID is used twice in this bank. IDs must be unique and permanent.`);
       localIds[q.id] = true;
-      if (allIds[q.id] && allIds[q.id] !== name) problem(t, `${label}: the same ID is also used in banks/${allIds[q.id]}.js.`);
+      const other = allIds[q.id];
+      if (other && other !== name) {
+        /* Report against both banks, so checking either one on its own still shows it. */
+        problem(t, `${label}: the same ID is also used in banks/${other}.js.`);
+        problem(other, `Question ${q.id}: the same ID is also used in banks/${name}.js.`);
+      }
       allIds[q.id] = name;
     }
     if (isHub && q.m && !topicIds.includes(q.m))
@@ -271,7 +283,10 @@ function main() {
   const topicIds = topics.filter((x) => x !== 'hub');
   const allIds = {};
   /* Always load every bank so cross-bank duplicate IDs are caught, but only report the one asked for. */
-  topics.forEach((t) => checkTopic(t, allIds, topicIds));
+  topics.forEach((t) => {
+    try { checkTopic(t, allIds, topicIds); }
+    catch (e) { problem(t, `The checker could not finish this bank (${e.message}). Something in it has an unexpected shape; please ask Claude to look.`); }
+  });
 
   const shown = want ? [want] : topics;
   let nP = 0, nW = 0;
