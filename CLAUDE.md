@@ -129,6 +129,18 @@ In this cloud environment Chromium is already installed. Do not run
 `playwright install`. After changing a page, at minimum run its tests in the
 `iphone` and `chromium-desktop` projects.
 
+## Reviewers (subagents)
+
+Two read-only reviewers live in `.claude/agents/`. They report problems; they
+never edit files.
+
+- **question-reviewer**: checks quiz questions and checkpoints for correct
+  answer keys, fair item writing and American spelling. Use it after questions
+  are written or edited.
+- **ios-reviewer**: checks pages and shared scripts for problems that only
+  show up on iPhones and iPads. Use it after a page, activity or shared script
+  changes.
+
 ## Housekeeping
 
 - `node_modules/`, `test-results/` and `playwright-report/` are generated and
