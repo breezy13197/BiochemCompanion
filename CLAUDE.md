@@ -116,7 +116,15 @@ npm run test:chrome         # the "known good" comparison
 npx playwright test --project=iphone -g "enzymes.html"   # one page
 ```
 
-After a run, `test-results/SUMMARY.txt` lists every failure in plain text.
+**After editing any bank, manifest, or a page's checkpoints**, run the bank
+checker (the `/check-bank` skill). It takes a second and catches files that won't
+load, answers pointing at missing options, reused IDs and similar mistakes:
+
+```bash
+npm run check-banks
+```
+
+After a test run, `test-results/SUMMARY.txt` lists every failure in plain text.
 In this cloud environment Chromium is already installed. Do not run
 `playwright install`. After changing a page, at minimum run its tests in the
 `iphone` and `chromium-desktop` projects.
