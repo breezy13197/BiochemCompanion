@@ -172,7 +172,7 @@ function checkTopic(name, allIds, topicIds) {
     const label = `Checkpoint ${k}`;
     if (!c || typeof c !== 'object') { problem(t, `${label}: is not a checkpoint object.`); return; }
     const unknown = Object.keys(c).filter((f) => !CHECK_FIELDS.includes(f));
-    if (unknown.length) warn(t, `${label}: has unrecognized field(s) ${unknown.join(', ')}.`);
+    if (unknown.length) warn(t, `${label}: has unrecognized field(s) ${unknown.join(', ')} (typo? BankBridge will drop them).`);
     checkChoices(t, label, c);
   });
 
@@ -186,7 +186,7 @@ function checkTopic(name, allIds, topicIds) {
     if (!isText(c.t)) problem(t, `${label}: front of card ("t") is blank.`);
     if (!isText(c.d)) problem(t, `${label}: back of card ("d") is blank.`);
     const unknown = Object.keys(c).filter((f) => !CARD_FIELDS.includes(f));
-    if (unknown.length) warn(t, `${label}: has unrecognized field(s) ${unknown.join(', ')}.`);
+    if (unknown.length) warn(t, `${label}: has unrecognized field(s) ${unknown.join(', ')} (typo? BankBridge will drop them).`);
   });
 
   if (isHub) return;
