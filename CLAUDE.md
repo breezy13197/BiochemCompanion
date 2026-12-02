@@ -129,6 +129,14 @@ In this cloud environment Chromium is already installed. Do not run
 `playwright install`. After changing a page, at minimum run its tests in the
 `iphone` and `chromium-desktop` projects.
 
+## Automatic checks on GitHub (CI)
+
+`.github/workflows/checks.yml` runs on every pull request and every change to
+`main`: the bank checker, plus the full browser tests in the simulated `iphone`
+and in `chromium-desktop`. The plain-text failure list appears on each run's
+Summary page on GitHub; screenshots are under its Artifacts. A red check on a
+pull request needs fixing (or explaining) before merging.
+
 ## Automatic bank guard (hook)
 
 `.claude/settings.json` runs `.claude/hooks/bank-guard.js` after every edit.

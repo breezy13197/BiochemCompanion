@@ -1,0 +1,86 @@
+# ============================================================
+# Automatic checks (CI)
+#
+# What this does, in plain terms:
+# Every time a pull request is opened or updated, and every time
+# something lands on main, GitHub runs these checks on its own
+# computers and shows a green tick or red cross on the pull request.
+#
+#   1. Bank checker: checks every question bank for mistakes (seconds).
+#   2. Browser tests: runs the full test suite in a simulated iPhone
+#      (Apple's WebKit engine) and in desktop Chrome, side by side
+#      (about 5–8 minutes).
+#
+# When something fails, open the failed check on GitHub. The plain-text
+# failure list (the same as test-results/SUMMARY.txt) is shown on the
+# run's "Summary" page, and screenshots and the full report can be
+# downloaded from the "Artifacts" section at the bottom of that page.
+# ============================================================
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:        # lets you start a run by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  bank-check:
+    name: Question bank checker
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check every question bank
+        run: node .claude/skills/check-bank/check-bank.js
+
+  browser-tests:
+    name: Browser tests (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false      # if one browser fails, still finish the other so you can compare
+      matrix:
+        include:
+          - project: iphone
+            browser: webkit
+          - project: chromium-desktop
+            browser: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install the testing tool
+        run: npm ci
+      - name: Install the test browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run the tests
+        run: npx playwright test --project=${{ matrix.project }} --trace off
+      - name: Show the failure list on the Summary page
+        if: always()
+        run: |
+          echo "## ${{ matrix.project }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f test-results/SUMMARY.txt ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat test-results/SUMMARY.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No summary file was written (the tests may not have started)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save screenshots and the full report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ matrix.project }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
