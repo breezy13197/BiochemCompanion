@@ -1,0 +1,130 @@
+# Biochem Companion — notes for Claude
+
+## About the owner
+
+The owner teaches biochemistry (course PHA3134) and is not a programmer.
+When explaining anything, giving instructions, or writing READMEs:
+
+- Use plain language. Say what each step does and why it is needed.
+- Use American English (color, not colour). Older code comments use British
+  spelling; leave them alone unless you are already editing that line.
+- Put any command the owner should run in its own code block.
+
+## What this project is
+
+A set of study websites for students. Each topic is a "companion" page with
+modules, "Can you predict it?" checkpoints, activities, flashcards, module
+quizzes and a final exam. `index.html` is the **Study Hub**, which collects
+progress and questions from every companion.
+
+There is no build step and no framework. The pages are plain HTML, CSS and
+JavaScript, loaded directly by the browser (even opened as local files).
+Student progress is saved in the browser (`localStorage`) only.
+
+Companions (each `TOPIC_ID` matches its file name):
+`enzymes`, `aminoacids`, `hemoglobin`, `signaling`, `nucleotides`, `glycogen`,
+`cac`, `oxphos`, `aametabolism`, `integration`.
+
+## Where things live
+
+| Path | What it holds |
+|---|---|
+| `<topic>.html` | One companion: page layout, figures, and that topic's own activity code (inline `<script>`). |
+| `index.html` | The Study Hub. Loads every bank and manifest. |
+| `banks/<topic>.js` | Question bank: `TOPIC_ID`, `TOPIC_TITLE`, `CHECKPOINTS`, `CARDS`, `POOL`. Content only. |
+| `banks/<topic>.manifest.js` | `MANIFEST`: module/section layout, which checkpoints gate each section, colors, summaries. |
+| `banks/hub.js` | Cross-topic questions owned by the hub (`HUB-001`…). Has no manifest. |
+| `shared/engine.js` | Navigation, gating, quizzes, exam. Knows nothing about any one topic. |
+| `shared/storage.js` | Defines `state` and saving. Must survive storage being blocked. |
+| `shared/helpers.js` | `el()`, `shuffle()`, `order()`. |
+| `shared/home.js`, `shared/hero-art.js` | Each companion's Home page and its line drawing. |
+| `shared/menu.js` | Mobile "Menu" button. |
+| `shared/styles.css` | Shared styles. |
+| `img/` | Images. `img/aa/` holds amino acid structures (see its README). |
+| `tests/` | Browser tests (Playwright). `tests/README.md` explains them for the owner. |
+
+## Rules that are easy to break
+
+### The manifest is the single source of truth for layout
+Companion pages build `MODULES`, `FLOW`, `SECTION_REQ` and so on from
+`MANIFEST` when they load. To change modules or sections, edit
+`banks/<topic>.manifest.js`. Do not hand-type those lists into the page.
+(Some manifest header comments still say "keep this in sync with the page".
+That is out of date: the page now reads the manifest.)
+
+### Bank files are rewritten by BankBridge
+The owner edits question banks with a separate tool called **BankBridge**.
+It rewrites `banks/<topic>.js` from scratch and keeps only the fields it
+knows about. So:
+- Keep bank files as pure data: no functions, no DOM code, no extra top-level variables.
+- Do not add new fields or new top-level variables to a bank file. They will be
+  silently deleted. Put structure in the manifest, and page behavior in the page.
+- Keep the existing field names and shape (`id`, `m`, `area`, `level`, `stem`,
+  `options`, `answer`, `why`, …). `answer` is the index of the correct option.
+
+### Question IDs are permanent
+IDs such as `ENZ-001`, checkpoint keys such as `c1b`, and `HUB-001` are saved
+in students' progress and flags. Never renumber, reuse or recycle an ID, even
+when a question is retired. New questions get the next unused number.
+In `banks/hub.js`, `m` must exactly match a companion's `TOPIC_ID`.
+
+### Script load order matters
+In each companion page the scripts load in this order (see the header of
+`shared/engine.js`):
+
+1. `banks/<topic>.js`
+2. `banks/<topic>.manifest.js`
+3. `shared/storage.js`
+4. `shared/helpers.js`
+5. the page's own inline content script
+6. `shared/hero-art.js`, then `shared/home.js`
+7. `shared/engine.js`
+8. `shared/menu.js` (always last)
+
+When adding a new companion, copy this order exactly. Also add its bank and
+manifest to `index.html` (followed by `HUB.capture('<topic>')`) and to the list
+of valid `m` values in `banks/hub.js`.
+
+### iPhones and iPads come first
+The main known problem is pages working on a PC but not on iOS. Every browser on
+an iPhone uses Apple's WebKit engine. So:
+- Avoid JavaScript or CSS features Safari/WebKit lacks or handles differently.
+  The existing code deliberately uses older, widely supported syntax (`var`,
+  `function`). Match that style.
+- Drag-and-drop must work with touch, not only a mouse.
+- Nothing may be wider than a phone screen (no sideways scrolling).
+- Pages must still work when `localStorage` is blocked (iPhone Private
+  Browsing). Always use `state` / `storageWorks` from `shared/storage.js`;
+  never touch `localStorage` directly without a `try`/`catch`.
+- New drag activities: add their drop-area CSS class to `DROP_ZONES` near the
+  top of `tests/compat.spec.js`, or the drag test will skip them.
+
+### Leave students' progress alone
+Do not change the storage key format (`companion.<topic>.v1`) or remove fields
+from `state`. Students would lose their saved progress.
+
+## Testing
+
+The tests open every page in desktop Chrome, Firefox and Safari, plus a
+simulated iPhone, iPad and Android phone, and click through everything.
+The tests start their own small web server.
+
+```bash
+npm test                    # every browser (slow, ~4–5 min per browser)
+npm run test:iphone         # just the simulated iPhone
+npm run test:chrome         # the "known good" comparison
+npx playwright test --project=iphone -g "enzymes.html"   # one page
+```
+
+After a run, `test-results/SUMMARY.txt` lists every failure in plain text.
+In this cloud environment Chromium is already installed. Do not run
+`playwright install`. After changing a page, at minimum run its tests in the
+`iphone` and `chromium-desktop` projects.
+
+## Housekeeping
+
+- `node_modules/`, `test-results/` and `playwright-report/` are generated and
+  ignored by git. Never commit them.
+- Scientific content (stems, options, `why` explanations) should be accurate and
+  current. When changing it, check claims against reliable sources (PubMed is
+  available).
