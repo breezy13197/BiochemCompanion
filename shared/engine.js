@@ -434,11 +434,16 @@ function buildDeck(){
   fcList=fcDeck==='course'?CARDS.slice():fcDeck==='mine'?mine:CARDS.concat(mine);
   if(fcIdx>=fcList.length)fcIdx=Math.max(0,fcList.length-1);
 }
+/* A flipped card waits 250 ms for the flip-back before its text changes.
+   fcPaintSeq makes sure only the newest paint lands, so a quick double
+   tap on Next (or a deck switch) can't leave an older card on screen. */
+var fcPaintSeq=0;
 function paintCard(){
   var wasFlipped=fcCard.classList.contains('flipped');
   fcCard.classList.remove('flipped');
-  var c=fcList[fcIdx];
+  var c=fcList[fcIdx],seq=++fcPaintSeq;
   setTimeout(function(){
+    if(seq!==fcPaintSeq)return;
     document.getElementById('fcFront').textContent=c?c.t:'You haven’t made any cards yet';
     document.getElementById('fcBack').textContent=c?c.d:
       'Write one in “Make your own flashcard” below and it will show up here.';
