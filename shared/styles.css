@@ -227,7 +227,7 @@ tbody tr:last-child td{border-bottom:0}
 .fc-stage{perspective:1200px;margin:18px 0 10px}
 .fc{position:relative;height:215px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
 .fc.flipped{transform:rotateY(180deg)}
-.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r-md);
+.fc-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:var(--r-md);
   display:grid;place-items:center;text-align:center;padding:26px}
 .fc-front{background:linear-gradient(140deg,#EDF9F4,#E2F2FB);border:1px solid var(--green-line)}
 .fc-back{background:#fff;border:1px solid var(--line);transform:rotateY(180deg)}
@@ -237,7 +237,7 @@ tbody tr:last-child td{border-bottom:0}
 .fc-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .fc-count{font-size:.85rem;color:var(--ink-soft)}
 /* Long student-written text scrolls inside the card instead of spilling out */
-.fc-face>div{width:100%;max-height:100%;overflow-y:auto;min-width:0;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word}
+.fc-face>div{width:100%;max-height:100%;overflow-y:auto;min-width:0;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .fc-decks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .fc-deck-btn{min-height:44px;padding:8px 14px;font-size:.86rem}
 .fc-mine{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;

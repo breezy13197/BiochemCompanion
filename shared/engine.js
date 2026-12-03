@@ -385,7 +385,8 @@ fcMake.innerHTML=
   '<p class="caption fc-make-intro">Writing a card is practice in itself: putting an idea into your own '+
   'words shows you whether you really understand it. Good cards ask one thing each, and the back should '+
   'be short enough to say out loud. Your cards are saved in this browser with the rest of your progress, '+
-  'and are included when you download a backup from the Study Hub.</p>'+
+  'and are included when you download a backup from the Study Hub. In a private or incognito '+
+  'window, everything is erased when you close it, so use a normal window for cards you want to keep.</p>'+
   (storageWorks?'':'<p class="fc-warn">This browser is not letting the page save (for example, Private '+
   'Browsing on an iPhone). You can still make cards, but they will disappear when you close this page.</p>')+
   '<label class="fc-label" for="fcNewFront">Front: a term or a question</label>'+
