@@ -427,7 +427,7 @@ body.on-home .topbar{display:none}
 .ch-rows{display:grid;gap:14px}
 .ch-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(70px,1fr) auto;align-items:center;gap:6px 14px}
 .ch-row-name{display:flex;flex-direction:column;min-width:0}
-.ch-row-name b{font-size:.92rem;font-weight:650;overflow-wrap:anywhere}
+.ch-row-name b{font-size:.92rem;font-weight:650;word-wrap:break-word;overflow-wrap:anywhere}
 .ch-row-name span{font-size:.78rem;color:var(--ink-soft)}
 .ch-row-val{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:.88rem;white-space:nowrap;min-width:150px}
 .ch-link{background:none;border:0;padding:6px 4px;color:var(--ch-a);font-weight:650;font-size:.84rem;text-decoration:underline;cursor:pointer;min-height:32px}
@@ -447,3 +447,33 @@ body.on-home .topbar{display:none}
 @media (max-width:420px){
   .ch-btn{width:100%}
 }
+
+/* ---- Quiz status: practice / assessment / review, kept separate (engine.js paintStrip) ---- */
+.q-status{margin:18px 0 6px}
+.q-ind-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.q-ind{border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 12px;background:#FAFCFD;min-width:0}
+.q-ind.ok{border-color:var(--green-line);background:var(--green-soft)}
+.q-ind.warn{border-color:#F0D48F;background:var(--amber-soft)}
+.q-ind-k{display:block;font-size:.7rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.q-ind-v{display:block;font-size:.9rem;font-weight:650;color:var(--ink);word-wrap:break-word;overflow-wrap:anywhere}
+.q-review-det{margin-top:10px}
+.q-review-det summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink-mid);padding:12px 0;min-height:44px}
+.q-restored{margin:0 0 12px}
+@media (max-width:520px){
+  .q-ind-row{grid-template-columns:1fr;gap:6px}
+  .q-ind{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 12px}
+  .q-ind-v{text-align:right}
+}
+
+/* ---- Review next list and review-list outcome (quiz results) ---- */
+.review-next{background:var(--amber-soft);border-radius:var(--r-md);padding:14px 18px;margin-top:16px}
+.review-next-h{margin-bottom:8px;font-size:.94rem}
+.review-next-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 0;border-top:1px solid rgba(0,0,0,.06)}
+.rn-area{font-weight:600;font-size:.92rem;min-width:0;word-wrap:break-word;overflow-wrap:anywhere}
+.btn.rn-go{padding:8px 12px;font-size:.84rem;min-height:44px;max-width:100%;white-space:normal;text-align:left}
+.review-outcome{background:var(--blue-soft);border-radius:var(--r-md);padding:12px 16px;margin:14px 0;font-size:.94rem}
+.review-outcome-detail{margin-top:6px;font-size:.86rem;color:var(--ink-mid)}
+
+/* Quiz rows on a module overview can read "Done · best 75% · review pending". */
+.home-status.long{white-space:normal;text-align:right;max-width:10.5rem}

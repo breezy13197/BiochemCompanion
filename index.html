@@ -130,6 +130,26 @@ a{color:var(--accent-deep)}
 .modrow .mval{flex:0 0 52px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .modrow.done .mname{color:var(--ink)}
 .ccard .cfoot{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+/* Three separate indicators on each companion card: practice completed,
+   assessment results, review pending. */
+.cind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.cind > div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--line-soft);min-width:0}
+.cind > div.ok{background:var(--moss-soft);border-color:var(--moss-line)}
+.cind > div.warn{background:var(--amber-soft);border-color:var(--amber-line)}
+.cind .ik{display:block;word-wrap:break-word;font-size:10.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.cind .iv{display:block;font-size:14px;font-weight:650;color:var(--ink);word-wrap:break-word;overflow-wrap:anywhere}
+.cind .is{display:block;font-size:11.5px;color:var(--ink-mid);word-wrap:break-word;overflow-wrap:anywhere}
+.cind .ibar{display:block;height:5px;border-radius:99px;background:rgba(0,0,0,.07);overflow:hidden;margin-top:5px}
+.cind .ibar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:99px}
+@media (max-width:420px){
+  .cind{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cind > div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;padding:6px 10px}
+  .cind .is{flex:1 1 100%}
+  .cind .ibar{flex:1 1 100%}
+}
+.resume-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;justify-content:space-between}
+.resume-banner .actions{margin:0}
+.resume-banner .btn{min-height:44px}
 
 .spark{display:flex;align-items:flex-end;gap:8px;height:96px;padding-top:8px}
 .spark .b{flex:1 1 0;min-width:14px;background:var(--accent-soft);border:1px solid var(--accent-line);
@@ -441,7 +461,10 @@ function rawGet(k){ try{ return storageWorks ? localStorage.getItem(k) : (memory
 function rawSet(k,v){ try{ if(storageWorks) localStorage.setItem(k,v); else memory[k]=v; }catch(e){} }
 
 function blankHub(){
-  return { history:[], seen:{}, cards:{known:{},again:{}}, flags:{}, lastExam:null };
+  /* liveExam: an unfinished hub exam (question ids, option order,
+     answers, flags, position and timer deadline), saved as the student
+     goes so a refresh can resume it. Cleared once it is graded. */
+  return { history:[], seen:{}, cards:{known:{},again:{}}, flags:{}, lastExam:null, liveExam:null };
 }
 function loadHub(){
   try{
@@ -460,7 +483,7 @@ function saveHub(){ try{ rawSet(HUB_KEY, JSON.stringify(H)); }catch(e){} }
 var H = loadHub();
 
 function companionState(topicId){
-  var blank = {checks:{}, activities:{}, best:{}, flags:{}};
+  var blank = {checks:{}, activities:{}, best:{}, flags:{}, review:{}};
   try{
     var raw = rawGet("companion." + topicId + ".v1");
     return raw ? Object.assign(blank, JSON.parse(raw)) : blank;
@@ -512,6 +535,18 @@ function sectionStatus(topic, st, sec){
   var actOK = !sec.activity || (st.activities[sec.activity] !== null && st.activities[sec.activity] !== undefined);
   return { gradable:true, done: checksOK && actOK };
 }
+/* Concept areas on a companion's saved review queue (state.review, kept
+   by engine.js): missed in a quiz and not yet answered correctly since.
+   With quizId, only areas that quiz asks about ("final" = all). Areas
+   no longer in the bank are ignored. */
+function reviewAreasFor(topic, st, quizId){
+  var rq = (st && st.review && typeof st.review === "object") ? st.review : {};
+  var areas = {};
+  topic.pool.forEach(function(q){
+    if(q.area && (!quizId || quizId === "final" || q.m === quizId)) areas[q.area] = 1;
+  });
+  return Object.keys(rq).filter(function(a){ return areas[a]; });
+}
 function modulesFrom(topic, st){
   /* The module-by-module rollup, factored out of progressFor() so the
      backup/restore preview (see BACKUP below) can run the exact same
@@ -519,22 +554,41 @@ function modulesFrom(topic, st){
      from this browser's storage — without duplicating the rule. */
   var out = { modules:[], done:0, total:0 };
   topic.manifest.modules.forEach(function(mod){
-    var d=0, t=0, quizBest;
+    var d=0, t=0, quizBest, review=0;
     mod.sections.forEach(function(sec){
       var s = sectionStatus(topic, st, sec);
       if(!s.gradable) return;
       t++; if(s.done) d++;
-      if(sec.quiz !== undefined && st.best[sec.quiz] !== undefined) quizBest = st.best[sec.quiz];
+      if(sec.quiz !== undefined){
+        if(st.best[sec.quiz] !== undefined) quizBest = st.best[sec.quiz];
+        review += reviewAreasFor(topic, st, sec.quiz).length;
+      }
     });
     out.done += d; out.total += t;
-    out.modules.push({ id:mod.id, title:mod.title, done:d, total:t, pct:pct(d,t), best:quizBest });
+    out.modules.push({ id:mod.id, title:mod.title, done:d, total:t, pct:pct(d,t), best:quizBest, review:review });
   });
   out.pct = pct(out.done, out.total);
   return out;
 }
 function progressFor(topic){
   var st = companionState(topic.id);
-  var out = { topic:topic, hasManifest:!!topic.manifest, modules:[], done:0, total:0, pct:0, best:st.best, state:st };
+  var out = { topic:topic, hasManifest:!!topic.manifest, modules:[], done:0, total:0, pct:0, best:st.best, state:st,
+              review: reviewAreasFor(topic, st, null) };
+  /* Assessment results, kept apart from completion: how many of this
+     companion's quizzes have a score, their average best, and the
+     mastery exam's best. */
+  var qids = [];
+  if(topic.manifest){
+    topic.manifest.modules.forEach(function(m){ m.sections.forEach(function(sec){
+      if(sec.quiz !== undefined && sec.quiz !== "final" && qids.indexOf(sec.quiz) === -1) qids.push(sec.quiz);
+    }); });
+  } else {
+    qids = Object.keys(st.best).filter(function(k){ return k !== "final"; });
+  }
+  var taken = qids.filter(function(k){ return st.best[k] !== undefined; });
+  out.assess = { taken:taken.length, total:qids.length,
+    avg: taken.length ? Math.round(taken.reduce(function(s2,k){ return s2 + st.best[k]; },0)/taken.length) : null,
+    final: st.best.final };
   if(!topic.manifest){
     /* No manifest: fall back to whatever quiz scores exist. */
     var keys = Object.keys(st.best);
@@ -783,6 +837,13 @@ function weaknessMap(){
   HUB.topics.forEach(function(t){
     if(!t.manifest) return;
     var st = companionState(t.id);
+    /* A concept still on the companion's review queue is a current gap
+       by definition: missed, and not answered correctly since. */
+    reviewAreasFor(t, st, null).forEach(function(area){
+      var e = ensure(t.id, area);
+      e.parts.push({ w: 1.0, v: 1 });
+      e.why.push("still on this companion's review list");
+    });
     var stats = st.areaStats || {};
     Object.keys(stats).forEach(function(area){
       var s = stats[area];
@@ -1029,7 +1090,10 @@ function setView(v){
 $("nav").addEventListener("click", function(e){
   var b = e.target.closest("button[data-view]");
   if(!b) return;
-  if(EXAM.live && !confirm("Leave this exam? Your answers so far are discarded.")) return;
+  if(EXAM.live){
+    if(!confirm("Leave this exam? Your answers so far are discarded.")) return;
+    clearLiveExam();
+  }
   EXAM.stop();
   setView(b.dataset.view);
 });
@@ -1041,6 +1105,8 @@ function shell(title, sub, actions){
     el("div",{class:"actions"}, actions||[])
   ]);
   M.appendChild(bar);
+  var rb = resumeBanner();
+  if(rb) M.appendChild(rb);
   return M;
 }
 function ring(pctVal, size, colour, thick){
@@ -1168,19 +1234,40 @@ function renderDash(){
   paintRail();
 }
 
+/* Practice completed, assessment results and review pending, shown as
+   three separate boxes so a finished companion with weak scores, or a
+   good score with concepts still to review, reads honestly. */
+function companionIndicators(p){
+  var a = p.assess, nRev = p.review.length;
+  var practice = el("div",{class: p.hasManifest && p.pct === 100 ? "ok" : ""},[
+    el("span",{class:"ik", text:"Practice completed"}),
+    el("span",{class:"iv", text: p.hasManifest ? p.pct + "%" : "—"}),
+    el("span",{class:"is", text: p.hasManifest ? p.done + " of " + p.total + " sections" : "No manifest"}),
+    el("span",{class:"ibar"},[ el("i",{style:"width:" + (p.hasManifest ? p.pct : 0) + "%"}) ])
+  ]);
+  var aVal = a.taken ? "Avg best " + a.avg + "%" : "No scores yet";
+  var aSub = a.taken + " of " + a.total + " quizzes" + (a.final !== undefined ? " · final best " + a.final + "%" : "");
+  var assess = el("div",{class: a.taken ? (a.avg >= 80 ? "ok" : "") : ""},[
+    el("span",{class:"ik", text:"Assessment results"}),
+    el("span",{class:"iv", text:aVal}),
+    el("span",{class:"is", text:aSub})
+  ]);
+  var review = el("div",{class: nRev ? "warn" : (a.taken ? "ok" : "")},[
+    el("span",{class:"ik", text:"Review pending"}),
+    el("span",{class:"iv", text: nRev ? nRev + " concept" + (nRev === 1 ? "" : "s") : "None"}),
+    el("span",{class:"is", text: nRev ? "Missed, not yet answered correctly since" : (a.taken ? "Nothing waiting" : "Take a quiz to start")})
+  ]);
+  return el("div",{class:"cind"},[practice, assess, review]);
+}
+
 function companionCard(p, maxModules){
   var t = p.topic;
   var c = el("div",{class:"card ccard"});
   c.style.setProperty("--c", t.accent);
   c.appendChild(el("h3",{text:t.title}));
   c.appendChild(el("div",{class:"csub", text: t.pool.length + " questions · " + t.cards.length + " flashcards"}));
-  var bar = el("div",{class:"cbar"}); bar.appendChild(el("i",{style:"width:" + p.pct + "%"}));
-  c.appendChild(bar);
   var status = unlockStatus(t.id);
-  c.appendChild(el("div",{class:"cpct"},[
-    el("span",{text: p.hasManifest ? p.done + " of " + p.total + " sections done" : "Quiz scores only"}),
-    el("span",{text: p.pct + "%"})
-  ]));
+  c.appendChild(companionIndicators(p));
   if(!status.unlocked){
     c.appendChild(el("div",{style:"margin-top:8px"},[
       el("span",{class:"chip warn", text: p.hasManifest ? "Hub exams locked until 100%" : "Hub exams locked — no manifest"})
@@ -1231,6 +1318,8 @@ function renderCompanions(){
     card.appendChild(el("p",{class:"lead", text: p.hasManifest
       ? p.done + " of " + p.total + " gradable sections complete (" + p.pct + "%)."
       : "This companion has no manifest file, so only its quiz scores can be read."}));
+    card.style.setProperty("--c", p.topic.accent);
+    card.appendChild(companionIndicators(p));
     var cstatus = unlockStatus(p.topic.id);
     if(!cstatus.unlocked){
       card.appendChild(el("div",{class:"note warn", style:"margin-bottom:14px", text:
@@ -1247,7 +1336,8 @@ function renderCompanions(){
           el("td",{class:"num", text:m.done + " / " + m.total}),
           el("td",{class:"num", text: m.best === undefined ? "—" : m.best + "%"}),
           el("td",{},[ el("span",{class:"chip" + (m.pct===100?" ok":m.pct>0?" warn":""),
-            text: m.pct===100 ? "Complete" : m.pct>0 ? m.pct + "% in progress" : "Not started"}) ])
+            text: m.pct===100 ? "Complete" : m.pct>0 ? m.pct + "% in progress" : "Not started"}),
+            m.review ? el("span",{class:"chip warn", style:"margin-left:6px", text:"Review pending"}) : null ])
         ]));
       });
       card.appendChild(tb);
@@ -1490,6 +1580,72 @@ function startExam(adaptive){
   if(EXAM.endsAt) EXAM.tick = setInterval(paintTimer, 500);
   renderExam();
 }
+/* ---- unfinished exams survive a refresh (H.liveExam) ----
+   Saved after every change (renderExam runs on every answer, flag and
+   move), with only ids, picks, option order and the deadline, never the
+   question text. On the next visit a "Resume exam" banner appears on
+   every hub page; an exam whose time ran out meanwhile is graded as
+   soon as it is resumed. */
+function saveLiveExam(){
+  if(!EXAM.live) return;
+  H.liveExam = {
+    items: EXAM.items.map(function(it){ return { id:it.q.id, topic:it.topic }; }),
+    picks: EXAM.picks.slice(), flags: EXAM.flags.map(function(f){ return f ? 1 : 0; }),
+    orders: EXAM.orders, i: EXAM.i, mode: EXAM.mode, endsAt: EXAM.endsAt,
+    targets: (EXAM.targets || []).map(function(e){ return { key:e.key, topic:e.topic, area:e.area }; }),
+    ts: Date.now()
+  };
+  saveHub();
+}
+function clearLiveExam(){ if(H.liveExam){ H.liveExam = null; saveHub(); } }
+function resumeLiveExam(){
+  var s = H.liveExam;
+  if(!s || !s.items || !s.items.length){ clearLiveExam(); return; }
+  var items = [], picks = [], flags = [], orders = [];
+  s.items.forEach(function(x, i){
+    var q = x && findQuestion(x.topic, x.id);
+    if(!q) return;   /* edited out of its bank since — drop just this one */
+    var o = s.orders && s.orders[i];
+    if(!o || o.length !== q.options.length) o = shuffle(q.options.map(function(_, j){ return j; }));
+    var p = s.picks ? s.picks[i] : null;
+    if(typeof p !== "number" || p < 0 || p >= q.options.length) p = null;
+    items.push({ q:q, topic:x.topic }); picks.push(p); orders.push(o);
+    flags.push(!!(s.flags && s.flags[i]));
+  });
+  if(!items.length){ clearLiveExam(); toast("That exam's questions are no longer in the banks."); setView(VIEW); return; }
+  EXAM.items = items; EXAM.picks = picks; EXAM.flags = flags; EXAM.orders = orders;
+  EXAM.i = Math.max(0, Math.min(s.i || 0, items.length - 1));
+  EXAM.mode = s.mode || "normal";
+  EXAM.targets = s.targets || [];
+  EXAM.endsAt = s.endsAt || null;
+  EXAM.live = true;
+  if(EXAM.tick){ clearInterval(EXAM.tick); EXAM.tick = null; }
+  if(EXAM.endsAt && Date.now() >= EXAM.endsAt){ gradeExam(true); return; }
+  if(EXAM.endsAt) EXAM.tick = setInterval(paintTimer, 500);
+  renderExam();
+}
+function resumeBanner(){
+  var s = H.liveExam;
+  if(EXAM.live || !s || !s.items || !s.items.length) return null;
+  var answered = (s.picks || []).filter(function(p){ return p !== null && p !== undefined; }).length;
+  var kind = s.mode === "adaptive" ? "adaptive review" : s.mode === "flagged" ? "flagged-question round" : "practice exam";
+  var line = "You have an unfinished " + kind + ": " + answered + " of " + s.items.length + " answered.";
+  if(s.endsAt){
+    var left = Math.round((s.endsAt - Date.now())/1000);
+    line += left > 0 ? " Time left: " + mmss(left) + " (the clock kept running)."
+                     : " Its time ran out while you were away, so it will be graded when you resume it.";
+  }
+  return el("div",{class:"note warn resume-banner"},[
+    el("span",{text:line}),
+    el("div",{class:"actions"},[
+      el("button",{class:"btn primary small", text:"Resume exam", onclick:resumeLiveExam}),
+      el("button",{class:"btn small", text:"Discard", onclick:function(){
+        if(!confirm("Discard this unfinished exam? Its answers will not be saved.")) return;
+        clearLiveExam(); setView(VIEW);
+      }})
+    ])
+  ]);
+}
 function paintTimer(){
   var t = $("timer"); if(!t || !EXAM.endsAt) return;
   var left = Math.max(0, Math.round((EXAM.endsAt - Date.now())/1000));
@@ -1565,14 +1721,20 @@ function renderExam(){
   card.appendChild(el("div",{class:"lead", style:"margin:22px 0 0", text:"Jump to any question:"}));
   card.appendChild(gn);
   M.appendChild(card);
+  saveLiveExam();
   if(EXAM.endsAt) paintTimer();
 }
 
 function gradeExam(auto){
+  /* Graded exactly once: a second Submit tap, or the timer firing while
+     the confirm box is open, must not record the attempt twice. */
+  if(!EXAM.live) return;
   var missing = EXAM.picks.filter(function(p){ return p === null; }).length;
   if(!auto && missing && !confirm(missing + " question" + (missing>1?"s are":" is") +
      " still unanswered. Submit anyway?")) return;
+  if(!EXAM.live) return;   /* the timer graded it while the box was open */
   EXAM.stop();
+  H.liveExam = null;   /* saved with the history entry just below */
 
   var byArea = {}, byTopic = {}, correct = 0, rows = [];
   EXAM.items.forEach(function(it, i){
@@ -1629,6 +1791,30 @@ function renderResults(score, correct, byArea, byTopic, rows, auto){
       : "Worth going back into the companions for the weak areas before testing again."})
   ]));
   M.appendChild(hero);
+
+  /* An adaptive round reports on each concept it set out to target.
+     A target counts as improved only if this round asked about it and
+     every one of those questions was right; one it never asked about
+     stays "not yet reassessed" rather than being called fixed. */
+  if(EXAM.mode === "adaptive" && EXAM.targets && EXAM.targets.length){
+    var imp = [], still = [], notYet = [];
+    EXAM.targets.forEach(function(e){
+      var b = byArea[e.key || areaKey(e.topic, e.area)];
+      var name = e.area + " (" + (HUB.byId[e.topic] ? HUB.byId[e.topic].title.split(":")[0] : e.topic) + ")";
+      if(!b) notYet.push(name);
+      else if(b.got === b.total) imp.push(name);
+      else still.push(name);
+    });
+    var parts = [];
+    if(imp.length) parts.push(imp.length + " concept" + (imp.length===1?"":"s") + " improved");
+    if(still.length) parts.push(still.length + " still " + (still.length===1?"needs":"need") + " practice");
+    if(notYet.length) parts.push(notYet.length + " not yet reassessed");
+    var tn = el("div",{class:"note" + (still.length || notYet.length ? " warn" : ""), style:"margin:0 0 18px"});
+    tn.appendChild(el("div",{style:"font-weight:650", text:"Targeted concepts: " + parts.join("; ") + "."}));
+    if(still.length) tn.appendChild(el("div",{style:"margin-top:6px;font-size:13px", text:"Still needs practice: " + still.join(", ") + "."}));
+    if(notYet.length) tn.appendChild(el("div",{style:"margin-top:4px;font-size:13px", text:"Not asked this time: " + notYet.join(", ") + "."}));
+    M.appendChild(tn);
+  }
 
   /* by companion */
   M.appendChild(el("div",{class:"secthead"},[el("h2",{text:"By companion"})]));
@@ -2270,7 +2456,9 @@ function renderHelp(){
   + '<h3 style="margin-top:22px">Building an exam</h3>'
   + '<p class="lead">Pick which companions to draw from, how many questions, and whether to run a clock. A timed paper submits itself when time runs out. Questions and their answer choices are reshuffled every time, so the same settings never produce the same paper twice.</p>'
   + '<h3 style="margin-top:22px">The adaptive review</h3>'
-  + '<p class="lead">This builds a set aimed at your weak spots rather than a random one. It weighs three things: how you scored on each content area in previous hub exams, your best score on each module quiz inside a companion, and which in-section checkpoints you have yet to answer correctly. Areas with the largest gap get the most questions, and it prefers questions you have not met before.</p>'
+  + '<p class="lead">This builds a set aimed at your weak spots rather than a random one. It weighs how you scored on each content area in previous hub exams, how you did on each concept in the quizzes inside a companion, and which concepts are still on a companion\u2019s review list (missed, and not answered correctly since). Areas with the largest gap get the most questions, and it prefers questions you have not met before. Afterward it tells you which targeted concepts improved, which still need practice, and which it did not get to ask about.</p>'
+  + '<h3 style="margin-top:22px">If you close the page mid-exam</h3>'
+  + '<p class="lead">Your answers are saved as you go. Next time you open the hub, a \u201CResume exam\u201D banner picks it up where you left off. A timed exam keeps counting down while the page is closed; if the time ran out, it is graded as soon as you resume it.</p>'
   + '<h3 style="margin-top:22px">The hub question bank</h3>'
   + '<p class="lead">Alongside the companion banks there is a bank belonging to the hub itself, listed as "Integration &amp; review". Every question in it deliberately spans two or more topics, so it can only be answered by joining them up. Those questions appear nowhere inside a companion.</p>'
   + '<h3 style="margin-top:22px">Why some companions are locked</h3>'

@@ -286,8 +286,18 @@ function paintNav(){
     var num=btn.querySelector('.home-num'),st=btn.querySelector('.home-status');
     num.classList.toggle('done',done2);
     st.classList.toggle('done',done2);
-    st.textContent=done2?'Done':'Not started';
+    /* Quiz rows keep completion, score and review separate, e.g.
+       "Done · best 75% · review pending". */
+    var qk=QUIZ_KEY_FOR_SECTION[key],txt=done2?'Done':'Not started';
+    if(qk!==undefined){
+      var pend=reviewPendingFor(qk).length;
+      if(done2)txt='Done · best '+state.best[qk]+'%';
+      if(pend)txt+=' · review pending';
+    }
+    st.classList.toggle('long',txt.length>12);
+    st.textContent=txt;
   });
+  (QUIZ_STRIPS||[]).forEach(function(f){f();});
   refreshLocks();
   /* The companion home page (shared/home.js), if this page has one,
      redraws itself from the same progress numbers used above. */
@@ -375,19 +385,155 @@ function buildSet(quizId){
   return sampleFrom(POOL.filter(function(q){return q.m===quizId;}),n);
 }
 
+/* ------------------------------------------------------------
+   REVIEW QUEUE (state.review — see shared/storage.js)
+   A concept area that is missed in any graded attempt goes on a
+   saved queue, and it stays there until a LATER attempt answers every
+   question it asks about that area correctly. A follow-up round that
+   happens not to ask about a queued area leaves it pending and says
+   so ("not yet reassessed") instead of quietly calling it fixed.
+   ------------------------------------------------------------ */
+function quizPool(quizId){
+  return quizId==='final'?POOL:POOL.filter(function(q){return q.m===quizId;});
+}
+function areasOf(list){
+  var out=[];
+  list.forEach(function(q){if(q.area&&out.indexOf(q.area)===-1)out.push(q.area);});
+  return out;
+}
+/* Queued areas, oldest first. With a quizId, only areas that quiz can
+   ask about; without one, every queued area in this companion. Areas
+   no longer in the bank at all are skipped so they can't get stuck. */
+function reviewPendingFor(quizId){
+  var q=state.review||{};
+  var scope=areasOf(quizId?quizPool(quizId):POOL);
+  return Object.keys(q).filter(function(a){return scope.indexOf(a)>-1;})
+    .sort(function(a,b){return ((q[a]&&q[a].ts)||0)-((q[b]&&q[b].ts)||0);});
+}
+function seenQCount(id){return (state.seenQ&&state.seenQ[id])||0;}
+
+/* Finds the hands-on part of a section (its activity, else its first
+   checkpoint) so "Review next" can land the student right on it. */
+function activityTarget(sectionEl){
+  var zones='[data-zone], .dnd-slot, .baa-slot, .ord-item, .coord-slot, .seq-slot, [draggable="true"]';
+  var cands=sectionEl.querySelectorAll(zones+', input, select, textarea, button:not(.choice)');
+  for(var i=0;i<cands.length;i++){
+    var c=cands[i];
+    if(c.closest('.pager')||c.closest('.lock-card')||c.closest('[data-check]'))continue;
+    return c.closest('.figure')||c.closest('.lab')||c.closest('.sim-wrap')||c.closest('.sim')||c;
+  }
+  return sectionEl.querySelector('[data-check]');
+}
+function goToActivity(key){
+  var i=FLOW.findIndex(function(f){return f.key===key;});
+  if(i<0)return;
+  goTo(i);
+  var sec=document.querySelector('.section[data-key="'+key+'"]');
+  var t=sec&&activityTarget(sec);
+  if(!t)return;
+  setTimeout(function(){
+    try{t.scrollIntoView({behavior:'smooth',block:'start'});}
+    catch(e){try{t.scrollIntoView(true);}catch(e2){}}
+  },80);
+}
+function sectionLabelFor(key){
+  var f=FLOW.find(function(x){return x.key===key;});
+  return f?f.label:null;
+}
+/* "Review next" list: one row per queued concept, each with a button
+   that opens the section teaching it, scrolled to its activity. */
+function reviewNextEl(areas){
+  var box=el('div','review-next');
+  box.appendChild(el('div','review-next-h','<strong>Review next: '+areas.length+' concept'+(areas.length===1?'':'s')+'</strong>'));
+  areas.forEach(function(a){
+    var key=(typeof AREA_SECTION!=='undefined'&&AREA_SECTION)?AREA_SECTION[a]:null;
+    var label=key?sectionLabelFor(key):null;
+    var row=el('div','review-next-row','<span class="rn-area">'+a+'</span>');
+    if(label){
+      var b=el('button','btn ghost rn-go','Open “'+label+'”');
+      b.type='button';
+      b.onclick=function(){goToActivity(key);};
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+  return box;
+}
+function plural(n,one,many){return n+' '+(n===1?one:many);}
+
+var QUIZ_STRIPS=[];
 document.querySelectorAll('.quiz-body').forEach(function(body){
   var quizId=body.dataset.quiz;
   var sec=body.closest('.section');
   var resultCard=sec.querySelector('.q-result');
   var warn=sec.querySelector('.q-warn');
-  var questions=[],picks=[],orders=[],mode='normal';
+  var submitBtn=sec.querySelector('.q-submit');
+  var submitLabel=submitBtn.innerHTML;
+  var questions=[],picks=[],orders=[],mode='normal',heading=null,targets=[],graded=false;
 
-  function render(list,heading){
-    questions=list;picks=new Array(list.length).fill(null);orders=[];
+  /* ---- three separate indicators above the quiz ----
+     Practice completed (submitted at least once, at any score — a 0%
+     submission still counts), assessment result (best and latest
+     score), and review pending (concepts still on the review queue). */
+  var strip=el('div','q-status');
+  body.parentNode.insertBefore(strip,body);
+  function paintStrip(){
+    var best=state.best[quizId],last=state.last?state.last[quizId]:undefined;
+    var pending=reviewPendingFor(quizId);
+    var done=best!==undefined;
+    strip.innerHTML='';
+    var row=el('div','q-ind-row');
+    row.appendChild(el('div','q-ind'+(done?' ok':''),
+      '<span class="q-ind-k">Practice</span><span class="q-ind-v">'+(done?'Completed':'Not yet submitted')+'</span>'));
+    row.appendChild(el('div','q-ind'+(done?' ok':''),
+      '<span class="q-ind-k">Assessment result</span><span class="q-ind-v">'+
+      (done?('Best '+best+'%'+(last!==undefined&&last!==best?' · last '+last+'%':'')):'No score yet')+'</span>'));
+    row.appendChild(el('div','q-ind'+(pending.length?' warn':(done?' ok':'')),
+      '<span class="q-ind-k">Review</span><span class="q-ind-v">'+
+      (pending.length?plural(pending.length,'concept','concepts')+' pending':'Nothing pending')+'</span>'));
+    strip.appendChild(row);
+    if(pending.length){
+      var det=el('details','q-review-det');
+      det.appendChild(el('summary',null,'Show the concepts to review'));
+      det.appendChild(reviewNextEl(pending));
+      var tb=el('button','btn ghost','Start a targeted round on these');
+      tb.type='button';tb.style.marginTop='10px';
+      tb.onclick=function(){
+        var started=!graded&&picks.some(function(p){return p!==null;});
+        if(started&&!confirm('Replace the quiz you have started with a targeted round?'))return;
+        startMastery(reviewPendingFor(quizId));
+      };
+      det.appendChild(tb);
+      strip.appendChild(det);
+    }
+  }
+  QUIZ_STRIPS.push(paintStrip);
+
+  /* ---- saving an unfinished attempt (state.inprogress) ---- */
+  function saveProgress(){
+    if(!state.inprogress||typeof state.inprogress!=='object')state.inprogress={};
+    state.inprogress[quizId]={ids:questions.map(function(q){return q.id;}),orders:orders,
+      picks:picks,mode:mode,heading:heading,targets:targets};
+    saveState();
+  }
+  function clearProgress(){
+    if(state.inprogress&&state.inprogress[quizId]){delete state.inprogress[quizId];saveState();}
+  }
+
+  function render(list,head,opts){
+    opts=opts||{};
+    questions=list;heading=head||null;mode=opts.mode||'normal';
+    targets=opts.targets?opts.targets.slice():reviewPendingFor(quizId);
+    picks=opts.picks?opts.picks.slice():new Array(list.length).fill(null);
+    orders=[];graded=false;
+    submitBtn.disabled=false;submitBtn.innerHTML=submitLabel;
     body.innerHTML='';
     if(heading)body.appendChild(el('h3',null,heading));
+    if(opts.restored&&picks.some(function(p){return p!==null;})){
+      body.appendChild(el('p','caption q-restored','Picked up where you left off. Your answers so far were saved.'));
+    }
     list.forEach(function(q,i){
-      var ord=order(q.options.length);orders.push(ord);
+      var ord=(opts.orders&&opts.orders[i])?opts.orders[i]:order(q.options.length);orders.push(ord);
       var wrap=el('div','q');
       wrap.id='qjump-'+quizId+'-'+i;
       wrap.appendChild(el('div','q-num','Question '+(i+1)+' of '+list.length+
@@ -395,12 +541,14 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       wrap.appendChild(el('p','q-stem',q.stem));
       var box=el('div','choices');
       ord.forEach(function(realIdx,pos){
-        var b=el('button','choice','<span class="mark">'+LETTERS[pos]+'</span>'+q.options[realIdx]);
+        var b=el('button','choice'+(picks[i]===realIdx?' picked':''),'<span class="mark">'+LETTERS[pos]+'</span>'+q.options[realIdx]);
         b.onclick=function(){
+          if(graded)return;
           picks[i]=realIdx;
           box.querySelectorAll('.choice').forEach(function(x){x.classList.remove('picked');});
           b.classList.add('picked');
           wrap.classList.remove('q-missing');
+          saveProgress();
         };
         box.appendChild(b);
       });
@@ -408,9 +556,36 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       body.appendChild(wrap);
     });
     resultCard.classList.add('hidden');resultCard.innerHTML='';warn.textContent='';
+    /* A brand-new set replaces any older unfinished attempt; it is only
+       saved again once the student actually picks an answer. */
+    if(!opts.restored)clearProgress();
+  }
+
+  /* Rebuilds an unfinished attempt saved before a refresh. Returns
+     false (so a fresh set is drawn) if anything about it no longer
+     matches the bank, e.g. a question was edited out. */
+  function restore(){
+    var s=state.inprogress&&state.inprogress[quizId];
+    if(!s||!s.ids||!s.ids.length||!s.orders||!s.picks)return false;
+    if(s.orders.length!==s.ids.length||s.picks.length!==s.ids.length)return false;
+    var list=[];
+    for(var i=0;i<s.ids.length;i++){
+      var q=POOL.find(function(x){return x.id===s.ids[i];});
+      var o=s.orders[i],p=s.picks[i];
+      if(!q||!o||o.length!==q.options.length)return false;
+      if(p!==null&&(typeof p!=='number'||p<0||p>=q.options.length))return false;
+      list.push(q);
+    }
+    render(list,s.heading,{mode:s.mode==='mastery'?'mastery':'normal',targets:s.targets||[],
+      picks:s.picks,orders:s.orders,restored:true});
+    return true;
   }
 
   function grade(){
+    /* An attempt is graded exactly once. A second tap on Submit (or a
+       double tap on a phone) used to re-count every answer into the
+       concept stats and add a second Flag button to every question. */
+    if(graded)return;
     var qWraps=body.querySelectorAll('.q');
     var missingIdx=[];
     picks.forEach(function(p,i){if(p===null)missingIdx.push(i);});
@@ -424,14 +599,18 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       try{first.focus();}catch(e){}
       return;
     }
+    graded=true;
+    submitBtn.disabled=true;submitBtn.innerHTML='Submitted';
     warn.textContent='';
-    var byArea={},correct=0,weak=[],missed=[];
-    body.querySelectorAll('.q').forEach(function(wrap,i){
+    var byArea={},correct=0,missed=[];
+    if(!state.seenQ||typeof state.seenQ!=='object')state.seenQ={};
+    qWraps.forEach(function(wrap,i){
       var q=questions[i],right=(picks[i]===q.answer);
       if(right)correct++;
       else missed.push({num:i+1,area:q.area,stem:q.stem,id:wrap.id});
       if(!byArea[q.area])byArea[q.area]={got:0,total:0};
       byArea[q.area].total++;if(right)byArea[q.area].got++;
+      state.seenQ[q.id]=seenQCount(q.id)+1;
       wrap.querySelectorAll('.choice').forEach(function(b,pos){
         b.disabled=true;b.classList.remove('picked');
         if(orders[i][pos]===q.answer)b.classList.add('right');
@@ -445,7 +624,7 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
          this", not a distraction mid-quiz. Flags are stored per question
          id in state.flags and read by the hub's Flagged questions list. */
       if(!state.flags)state.flags={};
-      var flagBtn=el('button','btn ghost'+(state.flags[q.id]?' on':''),
+      var flagBtn=el('button','btn ghost q-flag'+(state.flags[q.id]?' on':''),
         state.flags[q.id]?'★ Flagged for review':'☆ Flag for review');
       flagBtn.style.marginTop='12px';
       flagBtn.setAttribute('aria-pressed',state.flags[q.id]?'true':'false');
@@ -454,16 +633,13 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
         else{state.flags[q.id]=Date.now();}
         saveState();
         var on=!!state.flags[q.id];
-        flagBtn.className='btn ghost'+(on?' on':'');
+        flagBtn.className='btn ghost q-flag'+(on?' on':'');
         flagBtn.innerHTML=on?'★ Flagged for review':'☆ Flag for review';
         flagBtn.setAttribute('aria-pressed',on?'true':'false');
       };
       wrap.appendChild(flagBtn);
     });
     var pct=Math.round(correct/questions.length*100);
-    Object.keys(byArea).forEach(function(a){
-      if(byArea[a].got/byArea[a].total<1)weak.push(a);
-    });
     /* Persist this attempt's real per-area right/wrong, on every
        submission — a retake or a mastery round included, not only a
        new personal best — since each is genuine evidence about
@@ -478,11 +654,30 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       s.asked+=b.total;s.right+=b.got;
       s.lastAcc=b.got/b.total;s.lastTs=Date.now();
     });
-    saveState();
-    showResult(pct,correct,byArea,weak,missed);
-    if(mode==='normal'&&(state.best[quizId]===undefined||pct>state.best[quizId])){
-      state.best[quizId]=pct;saveState();paintNav();
+    /* Review queue: an area leaves it only when every question asked
+       about it in THIS attempt was right; any miss puts (or keeps) it on. */
+    if(!state.review||typeof state.review!=='object')state.review={};
+    Object.keys(byArea).forEach(function(a){
+      var b=byArea[a];
+      if(b.got===b.total){delete state.review[a];}
+      else{state.review[a]={ts:(state.review[a]&&state.review[a].ts)||Date.now(),quiz:quizId};}
+    });
+    /* How the concepts that were already queued when this attempt began
+       came out: answered right, missed again, or not asked at all. */
+    var outcome={improved:[],still:[],notYet:[]};
+    targets.forEach(function(a){
+      if(!byArea[a])outcome.notYet.push(a);
+      else if(byArea[a].got===byArea[a].total)outcome.improved.push(a);
+      else outcome.still.push(a);
+    });
+    if(state.inprogress)delete state.inprogress[quizId];
+    if(mode==='normal'){
+      if(!state.last||typeof state.last!=='object')state.last={};
+      state.last[quizId]=pct;
+      if(state.best[quizId]===undefined||pct>state.best[quizId])state.best[quizId]=pct;
     }
+    saveState();paintNav();
+    showResult(pct,correct,byArea,missed,outcome);
   }
 
   /* Scrolls straight to a specific graded question and gives it a brief
@@ -498,7 +693,7 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
     target.classList.add('q-jumped');
   }
 
-  function showResult(pct,correct,byArea,weak,missed){
+  function showResult(pct,correct,byArea,missed,outcome){
     resultCard.classList.remove('hidden');resultCard.innerHTML='';
     var hero=el('div','score-hero');
     hero.appendChild(el('div','big',pct+'%'));
@@ -508,6 +703,23 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       pct>=63?'A solid foundation with a few gaps worth closing.':
               'Worth another pass through the sections before moving on.'));
     resultCard.appendChild(hero);
+
+    /* Report on the concepts that were on the review list going in.
+       "Improved" needs a correct answer on that concept in this attempt;
+       a concept this attempt didn't ask about is never counted as fixed. */
+    var nT=outcome.improved.length+outcome.still.length+outcome.notYet.length;
+    if(nT){
+      var parts=[];
+      if(outcome.improved.length)parts.push(plural(outcome.improved.length,'concept','concepts')+' improved');
+      if(outcome.still.length)parts.push(outcome.still.length+' still '+(outcome.still.length===1?'needs':'need')+' practice');
+      if(outcome.notYet.length)parts.push(outcome.notYet.length+' not yet reassessed');
+      var oc=el('div','review-outcome','<strong>From your review list:</strong> '+parts.join('; ')+'.');
+      var detail=[];
+      if(outcome.still.length)detail.push('Still needs practice: '+outcome.still.join(', ')+'.');
+      if(outcome.notYet.length)detail.push('Not asked this time, so still pending: '+outcome.notYet.join(', ')+'.');
+      if(detail.length)oc.appendChild(el('div','review-outcome-detail',detail.join(' ')));
+      resultCard.appendChild(oc);
+    }
 
     if(missed&&missed.length){
       resultCard.appendChild(el('h3',null,'Questions to review ('+missed.length+')'));
@@ -540,43 +752,57 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
     });
     resultCard.appendChild(bd);
 
-    var ns=el('div','next-step');
-    if(weak.length===0){
-      ns.innerHTML='<strong>Every concept area is solid.</strong> Nothing here needs another pass.';
+    var pending=reviewPendingFor(quizId);
+    if(!pending.length){
+      var ns=el('div','next-step');
+      ns.innerHTML='<strong>Nothing is waiting on your review list.</strong> Every concept this quiz covers has been answered correctly on its most recent try.';
       resultCard.appendChild(ns);
     }else{
-      var links=weak.map(function(a){
-        var key=AREA_SECTION[a];
-        return key?'<a data-jump="'+key+'">'+FLOW.find(function(f){return f.key===key;}).label+'</a>':a;
-      }).join(', ');
-      ns.innerHTML='<strong>Recommended next step:</strong> revisit '+links+', then run a targeted round.';
-      resultCard.appendChild(ns);
-      var mb=el('button','btn','Practice the concepts you missed ('+weak.length+')');
+      resultCard.appendChild(reviewNextEl(pending));
+      var mb=el('button','btn','Practice the concepts on your review list ('+pending.length+')');
       mb.style.marginTop='16px';
-      mb.onclick=function(){startMastery(weak);};
+      mb.onclick=function(){startMastery(reviewPendingFor(quizId));};
       resultCard.appendChild(mb);
-      resultCard.querySelectorAll('[data-jump]').forEach(function(a){
-        a.onclick=function(){goTo(FLOW.findIndex(function(f){return f.key===a.dataset.jump;}));};
-      });
     }
     resultCard.scrollIntoView({behavior:'smooth',block:'start'});
   }
 
-  function startMastery(weak){
-    var asked=questions.slice();
-    var fresh=POOL.filter(function(q){return weak.indexOf(q.area)>-1&&asked.indexOf(q)===-1;});
-    var reuse=POOL.filter(function(q){return weak.indexOf(q.area)>-1&&asked.indexOf(q)>-1;});
-    var set=sampleFrom(fresh,8);
-    if(set.length<4)set=set.concat(sampleFrom(reuse,4-set.length));
-    mode='mastery';
-    render(set,'Mastery round · '+set.length+' questions on '+weak.join(', '));
-    body.scrollIntoView({behavior:'smooth',block:'start'});
+  /* A targeted round asks about EVERY concept on the review list (at
+     least one question each), preferring questions not on screen right
+     now and then the ones this student has been graded on least. */
+  function startMastery(areas){
+    if(!areas.length)return;
+    var onScreen=questions.slice();
+    function rank(list){
+      return shuffle(list).sort(function(a,b){
+        var sa=onScreen.indexOf(a)>-1?1:0,sb=onScreen.indexOf(b)>-1?1:0;
+        if(sa!==sb)return sa-sb;
+        return seenQCount(a.id)-seenQCount(b.id);
+      });
+    }
+    var byA={};
+    areas.forEach(function(a){byA[a]=rank(POOL.filter(function(q){return q.area===a;}));});
+    var size=Math.max(areas.length,8),set=[],round=0,more=true;
+    while(more&&set.length<size){
+      more=false;
+      for(var k=0;k<areas.length&&set.length<size;k++){
+        var c=byA[areas[k]];
+        if(c.length>round){set.push(c[round]);more=true;}
+      }
+      round++;
+    }
+    if(!set.length)return;
+    render(shuffle(set),'Targeted round · '+set.length+' questions on '+plural(areas.length,'concept','concepts')+
+      ' from your review list',{mode:'mastery',targets:areas});
+    paintStrip();
+    try{body.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
   }
 
-  sec.querySelector('.q-submit').onclick=grade;
-  sec.querySelector('.q-retake').onclick=function(){mode='normal';render(buildSet(quizId));
+  submitBtn.onclick=grade;
+  sec.querySelector('.q-retake').onclick=function(){render(buildSet(quizId));
     window.scrollTo({top:0,behavior:'smooth'});};
-  render(buildSet(quizId));
+  if(!restore())render(buildSet(quizId));
+  paintStrip();
 });
 document.getElementById('resetBtn').onclick=function(){
   if(!confirm('Clear all saved progress on this device? This cannot be undone.'))return;

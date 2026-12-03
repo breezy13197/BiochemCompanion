@@ -189,9 +189,13 @@
       var quiz='';
       if(qs.length){
         quiz=qs.map(function(q){
-          if(q.best===null)return '<span class="ch-qline"><span>Quiz</span><span class="ch-muted">not taken</span></span>';
+          /* Review pending is shown on its own line, separate from the
+             score: a good best score can still leave concepts queued. */
+          var pend=(typeof reviewPendingFor==='function')?reviewPendingFor(q.quiz).length:0;
+          var rev=pend?'<span class="ch-qline"><span>Review</span><span class="ch-chip review">'+pend+' concept'+(pend===1?'':'s')+' pending</span></span>':'';
+          if(q.best===null)return '<span class="ch-qline"><span>Quiz</span><span class="ch-muted">not taken</span></span>'+rev;
           var b=band(q.best);
-          return '<span class="ch-qline"><span>Quiz best</span><span class="ch-chip '+b.cls+'">'+q.best+'% &middot; '+b.text+'</span></span>';
+          return '<span class="ch-qline"><span>Quiz best</span><span class="ch-chip '+b.cls+'">'+q.best+'% &middot; '+b.text+'</span></span>'+rev;
         }).join('');
       }
       var prog=(m.total&&!m.isExam)?('<span class="ch-mod-prog">'+bar(Math.round(m.done/m.total*100),m.done===m.total?'strong':'accent',m.done+' of '+m.total+' steps complete')+
