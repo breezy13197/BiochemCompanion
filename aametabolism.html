@@ -68,8 +68,8 @@ body{
 
 /* ---------- Generic chips, trays, bins (sorters) ---------- */
 .chip{border:1.5px solid var(--green-line);background:#fff;color:var(--olive-ink);border-radius:999px;
-  padding:7px 14px;font-size:.85rem;font-weight:600;cursor:grab;touch-action:none;user-select:none;
-  line-height:1.3;text-align:left;box-shadow:0 1px 3px rgba(29,43,51,.05)}
+  padding:7px 14px;font-size:.85rem;font-weight:600;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;line-height:1.3;text-align:left;box-shadow:0 1px 3px rgba(29,43,51,.05)}
 .chip.long{border-radius:12px;font-weight:500;color:var(--ink);max-width:340px}
 .chip small{display:block;font-weight:500;font-size:.72rem;color:var(--ink-soft)}
 .chip.selected{outline:3px solid var(--green-bright);outline-offset:1px}
@@ -200,6 +200,15 @@ body{
   .meter{grid-template-columns:110px 1fr 60px}
   .slot{flex:1 1 100%}
 }
+
+/* ---------- Phones and touch screens ---------- */
+.sim svg{width:100%;height:auto;display:block}
+@media (max-width:640px){
+  /* show diagrams at a readable size, scrolling sideways in their own box */
+  .figure,.sim{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .figure > svg,.sim > svg{min-width:560px}
+}
+@media (pointer:coarse){ .tog,.opt,.chip,.seg button{min-height:44px} }
 </style>
 </head>
 <body>
@@ -295,7 +304,7 @@ body{
     </div>
 
     <h3 style="margin-top:26px">Sort all 20</h3>
-    <p class="how">Drag each amino acid into a group, or click an amino acid and then click a group. "Conditionally essential" means the body normally makes it, but not always enough.</p>
+    <p class="how">Drag each amino acid into a group, or tap an amino acid and then tap a group. "Conditionally essential" means the body normally makes it, but not always enough.</p>
     <div id="essentialSort"></div>
 
     <div class="box predict">
@@ -520,7 +529,7 @@ body{
       <svg id="ureaSvg" viewBox="0 0 720 396" role="img" aria-label="Urea cycle across the mitochondrial matrix and cytosol"></svg>
       <p class="caption">Enzyme labels appear on the diagram as you place them correctly. Blue text marks where nitrogen enters or leaves.</p>
     </div>
-    <p class="how">Drag each pill into the step it belongs to (or click a pill, then click a slot). Two pills are decoys.</p>
+    <p class="how">Drag each pill into the step it belongs to (or tap a pill, then tap a slot). Two pills are decoys.</p>
     <div id="ureaBoard"></div>
 
     <div class="box predict">
@@ -1130,10 +1139,33 @@ function Meters(host, defs){
    ------------------------------------------------------------ */
 function dragify(node, scope, onDrop, canDrag){
   var sx = 0, sy = 0, pid = null, dragging = false, ghost = null, over = null;
+  var lastX = 0, lastY = 0, scrollStep = 0, scrollTimer = null;
   function zoneAt(x, y){
     var n = document.elementFromPoint(x, y);
     var z = n && n.closest ? n.closest('[data-zone]') : null;
     return z && scope.contains(z) ? z : null;
+  }
+  function setOver(z){
+    if(z !== over){ if(over) over.classList.remove('over'); over = z; if(over) over.classList.add('over'); }
+  }
+  /* The page can't be scrolled by hand mid-drag on a phone, so scroll it
+     for the student while their finger is near the top or bottom edge.
+     Keeps scrolling while the finger is held still there. */
+  function stopScroll(){
+    scrollStep = 0;
+    if(scrollTimer){ clearInterval(scrollTimer); scrollTimer = null; }
+  }
+  function autoScroll(y){
+    var edge = 70, vh = window.innerHeight;
+    scrollStep = y < edge ? -14 : (y > vh - edge ? 14 : 0);
+    if(!scrollStep){ stopScroll(); return; }
+    if(!scrollTimer){
+      scrollTimer = setInterval(function(){
+        if(!dragging || !scrollStep){ stopScroll(); return; }
+        window.scrollBy(0, scrollStep);
+        setOver(zoneAt(lastX, lastY));
+      }, 30);
+    }
   }
   node.addEventListener('pointerdown', function(e){
     if(!canDrag() || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -1149,15 +1181,18 @@ function dragify(node, scope, onDrop, canDrag){
       node.classList.add('dragging');
     }
     ghost.style.left = (e.clientX + 8) + 'px'; ghost.style.top = (e.clientY + 8) + 'px';
-    var z = zoneAt(e.clientX, e.clientY);
-    if(z !== over){ if(over) over.classList.remove('over'); over = z; if(over) over.classList.add('over'); }
+    lastX = e.clientX; lastY = e.clientY;
+    autoScroll(e.clientY);
+    setOver(zoneAt(e.clientX, e.clientY));
     e.preventDefault();
   });
   function end(e){
     if(pid !== e.pointerId) return;
     pid = null;
+    stopScroll();
     if(dragging){
-      var z = zoneAt(e.clientX, e.clientY);
+      /* a cancelled touch (iOS interruption) drops nothing */
+      var z = e.type === 'pointercancel' ? null : zoneAt(e.clientX, e.clientY);
       if(over) over.classList.remove('over'); over = null;
       if(ghost){ ghost.remove(); ghost = null; }
       node.classList.remove('dragging');
@@ -2261,6 +2296,7 @@ var CARBON_MAP = {
   Object.keys(CARBON_MAP).forEach(function(k){
     var d = CARBON_MAP[k], p = P[k];
     var g = S('g',{'class':'svg-station',tabindex:'0',role:'button','aria-label':d.name + ' station'});
+    g.appendChild(S('circle',{cx:p[0],cy:p[1],r:36,fill:'transparent'}));  /* bigger invisible tap area */
     var ring = S('circle',{'class':'ring-o',cx:p[0],cy:p[1],r:20,fill:'#fff',stroke:d.kind === 'k' ? '#A35F0C' : '#5A7414','stroke-width':'5'});
     g.appendChild(ring);
     g.appendChild(S('text',{x:p[0]+LABEL_OFF[k][0],y:p[1]+LABEL_OFF[k][1],'text-anchor':'middle','font-size':'13','font-weight':'700',fill:'#1D2B33',stroke:'#fff','stroke-width':'4','paint-order':'stroke'},d.name));
@@ -2285,7 +2321,7 @@ var CARBON_MAP = {
 
   var SINGLE = {Alanine:'pyr', Cysteine:'pyr', Glycine:'pyr', Serine:'pyr', Lysine:'aac', Arginine:'akg', Glutamate:'akg', Glutamine:'akg', Histidine:'akg', Proline:'akg', Methionine:'suc', Valine:'suc', Asparagine:'oaa'};
   var ui = $id('subPlaceUI');
-  ui.appendChild(el('p','how','These amino acids each arrive at a single station. Click an amino acid, then click its station on the map (or drop it into the matching box below).'));
+  ui.appendChild(el('p','how','These amino acids each arrive at a single station. Tap an amino acid, then tap its station on the map (or drop it into the matching box below).'));
   sorter = Sorter({host:'subPlaceUI', name:'subway',
     bins:Object.keys(CARBON_MAP).map(function(k){ return {id:k, label:CARBON_MAP[k].name}; }),
     items:Object.keys(SINGLE).map(function(a){ return {id:a, label:a, bin:SINGLE[a]}; }),

@@ -4,6 +4,22 @@ From the `ios-reviewer` run on December 2, 2026. Line numbers match the code at
 that time and may shift as files change. Search for the code shown if a line
 number no longer lines up.
 
+> **Status (December 3, 2026): all fixes below have been made**, including the
+> **Consider** items, except the note about the page background (no change
+> needed). Differences from the plan:
+> - **A1, M1:** when iOS cancels a drag, the label or chip now stays where it
+>   was instead of being dropped wherever the cancel happened.
+> - **M1:** the page keeps scrolling while the finger is held still near the
+>   top or bottom edge, not only while it moves.
+> - **pH chart labels (Consider):** a single 20px size made the labels clip and
+>   overlap on a phone, so only the axis numbers and pKa labels were enlarged
+>   (16px; 13px for the % labels). The "four levels" figure labels were enlarged too.
+> - **M4 (sliders)** was made without first trying it on a real iPhone. It looked
+>   right in Chrome. Please check it by hand (see the list at the bottom).
+>
+> The simulated iPhone and iPad tests still could not run in the cloud
+> workspace, so run `npm run test:iphone` on your own computer.
+
 **Bottom line:** neither page has anything that breaks on an iPhone. Every
 drag activity already uses touch-friendly code and also works by tapping an
 item and then tapping where it goes. The fixes below make the pages easier to
