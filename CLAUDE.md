@@ -199,5 +199,5 @@ Each companion should have a distinct color scheme; the following schemes are in
 |cac|deep plum|
 |oxphos|electric cobalt|
 |aametabolism|olive/moss green|
-|integration|olive/moss green|
+|integration|indigo + coral (two colors)|
 

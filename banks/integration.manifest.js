@@ -9,8 +9,8 @@ var MANIFEST = {
   topic      : "integration",
   title      : "Metabolic Integration & Organ Specialization",
   file       : "integration.html",
-  accent     : "#5F7A1A",
-  accentSoft : "#EEF3DF",
+  accent     : "#4B3FB8",
+  accentSoft : "#EEEDFB",
   /* One plain sentence under the title on this companion's home page. */
   tagline    : "How fuels, hormones and organs work together as one system across fed and fasting states.",
 

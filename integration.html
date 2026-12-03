@@ -7,48 +7,60 @@
 <link rel="stylesheet" href="shared/styles.css">
 <style>
 /* ============================================================
-   THEME: olive / moss. Overrides the shared --green* family only.
+   THEME: indigo + coral (two colors).
+   Indigo (--green*) is the main color: buttons, menu, progress.
+   Coral (--accent2*) is the second color: activity boxes, step
+   numbers, tags, the glow on the home banner.
    Token names stay --green* per companion-architecture.md §7.
    ============================================================ */
 :root{
-  --green:#5F7A1A; --green-bright:#7E9C2C; --green-soft:#EEF3DF; --green-line:#CDDBA5;
-  --olive-ink:#44580F;
+  --green:#4B3FB8; --green-bright:#6A5FD6; --green-soft:#EEEDFB; --green-line:#CFCBF1;
+  --olive-ink:#342A8F;  /* dark indigo text; name kept so existing rules still work */
+  --accent2:#E8735A; --accent2-soft:#FDEDE8; --accent2-ink:#B54A33;
   /* flow colors on the integration map, borrowed from existing tokens */
-  --f-glucose:#5F7A1A; --f-fat:#B57614; --f-amino:#6B4FD8; --f-lactate:#D4536B;
+  --f-glucose:#4B3FB8; --f-fat:#B57614; --f-amino:#2F9E6B; --f-lactate:#D4536B;
   --f-ketone:#2E7DA8; --f-hormone:#4A5C68; --f-waste:#7E8F9B;
 }
 body{
   background:
-    radial-gradient(900px 420px at 88% -8%, #E8F0F4 0%, rgba(232,240,244,0) 62%),
-    radial-gradient(760px 380px at 4% -4%, #EEF3DF 0%, rgba(238,243,223,0) 60%),
+    radial-gradient(900px 420px at 88% -8%, #FDEDE8 0%, rgba(253,237,232,0) 62%),
+    radial-gradient(760px 380px at 4% -4%, #EEEDFB 0%, rgba(238,237,251,0) 60%),
     var(--page);
   background-attachment:fixed;
 }
 /* literal #1C7554 "green ink" rules in shared/styles.css, retinted */
 .mod-head.current .mod-badge,.mod-badge.done,.mod-head.current,.sub button.current,
-.ring-num,.pill,.opt.sel,.home-num.done,.home-status.done,.s-strong,.apply .tag,
+.ring-num,.pill,.opt.sel,.home-num.done,.home-status.done,.s-strong,
 .dnd-pill,.dnd-ghost,.btn.ghost.on{color:var(--olive-ink)}
-.ring-cap{color:#5B6B3A}
-.btn:hover{background:#4E6614}
-.apply .tag{background:#DCE8BE}
+.ring-cap{color:#4A4380}
+.btn:hover{background:#3E33A0}
+.eyebrow{color:var(--accent2-ink)}
+.apply .tag{background:var(--accent2-soft);color:var(--accent2-ink)}
+.sub button.done .dot{background:var(--accent2)}
 /* engine.js writes #2FA97A inline for "Strong" bars; retint only those */
 .bd-fill[style*="2FA97A"]{background:var(--green)!important}
-.score-hero{background:linear-gradient(135deg,#7E9C2C,#4E6614)}
-.fc-front{background:linear-gradient(140deg,#F2F6E6,#E6F0F4)}
-.choice:hover:not(:disabled){background:#FBFCF6}
+.score-hero{background:linear-gradient(135deg,#4B3FB8,#E8735A)}
+.fc-front{background:linear-gradient(140deg,#EEEDFB,#FDEDE8)}
+.choice:hover:not(:disabled){background:#FBFBFE}
+/* home banner: dark indigo with a coral glow in the lower corner.
+   Beats the inline --ch-a/--ch-b that home.js sets from the accent. */
+.ch-hero{background:
+  radial-gradient(circle at 100% 100%,rgba(232,115,90,.55),rgba(232,115,90,0) 55%),
+  linear-gradient(135deg,#352C81,#1E1A4A)}
+.ch-eyebrow{color:#FFB4A3;opacity:1}
 
 /* ---------- shared pieces for this topic's activities ---------- */
-.lab{background:#fff;border:1.5px solid var(--green-line);border-radius:var(--r-md);padding:22px;margin:24px 0}
+.lab{background:#fff;border:1.5px solid var(--green-line);border-top:4px solid var(--accent2);border-radius:var(--r-md);padding:22px;margin:24px 0}
 .lab > h3{margin-top:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:1.05rem}
-.lab .tag{background:var(--green-soft);color:var(--olive-ink)}
+.lab .tag{background:var(--accent2-soft);color:var(--accent2-ink)}
 .lab-lead{color:var(--ink-mid);font-size:.94rem}
 .step{border-top:1px dashed var(--line);padding-top:16px;margin-top:16px}
 .step:first-of-type{border-top:0;padding-top:0;margin-top:6px}
 .step-h{font-weight:650;font-size:.9rem;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.step-n{width:22px;height:22px;border-radius:7px;background:var(--green-soft);color:var(--olive-ink);
+.step-n{width:22px;height:22px;border-radius:7px;background:var(--accent2-soft);color:var(--accent2-ink);
   display:grid;place-items:center;font-size:.72rem;font-weight:700;flex:0 0 22px}
 .step.locked{opacity:.45;pointer-events:none}
-.explain{display:none;background:var(--green-soft);border-radius:var(--r-sm);padding:14px 16px;margin-top:12px;font-size:.94rem}
+.explain{display:none;background:var(--green-soft);border-left:4px solid var(--accent2);border-radius:var(--r-sm);padding:14px 16px;margin-top:12px;font-size:.94rem}
 .explain.show{display:block}
 .explain p:last-child{margin-bottom:0}
 .verdict{font-weight:650;margin-bottom:4px}
@@ -69,7 +81,7 @@ body{
 @media (max-width:760px){.two-col{grid-template-columns:1fr}}
 
 /* ---------- the integration map (signature element) ---------- */
-.map-wrap{background:linear-gradient(180deg,#FBFCF7,#F6F9FA);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:18px 0}
+.map-wrap{background:linear-gradient(180deg,#FBFBFE,#F6F9FA);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:18px 0}
 .map-wrap svg{width:100%;height:auto;display:block}
 .node rect{fill:#fff;stroke:#D5DEE3;stroke-width:1.5}
 .node text{font-size:13px;font-weight:650;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
@@ -206,8 +218,8 @@ body{
     <nav id="nav"></nav>
     <div class="ring-wrap">
       <svg class="ring" viewBox="0 0 44 44" aria-hidden="true">
-        <circle cx="22" cy="22" r="18" fill="none" stroke="#CDDBA5" stroke-width="5"/>
-        <circle id="ringFill" cx="22" cy="22" r="18" fill="none" stroke="#5F7A1A" stroke-width="5"
+        <circle cx="22" cy="22" r="18" fill="none" stroke="#CFCBF1" stroke-width="5"/>
+        <circle id="ringFill" cx="22" cy="22" r="18" fill="none" stroke="#4B3FB8" stroke-width="5"
                 stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113"
                 transform="rotate(-90 22 22)"/>
       </svg>
@@ -295,11 +307,11 @@ body{
         <g font-size="12" font-weight="600" text-anchor="middle">
           <rect x="10" y="10" width="118" height="40" rx="10" fill="#FFF4E0" stroke="#E7C98E"/><text x="69" y="28" fill="#1D2B33">Fatty acid</text><text x="69" y="42" font-size="10" font-weight="500" fill="#7E8F9B">palmitate</text>
           <rect x="146" y="10" width="118" height="40" rx="10" fill="#E6F2F8" stroke="#A9CFE3"/><text x="205" y="28" fill="#1D2B33">Ketone body</text><text x="205" y="42" font-size="10" font-weight="500" fill="#7E8F9B">acetoacetate</text>
-          <rect x="282" y="10" width="118" height="40" rx="10" fill="#EEF3DF" stroke="#CDDBA5"/><text x="341" y="28" fill="#1D2B33">Sugar</text><text x="341" y="42" font-size="10" font-weight="500" fill="#7E8F9B">glucose</text>
-          <rect x="418" y="10" width="118" height="40" rx="10" fill="#EFEBFC" stroke="#C9BCF3"/><text x="477" y="28" fill="#1D2B33">Amino acid</text><text x="477" y="42" font-size="10" font-weight="500" fill="#7E8F9B">alanine</text>
+          <rect x="282" y="10" width="118" height="40" rx="10" fill="#EEEDFB" stroke="#CFCBF1"/><text x="341" y="28" fill="#1D2B33">Sugar</text><text x="341" y="42" font-size="10" font-weight="500" fill="#7E8F9B">glucose</text>
+          <rect x="418" y="10" width="118" height="40" rx="10" fill="#E5F5EC" stroke="#B5DEC6"/><text x="477" y="28" fill="#1D2B33">Amino acid</text><text x="477" y="42" font-size="10" font-weight="500" fill="#7E8F9B">alanine</text>
           <rect x="554" y="10" width="118" height="40" rx="10" fill="#FDECEF" stroke="#EDB7C2"/><text x="613" y="28" fill="#1D2B33">Alcohol</text><text x="613" y="42" font-size="10" font-weight="500" fill="#7E8F9B">ethanol</text>
           <rect x="355" y="78" width="112" height="28" rx="8" fill="#fff" stroke="#D5DEE3"/><text x="411" y="96" font-size="11" fill="#4A5C68">pyruvate</text>
-          <rect x="250" y="130" width="180" height="40" rx="12" fill="#5F7A1A"/><text x="340" y="155" fill="#fff" font-size="14">Acetyl-CoA</text>
+          <rect x="250" y="130" width="180" height="40" rx="12" fill="#4B3FB8"/><text x="340" y="155" fill="#fff" font-size="14">Acetyl-CoA</text>
           <text x="340" y="200" font-size="11" fill="#4A5C68">citric acid cycle → NADH, FADH₂ → oxidative phosphorylation</text>
         </g>
         <g stroke="#7E8F9B" stroke-width="1.6" fill="none" marker-end="url(#ah1)">
@@ -902,11 +914,11 @@ body{
       <svg viewBox="0 0 660 150" role="img" aria-label="Creatine plus ATP is phosphorylated by creatine kinase to phosphocreatine plus ADP; phosphocreatine and creatine cyclize nonenzymatically to creatinine, which is excreted in urine">
         <defs><marker id="ah4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7E8F9B"/></marker></defs>
         <g font-weight="600" text-anchor="middle" font-size="13">
-          <rect x="10" y="50" width="120" height="46" rx="12" fill="#EFEBFC" stroke="#C9BCF3"/><text x="70" y="78" fill="#1D2B33">Creatine</text>
-          <rect x="250" y="50" width="150" height="46" rx="12" fill="#EEF3DF" stroke="#CDDBA5"/><text x="325" y="78" fill="#1D2B33">Phosphocreatine</text>
+          <rect x="10" y="50" width="120" height="46" rx="12" fill="#E5F5EC" stroke="#B5DEC6"/><text x="70" y="78" fill="#1D2B33">Creatine</text>
+          <rect x="250" y="50" width="150" height="46" rx="12" fill="#EEEDFB" stroke="#CFCBF1"/><text x="325" y="78" fill="#1D2B33">Phosphocreatine</text>
           <rect x="520" y="50" width="130" height="46" rx="12" fill="#F1F5F7" stroke="#D5DEE3"/><text x="585" y="78" fill="#1D2B33">Creatinine</text>
           <text x="190" y="36" font-size="11" fill="#4A5C68">ATP → ADP</text>
-          <text x="190" y="118" font-size="11" fill="#5F7A1A">creatine kinase</text>
+          <text x="190" y="118" font-size="11" fill="#4B3FB8">creatine kinase</text>
           <text x="460" y="36" font-size="11" fill="#4A5C68">spontaneous</text>
           <text x="460" y="118" font-size="11" fill="#7E8F9B">cyclization</text>
           <text x="585" y="130" font-size="11" fill="#7E8F9B">filtered → urine</text>
@@ -1467,7 +1479,7 @@ function refreshWelcome(){
     $('whSvg').innerHTML =
       '<line x1="' + x0 + '" y1="20" x2="' + x0 + '" y2="150" stroke="#C9D3D9"/>' +
       bar(35, 'Adipose triglyceride', tag, adipose, '#B57614') +
-      bar(95, 'Hydrated glycogen', gly, glyTissue, '#5F7A1A') +
+      bar(95, 'Hydrated glycogen', gly, glyTissue, '#4B3FB8') +
       '<line x1="' + ref + '" y1="18" x2="' + ref + '" y2="150" stroke="#D4536B" stroke-dasharray="4 4"/>' +
       '<text x="' + ref + '" y="172" text-anchor="middle" font-size="11" fill="#D4536B">70 kg: a whole adult</text>';
   }
