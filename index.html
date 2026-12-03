@@ -250,13 +250,16 @@ a{color:var(--accent-deep)}
 .fcstage{perspective:1400px;margin:20px auto 12px;max-width:640px}
 .fc{position:relative;height:260px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
 .fc.flipped{transform:rotateY(180deg)}
-.fcface{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r-lg);display:grid;
+.fcface{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:var(--r-lg);display:grid;
   place-items:center;text-align:center;padding:30px;box-shadow:var(--shadow)}
 .fcfront{background:linear-gradient(140deg,#F2F8FE,#E9F0F8);border:1px solid var(--accent-line)}
 .fcback{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg)}
 .fcterm{font-size:20px;font-weight:650;max-width:34ch}
 .fchint{font-size:12.5px;color:var(--ink-soft);margin-top:14px}
-.fcdef{font-size:15px;color:var(--ink-mid);max-width:46ch}
+.fcdef{font-size:15px;color:var(--ink-mid);max-width:46ch;white-space:pre-line}
+/* Long student-written cards scroll inside the card instead of spilling out */
+.fcface>div{width:100%;max-height:100%;overflow-y:auto;min-width:0;overflow-wrap:break-word;word-wrap:break-word;
+  word-break:break-word;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .fcbar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto;flex-wrap:wrap}
 .fccount{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .fctag{position:absolute;top:14px;left:16px;font-size:11.5px;color:var(--ink-soft)}
@@ -1940,25 +1943,62 @@ function bdRow(name, p, got, total, colour){
 }
 
 /* ------------------------------------------------------------ FLASHCARDS - */
-var DECK = { topics:null, cards:[], i:0, flipped:false, running:false };
+/* DECK.which: "all", "course" (the bank's CARDS) or "mine" (cards the
+   student wrote on a companion's Flashcards page). Students' own cards
+   live in each companion's saved progress as `myCards` (see
+   shared/storage.js); the hub only READS them. Editing and deleting stay
+   on the companion page, so the hub never writes to companion storage. */
+var DECK = { topics:null, cards:[], i:0, flipped:false, running:false, which:"all" };
+function myCardsFor(topicId){
+  var list = companionState(topicId).myCards;
+  if(!Array.isArray(list)) return [];
+  return list.filter(function(c){
+    return c && typeof c === "object" && typeof c.t === "string" && typeof c.d === "string" && typeof c.id === "string";
+  });
+}
+function deckCardsFor(topicId){
+  var t = HUB.byId[topicId]; if(!t) return [];
+  var course = DECK.which === "mine" ? [] : t.cards.map(function(c){ return {card:c, topic:topicId, mine:false}; });
+  var mine = DECK.which === "course" ? [] : myCardsFor(topicId).map(function(c){ return {card:c, topic:topicId, mine:true}; });
+  return course.concat(mine);
+}
 function renderCards(){
   if(DECK.topics === null) DECK.topics = allTopicIds();
   if(DECK.running) return renderDeck();
   var M = shell(TITLES.cards[0], TITLES.cards[1]);
   var left = el("div",{});
+  var mineTotal = HUB.topics.reduce(function(s,t){ return s + myCardsFor(t.id).length; }, 0);
+  var fw = el("div",{class:"card pad fieldset"});
+  fw.appendChild(el("span",{class:"flabel", text:"Which cards"}));
+  fw.appendChild(el("div",{class:"fhint", text: mineTotal
+    ? "You have made " + mineTotal + " card" + (mineTotal===1?"":"s") + " of your own. To edit or delete them, open that topic\u2019s companion and go to its Flashcards page."
+    : "Cards you make yourself on a companion\u2019s Flashcards page will show up here too."}));
+  var segW = el("div",{class:"seg", role:"group", "aria-label":"Which cards"});
+  [["all","All cards"],["course","Course cards only"],["mine","Only cards I made"]].forEach(function(o){
+    var b = el("button",{type:"button", text:o[1], onclick:function(){ DECK.which = o[0]; renderCards(); }});
+    b.classList.toggle("on", DECK.which === o[0]);
+    b.setAttribute("aria-pressed", DECK.which === o[0] ? "true" : "false");
+    segW.appendChild(b);
+  });
+  fw.appendChild(segW);
+  left.appendChild(fw);
   var fs = el("div",{class:"card pad fieldset"});
   fs.appendChild(el("span",{class:"flabel", text:"Build a deck from"}));
   fs.appendChild(el("div",{class:"fhint", text:"Cards are shuffled together, so a mixed deck forces you to recognise which topic a term belongs to."}));
   var pg = el("div",{class:"pickgrid"});
   HUB.topics.forEach(function(t){
-    if(!t.cards.length) return;
+    var nCourse = t.cards.length, nMine = myCardsFor(t.id).length;
+    if(!nCourse && !nMine) return;
+    var meta = DECK.which === "mine" ? nMine + " of your cards"
+      : DECK.which === "course" ? nCourse + " cards"
+      : nCourse + " cards" + (nMine ? " \u00b7 " + nMine + " of yours" : "");
     var on = DECK.topics.indexOf(t.id) > -1;
     var cb = el("input",{type:"checkbox"}); cb.checked = on;
     var row = el("label",{class:"pick" + (on?" on":"")},[
       cb, el("span",{class:"pt"},[
         el("span",{class:"pname"},[ el("span",{class:"swatch", style:"background:"+t.accent}),
           el("span",{text: t.id==="hub" ? "Integration & review (hub only)" : t.title}) ]),
-        el("span",{class:"pmeta", text: t.cards.length + " cards"})
+        el("span",{class:"pmeta", text: meta})
       ])
     ]);
     cb.onchange = function(){
@@ -1976,7 +2016,7 @@ function renderCards(){
   var right = el("div",{class:"card pad summary"});
   function count(){
     right.innerHTML = "";
-    var n = DECK.topics.reduce(function(s,id){ return s + (HUB.byId[id] ? HUB.byId[id].cards.length : 0); }, 0);
+    var n = DECK.topics.reduce(function(s,id){ return s + deckCardsFor(id).length; }, 0);
     var known = Object.keys(H.cards.known).length;
     right.appendChild(el("h3",{text:"Your deck"}));
     var dl = el("dl");
@@ -2004,10 +2044,9 @@ function renderCards(){
 function startDeck(onlyAgain){
   var all = [];
   DECK.topics.forEach(function(id){
-    var t = HUB.byId[id]; if(!t) return;
-    t.cards.forEach(function(c){
-      if(onlyAgain && !H.cards.again[c.id]) return;
-      all.push({card:c, topic:id});
+    deckCardsFor(id).forEach(function(x){
+      if(onlyAgain && !H.cards.again[x.card.id]) return;
+      all.push(x);
     });
   });
   if(!all.length){ toast("No cards match that."); return; }
@@ -2024,7 +2063,7 @@ function renderDeck(){
     "aria-label":"Flashcard. Press Enter to flip."});
   fc.appendChild(el("div",{class:"fcface fcfront", style:"border-color:" + t.accent},[
     el("div",{},[
-      el("div",{class:"fctag", text: t.id==="hub" ? "Integration" : t.title.split(":")[0]}),
+      el("div",{class:"fctag", text: (t.id==="hub" ? "Integration" : t.title.split(":")[0]) + (d.mine ? " \u00b7 Your card" : "")}),
       el("div",{class:"fcterm", text:d.card.t}),
       el("div",{class:"fchint", text:"click, tap, or press Enter to flip"})
     ])

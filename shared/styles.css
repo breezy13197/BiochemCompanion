@@ -251,6 +251,8 @@ tbody tr:last-child td{border-bottom:0}
   border:1.5px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;background:#fff;resize:vertical;
   -webkit-appearance:none;appearance:none}
 .fc-input:focus{outline:none;border-color:var(--green)}
+.fc-left{font-size:.78rem;color:var(--ink-soft);text-align:right;margin-top:3px}
+.fc-left.near{color:var(--rose);font-weight:600}
 .fc-make .btn{min-height:44px}
 .fc-msg{font-size:.88rem;color:var(--ink-mid)}
 .fc-mine-head{margin-top:22px}
