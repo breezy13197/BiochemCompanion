@@ -1,0 +1,32 @@
+// Cloudflare settings for the Biochem Companion website.
+//
+// Cloudflare reads this file every time it builds the site:
+// - When "main" changes, it publishes the live site ("npx wrangler deploy").
+// - When a pull request branch changes, it publishes a private preview copy
+//   ("npx wrangler preview"), so changes can be checked before merging.
+//
+// The site is plain HTML, CSS and JavaScript with no build step, so Cloudflare
+// simply publishes the files in this folder as they are. Files that should
+// NOT be published (tests, Claude's settings, notes for the instructor) are
+// listed in ".assetsignore" next to this file.
+{
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "biochemcompanion",
+
+  // Which version of Cloudflare's behavior to use. Leave as is.
+  "compatibility_date": "2026-11-29",
+
+  // Lets the Cloudflare dashboard show visitor logs and errors.
+  "observability": {
+    "enabled": true
+  },
+
+  // Publish the files in this folder as the website.
+  "assets": {
+    "directory": "."
+  },
+
+  // Turns on preview copies for pull requests. It can stay empty: the
+  // preview uses the same settings as the live site above.
+  "previews": {}
+}
