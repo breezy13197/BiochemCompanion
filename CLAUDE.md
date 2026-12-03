@@ -185,7 +185,7 @@ Use the images from my PowerPoint as a starting point for these images
 
 ## Color Scheme
 
-Provide 3 potential color schemes before building anything, let me make the final decision.
+Provide 3 potential two-tone color schemes before building anything, let me make the final decision.
 Each companion should have a distinct color scheme; the following schemes are in use:
 
 |Companion|Primary Color|Accent|
