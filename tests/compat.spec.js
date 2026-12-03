@@ -574,3 +574,59 @@ test('11. hub: unfinished exam resumes after reload', async ({ page }) => {
   await expect.soft(page.locator('.examtop')).toContainText('1 / 2');
   expect.soft(problems).toEqual([]);
 });
+
+/* ============================================================
+   12. STUDENTS CAN MAKE THEIR OWN FLASHCARDS (enzymes as the sample)
+   The flashcard code lives in shared/engine.js, so one companion stands
+   in for all of them. Checks that a student can add a card, that the
+   character counters update, that the card shows up in the deck,
+   survives a reload, appears in the Study Hub's flashcards, and can be
+   edited and deleted. Also checks that typing a card with the
+   on-screen keyboard doesn't make the page scroll sideways.
+   ============================================================ */
+test('12. flashcards: make, keep, edit and delete your own cards', async ({ page }) => {
+  const problems = watchProblems(page);
+  page.on('dialog', (d) => d.accept()); // say "yes" to "Delete this card?"
+  await page.goto('/enzymes.html?s=flashcards', { waitUntil: 'load' });
+  const sec = page.locator('.section[data-key="flashcards"]');
+
+  await sec.locator('#fcNewFront').fill('Km');
+  await expect.soft(sec.locator('#fcFrontLeft'), 'the character counter did not update').toHaveText('2 / 150 characters');
+  await sec.locator('#fcNewBack').fill('Substrate concentration at half of Vmax');
+  await sec.locator('#fcAdd').click();
+  await expect.soft(sec.locator('#fcFront')).toHaveText('Km');
+  await expect.soft(sec.locator('.fc-mine')).toBeVisible();
+  await expect.soft(sec.locator('.fc-myitem')).toHaveCount(1);
+
+  await page.reload({ waitUntil: 'load' });
+  await expect.soft(sec.locator('.fc-myitem'), 'your card was lost after a reload').toHaveCount(1);
+  await sec.locator('.fc-deck-btn', { hasText: 'My cards' }).click();
+  await expect.soft(sec.locator('#fcCount')).toHaveText('Card 1 of 1');
+
+  await sec.locator('.fc-myitem button', { hasText: 'Edit' }).click();
+  await sec.locator('#fcNewFront').fill('Michaelis constant (Km)');
+  // A long word with no spaces must wrap, not push the card off the screen.
+  await sec.locator('#fcNewBack').fill('Substrate concentration at half of Vmax ' + 'x'.repeat(80));
+  await sec.locator('#fcAdd').click();
+  await expect.soft(sec.locator('.fc-myfront')).toHaveText('Michaelis constant (Km)');
+
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect.soft(wide, 'the flashcard maker makes the page scroll sideways').toBeLessThanOrEqual(2);
+
+  // The Study Hub shows the student's own card in its flashcard deck.
+  await page.goto('/index.html', { waitUntil: 'load' });
+  await page.evaluate(() => setView('cards')); // on a phone the hub menu is folded away
+  await page.locator('.seg button', { hasText: 'Only cards I made' }).click();
+  await page.locator('button', { hasText: 'Start the deck' }).click();
+  await expect.soft(page.locator('.fcterm'), 'your card is not in the hub deck').toHaveText('Michaelis constant (Km)');
+  await expect.soft(page.locator('.fctag')).toContainText('Your card');
+  const hubWide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect.soft(hubWide, 'a long card makes the hub scroll sideways').toBeLessThanOrEqual(2);
+  await page.goto('/enzymes.html?s=flashcards', { waitUntil: 'load' });
+  await sec.locator('.fc-deck-btn', { hasText: 'My cards' }).click();
+
+  await sec.locator('.fc-myitem button', { hasText: 'Delete' }).click();
+  await expect.soft(sec.locator('.fc-myitem')).toHaveCount(0);
+  await expect.soft(sec.locator('#fcCount')).toHaveText('No cards');
+  expect.soft(problems).toEqual([]);
+});
