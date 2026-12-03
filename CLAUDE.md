@@ -188,7 +188,7 @@ Use the images from my PowerPoint as a starting point for these images
 Provide 3 potential color schemes before building anything, let me make the final decision.
 Each companion should have a distinct color scheme; the following schemes are in use:
 
-|Companion|Primary Color|
+|Companion|Primary Color|Accent|
 | - | - |
 |enzymes|Green|
 |aminoacids|Teal/Cyan|
@@ -199,5 +199,5 @@ Each companion should have a distinct color scheme; the following schemes are in
 |cac|deep plum|
 |oxphos|electric cobalt|
 |aametabolism|olive/moss green|
-|integration|indigo + coral (two colors)|
+|integration|indigo|coral|
 
