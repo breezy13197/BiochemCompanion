@@ -189,7 +189,7 @@ Provide 3 potential two-tone color schemes before building anything, let me make
 Each companion should have a distinct color scheme; the following schemes are in use:
 
 |Companion|Primary Color|Accent|
-| - | - |
+| - | - | - |
 |enzymes|Green|
 |aminoacids|Teal/Cyan|
 |hemoglobin|Deep crimson|
