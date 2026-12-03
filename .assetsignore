@@ -1,0 +1,29 @@
+# Files and folders Cloudflare should NOT publish on the website.
+# Everything else in this folder becomes part of the site.
+# (Same idea as .gitignore: one pattern per line; a leading "/" means
+# "only at the top level of the project".)
+
+# Installed tools and Git's own records
+node_modules
+.git
+.wrangler
+.DS_Store
+.npmrc
+
+# Project setup files, not part of the site
+/.gitignore
+/package.json
+/package-lock.json
+/playwright.config.js
+/wrangler.jsonc
+
+# Claude's settings and notes, GitHub's automatic checks, and the browser tests
+/.claude
+/.github
+/CLAUDE.md
+/tests
+/test-results
+/playwright-report
+
+# Notes for the instructor (not for students)
+/docs
