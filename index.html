@@ -136,9 +136,9 @@ a{color:var(--accent-deep)}
 .cind > div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--line-soft);min-width:0}
 .cind > div.ok{background:var(--moss-soft);border-color:var(--moss-line)}
 .cind > div.warn{background:var(--amber-soft);border-color:var(--amber-line)}
-.cind .ik{display:block;font-size:10.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
-.cind .iv{display:block;font-size:14px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
-.cind .is{display:block;font-size:11.5px;color:var(--ink-mid);overflow-wrap:anywhere}
+.cind .ik{display:block;word-wrap:break-word;font-size:10.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.cind .iv{display:block;font-size:14px;font-weight:650;color:var(--ink);word-wrap:break-word;overflow-wrap:anywhere}
+.cind .is{display:block;font-size:11.5px;color:var(--ink-mid);word-wrap:break-word;overflow-wrap:anywhere}
 .cind .ibar{display:block;height:5px;border-radius:99px;background:rgba(0,0,0,.07);overflow:hidden;margin-top:5px}
 .cind .ibar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:99px}
 @media (max-width:420px){
@@ -149,6 +149,7 @@ a{color:var(--accent-deep)}
 }
 .resume-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;justify-content:space-between}
 .resume-banner .actions{margin:0}
+.resume-banner .btn{min-height:44px}
 
 .spark{display:flex;align-items:flex-end;gap:8px;height:96px;padding-top:8px}
 .spark .b{flex:1 1 0;min-width:14px;background:var(--accent-soft);border:1px solid var(--accent-line);
