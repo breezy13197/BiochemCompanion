@@ -42,7 +42,7 @@
   .dnd-pill.accent{color:var(--green);font-weight:700}
   .dnd-pill.picked{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft)}
   .baa-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
-  @media (max-width:640px){.baa-slot{min-width:44px;min-height:32px;padding:2px 8px;font-size:.78rem}}
+  @media (max-width:640px){.baa-slot{min-width:44px;min-height:40px;padding:2px 8px;font-size:.78rem}}
 
   /* ---- charge state practice (2.1, 2.2) ----
      Rows reuse .sort-row / .sort-text / .sort-opts from shared/styles.css.
@@ -89,11 +89,12 @@
   .ord-sub{font-size:.78rem;color:var(--ink-mid);margin-top:2px}
   .ord-handle{flex:0 0 auto;display:flex;gap:2px}
   .ord-handle button{border:1px solid var(--line);background:#fff;border-radius:6px;
-    width:26px;height:26px;line-height:1;color:var(--ink-mid);font-size:.8rem;padding:0}
-  .ord-handle button:hover:not(:disabled){border-color:var(--green-line);color:var(--green)}
+    width:36px;height:36px;line-height:1;color:var(--ink-mid);font-size:.8rem;padding:0}
+  @media (hover:hover){.ord-handle button:hover:not(:disabled){border-color:var(--green-line);color:var(--green)}}
   .ord-handle button:disabled{opacity:.35;cursor:default}
   .ord-grip{flex:0 0 auto;color:var(--ink-soft);font-size:1rem;cursor:grab;
-    touch-action:none;user-select:none;padding:0 2px}
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    padding:10px 8px;margin:-10px 0}
   .ord-item.locked .ord-grip{cursor:default;color:var(--line)}
 
   /* ---- helical wheel (4.2) ---- */
@@ -103,8 +104,8 @@
   .wheel-grid svg{width:100%;height:auto;display:block}
   .wheel-seq{display:flex;flex-wrap:wrap;gap:5px}
   .wheel-res{border:1.5px solid var(--line);background:#fff;border-radius:var(--r-sm);
-             padding:5px 0;width:34px;text-align:center;font:inherit;font-size:.76rem;cursor:pointer}
-  .wheel-res:hover{border-color:var(--green)}
+             padding:9px 0;width:40px;text-align:center;font:inherit;font-size:.76rem;cursor:pointer}
+  @media (hover:hover){.wheel-res:hover{border-color:var(--green)}}
   .wh-verdict{font-weight:700;font-size:1rem;margin-bottom:4px}
   .wh-stat{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;
            color:var(--ink-mid);padding:5px 0;border-bottom:1px solid var(--line)}
@@ -125,7 +126,7 @@
   .aa-grid{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
   .aa-chip{border:1.5px solid var(--line);background:#fff;color:var(--ink-mid);
            border-radius:999px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer}
-  .aa-chip:hover{border-color:var(--green-line)}
+  @media (hover:hover){.aa-chip:hover{border-color:var(--green-line)}}
   .aa-chip.sel{background:var(--green-soft);border-color:var(--green);color:#0A6B62;font-weight:600}
   .aa-detail{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:start;
              border:1px solid var(--line);border-radius:var(--r-md);padding:16px;
@@ -142,7 +143,7 @@
   .aa-prac-row{display:grid;grid-template-columns:1fr 92px 1fr;gap:10px;align-items:center;
                padding:9px 0;border-bottom:1px solid var(--line)}
   .aa-prac-row:last-child{border-bottom:0}
-  .aa-prac-row input,.aa-prac-row select{font:inherit;font-size:.85rem;padding:6px 8px;
+  .aa-prac-row input,.aa-prac-row select{font:inherit;font-size:16px;padding:6px 8px;
                border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fff;
                color:var(--ink);width:100%}
   .aa-prac-row.ok input,.aa-prac-row.ok select{border-color:var(--green);background:var(--green-soft)}
@@ -156,6 +157,15 @@
   .ph-label{font-size:.85rem;color:var(--ink-mid);display:block;margin-top:6px}
   .ph-label span{font-weight:700;color:var(--ink)}
   .ph-chart{width:100%;height:auto;display:block;margin:4px 0 2px}
+  /* Phones: the chart and the four-levels figure shrink to about half size,
+     so enlarge their small labels. Picked by their original font-size so the
+     moving pH tag and the sideways axis title keep their sizes. */
+  @media (max-width:640px){
+    #phChart text[font-size="11"],#phChart text[font-size="10"]:not([font-weight]){font-size:16px}
+    #phChart text[font-size="11"][text-anchor="end"]{font-size:13px}  /* y-axis %, clear of the axis title */
+    .levels-fig text[font-size="12"]{font-size:15px}
+    .levels-fig text[font-size="11"]{font-size:13.5px}
+  }
   .ph-note{font-size:.85rem;color:var(--ink-mid);margin-top:12px}
 
   /* species cards along the top, mirroring the lecture figure */
@@ -898,7 +908,7 @@
     <p>One point is easy to miss: <strong>not every protein has quaternary structure.</strong> A protein built from a single chain stops at tertiary. Every protein, though, has the first three.</p>
 
     <div class="figure">
-      <svg viewBox="0 0 520 130" role="img" aria-label="The four levels of protein structure in sequence">
+      <svg class="levels-fig" viewBox="0 0 520 130" role="img" aria-label="The four levels of protein structure in sequence">
         <g>
           <rect x="8"  y="30" width="108" height="70" rx="8" fill="var(--green-soft)" stroke="var(--green-line)"/>
           <rect x="140" y="30" width="108" height="70" rx="8" fill="var(--green-soft)" stroke="var(--green-line)"/>
@@ -1630,6 +1640,7 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
     dragFrom=pill.parentElement===tray?'tray':pill.parentElement.dataset.slot;
     document.addEventListener('pointermove',onPointerMove);
     document.addEventListener('pointerup',onPointerUp);
+    document.addEventListener('pointercancel',onPointerUp);
   }
   function onPointerMove(e){
     if(!dragPill)return;
@@ -1652,14 +1663,19 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
     if(!dragPill)return;
     document.removeEventListener('pointermove',onPointerMove);
     document.removeEventListener('pointerup',onPointerUp);
+    document.removeEventListener('pointercancel',onPointerUp);
     SLOTS.forEach(function(s){s.classList.remove('over');});
+    var cancelled=e.type==='pointercancel';
     if(moved){
       if(ghost){ghost.remove();ghost=null;}
       dragPill.classList.remove('dragging');
-      var t=document.elementFromPoint(e.clientX,e.clientY);
-      var slotEl=t&&t.closest?t.closest('.baa-slot'):null;
-      dropPill(dragPill,dragFrom,slotEl?slotEl.dataset.slot:null);
-    } else {
+      /* iOS cancelled the touch: leave the label where it was */
+      if(!cancelled){
+        var t=document.elementFromPoint(e.clientX,e.clientY);
+        var slotEl=t&&t.closest?t.closest('.baa-slot'):null;
+        dropPill(dragPill,dragFrom,slotEl?slotEl.dataset.slot:null);
+      }
+    } else if(!cancelled){
       /* a tap, not a drag: tap-to-place fallback */
       if(selectedPill===dragPill){clearSelection();}
       else{clearSelection();selectedPill=dragPill;dragPill.classList.add('picked');}
@@ -1668,7 +1684,7 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
   }
   SLOTS.forEach(function(s){
     s.addEventListener('click',function(){
-      if(!selectedPill)return;
+      if(!selectedPill||selectedPill.parentElement===s)return;
       var from=selectedPill.parentElement===tray?'tray':selectedPill.parentElement.dataset.slot;
       dropPill(selectedPill,from,s.dataset.slot);clearSelection();
     });
@@ -1993,6 +2009,7 @@ buildChargeActivity({name:'chargesc',mountId:'chgSide',scoreId:'csScore',
     dragIdx=Number(li.dataset.pos);startY=e.clientY;moved=false;
     document.addEventListener('pointermove',onMove);
     document.addEventListener('pointerup',onUp);
+    document.addEventListener('pointercancel',onUp);
   }
   function onMove(e){
     if(dragIdx===null)return;
@@ -2014,9 +2031,11 @@ buildChargeActivity({name:'chargesc',mountId:'chgSide',scoreId:'csScore',
     if(dragIdx===null)return;
     document.removeEventListener('pointermove',onMove);
     document.removeEventListener('pointerup',onUp);
+    document.removeEventListener('pointercancel',onUp);
     if(moved){
       if(ghost){ghost.remove();ghost=null;}
-      var t=document.elementFromPoint(e.clientX,e.clientY);
+      /* if iOS cancelled the touch, t stays null and the list is just redrawn */
+      var t=e.type==='pointercancel'?null:document.elementFromPoint(e.clientX,e.clientY);
       var over=t&&t.closest?t.closest('.ord-item'):null;
       if(over)moveTo(dragIdx,Number(over.dataset.pos));
       else paint();
