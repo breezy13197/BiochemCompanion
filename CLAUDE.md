@@ -163,3 +163,41 @@ never edit files.
 - Scientific content (stems, options, `why` explanations) should be accurate and
   current. When changing it, check claims against reliable sources (PubMed is
   available).
+
+## SubModule Activities
+
+-  The lecture supplies the content; the companion should supply the practice, prediction, 
+  visualization, feedback, and integration that are difficult to accomplish during a live lecture.
+
+-  In addition to the checkpoint questions, each submodule should include some sort of interactive
+   activity. The sub modules should be more than just repackaged versions of the lecture material.
+   ypes of interactive materials include (feel free to suggest others not found on this list):
+
+* Drag and drop
+* Matching Fill
+* Fill in the blank
+* Predict → Interact → Explain
+* Interactive molecular designs
+* Put the pathway steps in the correct order
+* Interactive Visual elements where students manipulate a variable and see the effect in real time
+Check and ensure that there are a variety of different types of activities across modules and companions.
+Use the images from my PowerPoint as a starting point for these images
+
+## Color Scheme
+
+Provide 3 potential color schemes before building anything, let me make the final decision.
+Each companion should have a distinct color scheme; the following schemes are in use:
+
+|Companion|Primary Color|
+| - | - |
+|enzymes|Green|
+|aminoacids|Teal/Cyan|
+|hemoglobin|Deep crimson|
+|signaling|Warm amber/gold|
+|nucleotides|slate blue\steel|
+|glycogen|burnt orange/terracotta|
+|cac|deep plum|
+|oxphos|electric cobalt|
+|aametabolism|olive/moss green|
+|integration|olive/moss green|
+
