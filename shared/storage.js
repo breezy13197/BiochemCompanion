@@ -32,10 +32,37 @@ function loadState(){
      evidence about specific concepts, even when the overall score
      isn't a new high. The hub's weaknessMap() reads this instead of
      spreading a quiz's single overall score across every area the
-     quiz happens to touch. */
-  var blank={checks:{},activities:{},best:{},flags:{},lastSection:null,areaStats:{}};
+     quiz happens to touch.
+
+     `review` is the saved review queue: {area: {ts, quiz}}. A concept
+     area joins it when a graded quiz or targeted round misses any
+     question in that area, and leaves it ONLY when a later attempt
+     answers every question asked about that area correctly. Asking a
+     follow-up round is not enough on its own to clear it, so a page can
+     never say "all fixed" while a concept is still being missed.
+
+     `seenQ` counts how many times each quiz question id has been graded
+     for this student: {questionId: n}. Targeted rounds use it to prefer
+     questions the student hasn't met yet.
+
+     `last` holds the most recent normal-attempt score per quiz:
+     {quizId: pct}, shown next to the best score.
+
+     `inprogress` holds an unfinished quiz attempt per quiz:
+     {quizId: {ids, orders, picks, mode, heading, targets}} — the
+     questions, their option order and the answers picked so far, so a
+     refresh or a phone closing the tab doesn't lose them. It is
+     removed once the attempt is graded. */
+  var blank={checks:{},activities:{},best:{},flags:{},lastSection:null,areaStats:{},
+             review:{},seenQ:{},last:{},inprogress:{}};
   try{var raw=storageWorks?localStorage.getItem(KEY):memory[KEY];
-      return raw?Object.assign(blank,JSON.parse(raw)):blank;}catch(e){return blank;}
+      var st=raw?Object.assign(blank,JSON.parse(raw)):blank;
+      /* Older saved progress may lack the newer keys, or hold a stray
+         non-object in them; make sure each is a usable object. */
+      ['review','seenQ','last','inprogress'].forEach(function(k){
+        if(!st[k]||typeof st[k]!=='object')st[k]={};
+      });
+      return st;}catch(e){return blank;}
 }
 function saveState(){try{var raw=JSON.stringify(state);
   if(storageWorks){localStorage.setItem(KEY,raw);}else{memory[KEY]=raw;}}catch(e){}}

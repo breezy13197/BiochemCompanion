@@ -89,6 +89,8 @@ failure**.
 | 7 | `?s=` links open the right section | Deep links to a specific section don't work. |
 | 8 | Hub backup/restore | The browser lacks a feature the progress-backup file needs. |
 | 9 | Browser feature report | Never fails. Prints which modern features each browser supports, so you can match a failure to a missing feature. |
+| 10 | Quiz: resume, submit once, review list | Uses the Enzymes Module 1 quiz (every companion shares the same quiz code). Fails if answers are lost on a page reload, if pressing Submit twice counts the attempt twice, if missed concepts aren't put on the review list, if the three indicators (practice / assessment / review) are missing, or if a targeted round skips a concept on the list. |
+| 11 | Hub: resume an unfinished exam | Fails if a hub exam started before a page reload can't be picked up again from the "Resume exam" banner. |
 
 ## Tracking down the iOS problem — a suggested routine
 

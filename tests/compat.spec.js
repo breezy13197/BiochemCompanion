@@ -506,3 +506,71 @@ test('9. report browser features (informational)', async ({ page }, info) => {
   info.annotations.push({ type: 'features', description: JSON.stringify(features, null, 2) });
   console.log(`[${info.project.name}]`, JSON.stringify(features));
 });
+
+/* ============================================================
+   10. QUIZ GRADING, REVIEW LIST AND RESUME (enzymes as the sample)
+   The quiz code lives in shared/engine.js, so one companion stands in
+   for all of them. Checks that: an unfinished quiz survives a reload;
+   Submit grades once and locks; missed concepts go on the review list
+   and are only cleared by a later correct answer; and the three
+   indicators (practice / assessment / review) are shown separately.
+   ============================================================ */
+test('10. quiz: resume after reload, submit once, review list', async ({ page }) => {
+  const problems = watchProblems(page);
+  await page.goto('/enzymes.html?s=m1quiz', { waitUntil: 'load' });
+  const sec = page.locator('.section[data-key="m1quiz"]');
+  const n = await sec.locator('.q').count();
+  // Pick a WRONG answer for every question.
+  for (let i = 0; i < n; i++) {
+    const pos = await page.evaluate((i) => {
+      const wrap = document.querySelectorAll('.section[data-key="m1quiz"] .q')[i];
+      const stem = wrap.querySelector('.q-stem').innerHTML;
+      const q = POOL.find((x) => x.stem === stem);
+      const want = (q.answer + 1) % q.options.length;
+      return [...wrap.querySelectorAll('.choice')].findIndex((b) => b.innerHTML.indexOf(q.options[want]) > -1);
+    }, i);
+    await sec.locator('.q').nth(i).locator('.choice').nth(pos).click();
+  }
+  await page.reload({ waitUntil: 'load' });
+  expect.soft(await sec.locator('.choice.picked').count(), 'answers were not restored after a reload').toBe(n);
+
+  await sec.locator('.q-submit').click();
+  await expect.soft(sec.locator('.q-submit')).toBeDisabled();
+  await page.evaluate(() => document.querySelector('.section[data-key="m1quiz"] .q-submit').click());
+  expect.soft(await sec.locator('.q-flag').count(), 'a second Submit added extra Flag buttons').toBe(n);
+
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('companion.enzymes.v1')));
+  expect.soft(st.best.m1, 'a 0% submission should still count as complete').toBe(0);
+  expect.soft(Object.keys(st.review).length, 'missed concepts were not queued for review').toBeGreaterThan(0);
+  await expect.soft(sec.locator('.q-result .review-next')).toBeVisible();
+  const strip = await sec.locator('.q-ind-row').innerText();
+  expect.soft(strip).toMatch(/Completed/);
+  expect.soft(strip).toMatch(/Best 0%/);
+  expect.soft(strip).toMatch(/pending/);
+
+  // A targeted round must ask about every queued concept.
+  await sec.locator('.q-result .btn', { hasText: 'Practice the concepts' }).click();
+  const asked = await page.evaluate(() => [...document.querySelectorAll('.section[data-key="m1quiz"] .q-stem')]
+    .map((s) => POOL.find((q) => q.stem === s.innerHTML).area));
+  for (const area of Object.keys(st.review)) expect.soft(asked, `targeted round skipped "${area}"`).toContain(area);
+  expect.soft(problems).toEqual([]);
+});
+
+/* ============================================================
+   11. HUB: AN UNFINISHED EXAM CAN BE RESUMED
+   ============================================================ */
+test('11. hub: unfinished exam resumes after reload', async ({ page }) => {
+  const problems = watchProblems(page);
+  await page.goto('/index.html', { waitUntil: 'load' });
+  // Flagged practice ignores the 100% unlock rule, so it is the quickest way into the exam runner.
+  await page.evaluate(() => {
+    localStorage.setItem('companion.enzymes.v1', JSON.stringify({ checks: {}, activities: {}, best: {}, flags: { 'ENZ-001': 1, 'ENZ-002': 2 } }));
+    startFlaggedPractice(collectFlags());
+  });
+  await page.locator('.choice').first().click();
+  await page.reload({ waitUntil: 'load' });
+  await expect.soft(page.locator('.resume-banner')).toBeVisible();
+  await page.locator('.resume-banner button', { hasText: 'Resume exam' }).click();
+  await expect.soft(page.locator('.examtop')).toContainText('1 / 2');
+  expect.soft(problems).toEqual([]);
+});
