@@ -350,21 +350,167 @@ document.querySelectorAll('[data-check]').forEach(function(host){
   }
   if(state.checks[id]!==undefined)answer(state.checks[id]);
 });
-var fcIdx=0,fcCard=document.getElementById('fcCard');
+/* ============================================================
+   FLASHCARDS — the course deck plus the student's own cards
+   The course deck is CARDS from the bank. Students can also write
+   their own cards; those live in state.myCards (see storage.js), never
+   in the bank file, so BankBridge can't touch them and they're saved
+   with the rest of this student's progress. Everything below the card
+   (the deck switch and the "make your own" form) is built here, so
+   every companion page gets it without any change to its HTML.
+   Student text is only ever placed with textContent, never innerHTML.
+   ============================================================ */
+var FC_MAX_FRONT=150,FC_MAX_BACK=400;
+var fcIdx=0,fcCard=document.getElementById('fcCard'),fcDeck='all',fcList=[],fcEditId=null;
+var fcSection=fcCard.closest('.card');
+var fcMineTag=el('div','fc-mine','Your card');
+var fcFrontBox=document.getElementById('fcFront').parentNode;
+fcFrontBox.insertBefore(fcMineTag,fcFrontBox.firstChild);
+
+/* Deck switch: All / Course cards / My cards */
+var fcDecks=el('div','fc-decks');
+fcDecks.setAttribute('role','group');fcDecks.setAttribute('aria-label','Which cards to study');
+var fcDeckBtns={};
+[['all','All cards'],['course','Course cards'],['mine','My cards']].forEach(function(d){
+  var b=el('button','btn ghost fc-deck-btn');b.type='button';b.dataset.deck=d[0];b.dataset.label=d[1];
+  b.onclick=function(){fcDeck=d[0];fcIdx=0;refreshDeck();};
+  fcDeckBtns[d[0]]=b;fcDecks.appendChild(b);
+});
+fcSection.insertBefore(fcDecks,fcSection.querySelector('.fc-stage'));
+
+/* "Make your own flashcard" form and the list of the student's cards */
+var fcMake=el('div','fc-make');
+fcMake.innerHTML=
+  '<h3>Make your own flashcard</h3>'+
+  '<p class="caption fc-make-intro">Writing a card is practice in itself: putting an idea into your own '+
+  'words shows you whether you really understand it. Good cards ask one thing each, and the back should '+
+  'be short enough to say out loud. Your cards are saved in this browser with the rest of your progress, '+
+  'and are included when you download a backup from the Study Hub.</p>'+
+  (storageWorks?'':'<p class="fc-warn">This browser is not letting the page save (for example, Private '+
+  'Browsing on an iPhone). You can still make cards, but they will disappear when you close this page.</p>')+
+  '<label class="fc-label" for="fcNewFront">Front: a term or a question</label>'+
+  '<textarea class="fc-input" id="fcNewFront" rows="2" maxlength="'+FC_MAX_FRONT+'"></textarea>'+
+  '<label class="fc-label" for="fcNewBack">Back: the answer, in your own words</label>'+
+  '<textarea class="fc-input" id="fcNewBack" rows="3" maxlength="'+FC_MAX_BACK+'"></textarea>'+
+  '<div class="controls">'+
+    '<button class="btn" type="button" id="fcAdd">Add card</button>'+
+    '<button class="btn ghost" type="button" id="fcCancel" style="display:none">Cancel</button>'+
+    '<span class="fc-msg" id="fcMsg" role="status" aria-live="polite"></span>'+
+  '</div>'+
+  '<h3 class="fc-mine-head" id="fcMineHead"></h3>'+
+  '<ul class="fc-mylist" id="fcMyList"></ul>';
+fcSection.appendChild(fcMake);
+var fcInFront=document.getElementById('fcNewFront'),fcInBack=document.getElementById('fcNewBack');
+var fcAddBtn=document.getElementById('fcAdd'),fcCancelBtn=document.getElementById('fcCancel');
+var fcMsg=document.getElementById('fcMsg');
+
+function buildDeck(){
+  var mine=state.myCards.map(function(c){return {t:c.t,d:c.d,id:c.id,mine:true};});
+  fcList=fcDeck==='course'?CARDS.slice():fcDeck==='mine'?mine:CARDS.concat(mine);
+  if(fcIdx>=fcList.length)fcIdx=Math.max(0,fcList.length-1);
+}
 function paintCard(){
   var wasFlipped=fcCard.classList.contains('flipped');
   fcCard.classList.remove('flipped');
+  var c=fcList[fcIdx];
   setTimeout(function(){
-    document.getElementById('fcFront').textContent=CARDS[fcIdx].t;
-    document.getElementById('fcBack').textContent=CARDS[fcIdx].d;
+    document.getElementById('fcFront').textContent=c?c.t:'You haven’t made any cards yet';
+    document.getElementById('fcBack').textContent=c?c.d:
+      'Write one in “Make your own flashcard” below and it will show up here.';
+    fcMineTag.style.display=(c&&c.mine)?'':'none';
   },wasFlipped?250:0);
-  document.getElementById('fcCount').textContent='Card '+(fcIdx+1)+' of '+CARDS.length;
+  document.getElementById('fcCount').textContent=fcList.length?'Card '+(fcIdx+1)+' of '+fcList.length:'No cards';
+  document.getElementById('fcPrev').disabled=fcList.length<2;
+  document.getElementById('fcNext').disabled=fcList.length<2;
 }
+function paintDeckButtons(){
+  var n={all:CARDS.length+state.myCards.length,course:CARDS.length,mine:state.myCards.length};
+  Object.keys(fcDeckBtns).forEach(function(k){
+    var b=fcDeckBtns[k];
+    b.textContent=b.dataset.label+' ('+n[k]+')';
+    b.classList.toggle('on',k===fcDeck);
+    b.setAttribute('aria-pressed',k===fcDeck?'true':'false');
+  });
+}
+function paintMyList(){
+  var list=document.getElementById('fcMyList');list.innerHTML='';
+  document.getElementById('fcMineHead').textContent='Your cards ('+state.myCards.length+')';
+  if(!state.myCards.length){
+    list.appendChild(el('li','fc-empty','None yet. Cards you add will be listed here, where you can edit or delete them.'));
+    return;
+  }
+  state.myCards.forEach(function(c){
+    var li=el('li','fc-myitem'+(c.id===fcEditId?' editing':''));
+    var txt=el('div','fc-mytext');
+    txt.appendChild(el('div','fc-myfront')).textContent=c.t;
+    txt.appendChild(el('div','fc-myback')).textContent=c.d;
+    var acts=el('div','fc-myacts');
+    var edit=el('button','btn ghost','Edit');edit.type='button';
+    edit.setAttribute('aria-label','Edit card: '+c.t);
+    edit.onclick=function(){startEdit(c.id);};
+    var del=el('button','btn ghost fc-del','Delete');del.type='button';
+    del.setAttribute('aria-label','Delete card: '+c.t);
+    del.onclick=function(){deleteCard(c.id);};
+    acts.appendChild(edit);acts.appendChild(del);
+    li.appendChild(txt);li.appendChild(acts);list.appendChild(li);
+  });
+}
+function refreshDeck(){buildDeck();paintDeckButtons();paintCard();paintMyList();}
+function findMine(id){
+  for(var i=0;i<state.myCards.length;i++){if(state.myCards[i].id===id)return i;}
+  return -1;
+}
+function say(text){fcMsg.textContent=text;}
+function resetForm(){
+  fcEditId=null;fcInFront.value='';fcInBack.value='';
+  fcAddBtn.textContent='Add card';fcCancelBtn.style.display='none';
+}
+function startEdit(id){
+  var i=findMine(id);if(i<0)return;
+  fcEditId=id;fcInFront.value=state.myCards[i].t;fcInBack.value=state.myCards[i].d;
+  fcAddBtn.textContent='Save changes';fcCancelBtn.style.display='';
+  say('');paintMyList();
+  fcMake.scrollIntoView({behavior:'smooth',block:'start'});
+  fcInFront.focus();
+}
+function deleteCard(id){
+  var i=findMine(id);if(i<0)return;
+  if(!window.confirm('Delete this card?\n\n'+state.myCards[i].t))return;
+  state.myCards.splice(i,1);saveState();
+  if(fcEditId===id)resetForm();
+  say('Card deleted.');refreshDeck();
+}
+fcAddBtn.onclick=function(){
+  var t=fcInFront.value.replace(/\s+/g,' ').trim().slice(0,FC_MAX_FRONT);
+  var d=fcInBack.value.trim().slice(0,FC_MAX_BACK);
+  if(!t||!d){
+    say(!t&&!d?'Write something on both sides first.':!t?'The front is empty.':'The back is empty.');
+    (!t?fcInFront:fcInBack).focus();
+    return;
+  }
+  var id;
+  if(fcEditId!==null&&findMine(fcEditId)>=0){
+    id=fcEditId;var c=state.myCards[findMine(id)];c.t=t;c.d=d;
+    say('Changes saved.');
+  }else{
+    id='my-'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+    state.myCards.push({id:id,t:t,d:d});
+    say('Card added. It’s now in your deck.');
+  }
+  saveState();resetForm();
+  /* Show the card that was just written, so the student can check it. */
+  if(fcDeck==='course')fcDeck='mine';
+  buildDeck();
+  for(var k=0;k<fcList.length;k++){if(fcList[k].id===id){fcIdx=k;break;}}
+  paintDeckButtons();paintCard();paintMyList();
+};
+fcCancelBtn.onclick=function(){resetForm();say('');paintMyList();};
+
 fcCard.onclick=function(){fcCard.classList.toggle('flipped');};
 fcCard.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fcCard.classList.toggle('flipped');}};
-document.getElementById('fcNext').onclick=function(){fcIdx=(fcIdx+1)%CARDS.length;paintCard();};
-document.getElementById('fcPrev').onclick=function(){fcIdx=(fcIdx-1+CARDS.length)%CARDS.length;paintCard();};
-paintCard();
+document.getElementById('fcNext').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx+1)%fcList.length;paintCard();};
+document.getElementById('fcPrev').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx-1+fcList.length)%fcList.length;paintCard();};
+refreshDeck();
 function sampleFrom(list,n){return shuffle(list).slice(0,n);}
 function buildFinalSet(){
   var mix=(typeof FINAL_EXAM_MIX!=='undefined')?FINAL_EXAM_MIX:{concept:8,application:10,integration:7};

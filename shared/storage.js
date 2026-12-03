@@ -52,9 +52,15 @@ function loadState(){
      {quizId: {ids, orders, picks, mode, heading, targets}} — the
      questions, their option order and the answers picked so far, so a
      refresh or a phone closing the tab doesn't lose them. It is
-     removed once the attempt is graded. */
+     removed once the attempt is graded.
+
+     `myCards` holds the flashcards the student wrote themselves on the
+     Flashcards page: [{id, t, d}], where t is the front and d the back
+     (the same letters the bank's CARDS use). engine.js mixes them into
+     the deck, and they travel with this companion's progress in a hub
+     backup file like everything else in `state`. */
   var blank={checks:{},activities:{},best:{},flags:{},lastSection:null,areaStats:{},
-             review:{},seenQ:{},last:{},inprogress:{}};
+             review:{},seenQ:{},last:{},inprogress:{},myCards:[]};
   try{var raw=storageWorks?localStorage.getItem(KEY):memory[KEY];
       var st=raw?Object.assign(blank,JSON.parse(raw)):blank;
       /* Older saved progress may lack the newer keys, or hold a stray
@@ -62,6 +68,11 @@ function loadState(){
       ['review','seenQ','last','inprogress'].forEach(function(k){
         if(!st[k]||typeof st[k]!=='object')st[k]={};
       });
+      /* Keep only well-formed student cards, so one damaged entry can
+         never stop the flashcard deck from drawing. */
+      st.myCards=Array.isArray(st.myCards)?st.myCards.filter(function(c){
+        return c&&typeof c==='object'&&typeof c.t==='string'&&typeof c.d==='string';
+      }):[];
       return st;}catch(e){return blank;}
 }
 function saveState(){try{var raw=JSON.stringify(state);
