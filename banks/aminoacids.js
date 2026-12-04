@@ -231,7 +231,7 @@ var CHECKPOINTS = {
       'Esters are unable to form linear chains'
     ],
     answer: 0,
-    why: 'The ester oxygen holds its lone pairs more tightly than an amide nitrogen does, so the resonance contribution is much weaker. The result is a far more flexible linkage — and a backbone that could not hold a defined three-dimensional shape. The second choice reverses the trend, and the third ignores the difference between oxygen and nitrogen.'
+    why: 'The ester oxygen holds its lone pairs more tightly than an amide nitrogen does, so the resonance contribution is much weaker. The result is a far more flexible linkage — and a backbone that could not hold a defined three-dimensional shape. Saying esters are more rigid reverses the trend, and saying the two are equally rigid ignores the difference between oxygen and nitrogen.'
   },
   c8c: {
     options: [
