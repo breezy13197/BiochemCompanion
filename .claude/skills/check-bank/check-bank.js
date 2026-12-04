@@ -268,6 +268,15 @@ function checkTopic(name, allIds, topicIds) {
   const missingAreas = {};
   POOL.forEach((q) => { if (q.area && !areas[q.area]) missingAreas[q.area] = (missingAreas[q.area] || []).concat(q.id); });
   Object.keys(missingAreas).forEach((a) => warn(t, `Area '${a}' (${missingAreas[a].length} question(s), e.g. ${missingAreas[a][0]}) is not in areaSection, so students who miss it get no "review this section" link. Check for a spelling difference.`));
+
+  /* question-specific lessons (questionSection) */
+  const qSec = MF.questionSection || {};
+  const poolIds = {};
+  POOL.forEach((q) => { poolIds[q.id] = q; });
+  Object.keys(qSec).forEach((id) => {
+    if (!poolIds[id]) warn(t, `questionSection lists '${id}', but no question in banks/${name}.js has that id. Check the spelling, or remove the line if the question was retired.`);
+    if (!sectionKeys[qSec[id]]) problem(t, `questionSection sends '${id}' to section '${qSec[id]}', which does not exist.`);
+  });
 }
 
 /* ---------- main ---------- */

@@ -328,6 +328,14 @@ tbody tr:last-child td{border-bottom:0}
 .bd-bar{flex:1 1 120px;height:8px;background:#E9EFF2;border-radius:99px;overflow:hidden;min-width:100px}
 .bd-fill{display:block;height:100%;border-radius:99px}
 .bd-state{font-size:.8rem;font-weight:650;white-space:nowrap}
+/* An area this attempt did not ask about: listed, but plainly not scored. */
+.bd-not-asked{background:#F3F5F7;color:var(--ink-soft)}
+.bd-not-asked .bd-bar{background:repeating-linear-gradient(90deg,#E9EFF2 0 6px,transparent 6px 10px)}
+.bd-not-asked .bd-state{color:var(--ink-soft);font-weight:600}
+.score-hero .q-coverage{margin-top:2px}
+.score-hero p.q-not-asked{font-weight:600}
+/* "Practice this" link under a missed question. */
+.btn.q-lesson{min-height:44px;max-width:100%;white-space:normal;text-align:left}
 .s-strong{color:#1C7554}.s-dev{color:var(--amber)}.s-review{color:var(--rose)}
 .next-step{background:var(--amber-soft);border-radius:var(--r-md);padding:16px 20px;font-size:.94rem}
 .next-step a{color:var(--amber);font-weight:600;cursor:pointer;text-decoration:underline}

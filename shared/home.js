@@ -233,6 +233,20 @@
       (rows?'<ul class="ch-rows">'+rows+'</ul>':'<p class="ch-note">This companion has no module quizzes.</p>')+'</section>';
   }
 
+  /* The lesson to revisit for a concept area: the lesson that teaches
+     the most recently missed question in it (so a broad area spanning
+     several lessons points at the right one), else the area's lesson. */
+  function revisitKey(area){
+    var r=state.review&&state.review[area];
+    if(r&&r.ids&&r.ids.length&&typeof POOL!=='undefined'){
+      for(var i=0;i<r.ids.length;i++){
+        for(var j=0;j<POOL.length;j++){
+          if(POOL[j].id===r.ids[i]){var k=lessonFor(POOL[j]);if(k&&flowIndex(k)>-1)return k;}
+        }
+      }
+    }
+    return (typeof AREA_SECTION!=='undefined'&&AREA_SECTION)?AREA_SECTION[area]:null;
+  }
   function areasHTML(){
     var stats=state.areaStats||{};
     var list=Object.keys(stats).filter(function(a){return stats[a]&&stats[a].asked>0;}).map(function(a){
@@ -243,7 +257,7 @@
       body='<p class="ch-note">Take a module quiz and your results by concept area appear here, weakest first, with a link back to the section to revisit.</p>';
     }else{
       body='<p class="ch-note">Across every quiz and exam attempt, weakest first.</p><ul class="ch-rows">'+list.slice(0,8).map(function(r){
-        var b=band(r.acc),key=(typeof AREA_SECTION!=='undefined')?AREA_SECTION[r.area]:null;
+        var b=band(r.acc),key=revisitKey(r.area);
         return '<li class="ch-row"><div class="ch-row-name"><b>'+esc(title(r.area))+'</b><span>'+r.right+' of '+r.asked+' answered correctly</span></div>'+
           bar(r.acc,b.cls,r.area+': '+r.acc+' percent correct, '+b.text,true)+
           '<span class="ch-row-val"><b>'+r.acc+'%</b>'+

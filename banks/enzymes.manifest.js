@@ -88,5 +88,15 @@ var MANIFEST = {
     'Competitive vs uncompetitive' : 'm4s1',
     'Irreversible & mechanism-based' : 'm4s3',
     'Allosteric & isozymes' : 'm4s4'
+  },
+  /* Question-specific lessons. A missed question normally sends the
+     student to its concept area's lesson (areaSection above). When an
+     area spans several lessons, list a question here to send it to the
+     lesson that actually teaches it. Only questions whose lesson differs
+     from their area's lesson need to be listed. Question ids here must
+     exist in the bank, and lessons must be section keys above. */
+  questionSection: {
+    /* Competitive vs uncompetitive */
+    'ENZ-028':'m4s2', 'ENZ-029':'m4s2'
   }
 };

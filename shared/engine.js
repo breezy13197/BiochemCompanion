@@ -547,24 +547,112 @@ fcCard.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault()
 document.getElementById('fcNext').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx+1)%fcList.length;paintCard();};
 document.getElementById('fcPrev').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx-1+fcList.length)%fcList.length;paintCard();};
 refreshDeck();
-function sampleFrom(list,n){return shuffle(list).slice(0,n);}
+/* ------------------------------------------------------------
+   QUIZ SAMPLING
+   Module quizzes: every concept area the module's questions cover
+   gets at least one question (when the quiz is long enough), so a
+   module quiz can't quietly skip a whole area. Areas take turns in a
+   random order, so the questions spread evenly across them.
+
+   Final exam: the module-coverage rule. The companion promises "a
+   mixed exam drawn from every module", so the questions are first
+   shared out evenly across the modules, and FINAL_EXAM_MIX (the
+   concept / application / integration mix) is then matched as
+   closely as each module's questions allow. Within that, a concept
+   area not yet on the exam is preferred, so areas are spread too.
+   ------------------------------------------------------------ */
+/* Graded module ids in the manifest (no landing pages, flashcards
+   or the final exam itself). */
+function gradedModuleIds(){
+  var ids=[];
+  if(typeof MANIFEST!=='undefined'&&MANIFEST&&MANIFEST.modules){
+    MANIFEST.modules.forEach(function(m){if(m.id!=='final')ids.push(m.id);});
+  }
+  return ids;
+}
+/* Which module a question belongs to for the coverage rule. A few
+   banks have exam-only questions (m:'final'); those count toward the
+   module whose lesson teaches them. */
+function moduleOfQ(q){
+  var ids=gradedModuleIds();
+  if(ids.indexOf(q.m)>-1)return q.m;
+  var key=lessonFor(q),found=null;
+  if(key&&typeof MANIFEST!=='undefined'){
+    MANIFEST.modules.forEach(function(m){
+      m.sections.forEach(function(s){if(s.key===key&&m.id!=='final')found=m.id;});
+    });
+  }
+  return found||q.m;
+}
+/* n questions from list, taking turns across the groups that
+   groupOf() puts them in, so each group gets one before any gets two. */
+function sampleCovering(list,n,groupOf){
+  var groups={},keys=[];
+  shuffle(list).forEach(function(q){
+    var g=groupOf(q);
+    if(!groups[g]){groups[g]=[];keys.push(g);}
+    groups[g].push(q);
+  });
+  var out=[],round=0,more=true;
+  while(more&&out.length<n){
+    more=false;
+    for(var k=0;k<keys.length&&out.length<n;k++){
+      var c=groups[keys[k]];
+      if(c.length>round){out.push(c[round]);more=true;}
+    }
+    round++;
+  }
+  return shuffle(out);
+}
 function buildFinalSet(){
   var mix=(typeof FINAL_EXAM_MIX!=='undefined')?FINAL_EXAM_MIX:{concept:8,application:10,integration:7};
   var total=Object.keys(mix).reduce(function(s,k){return s+mix[k];},0);
-  var picked=[];
-  Object.keys(mix).forEach(function(lv){
-    picked=picked.concat(sampleFrom(POOL.filter(function(q){return q.level===lv;}),mix[lv]));
+  total=Math.min(total,POOL.length);
+  var levelLeft={};Object.keys(mix).forEach(function(k){levelLeft[k]=mix[k];});
+  /* 1. Group the questions by module. */
+  var byMod={},mods=[];
+  shuffle(POOL).forEach(function(q){
+    var m=moduleOfQ(q);
+    if(!byMod[m]){byMod[m]=[];mods.push(m);}
+    byMod[m].push(q);
   });
-  if(picked.length<total){
-    var rest=POOL.filter(function(q){return picked.indexOf(q)===-1;});
-    picked=picked.concat(sampleFrom(rest,total-picked.length));
+  /* 2. Share the exam's length out evenly across the modules (a module
+     with too few questions gives its spare share to the others). */
+  var quota={},left=total,grew=true;
+  mods.forEach(function(m){quota[m]=0;});
+  while(left>0&&grew){
+    grew=false;
+    shuffle(mods).forEach(function(m){
+      if(left>0&&quota[m]<byMod[m].length){quota[m]++;left--;grew=true;}
+    });
+  }
+  /* 3. Fill each module's share one question at a time, taking turns,
+     choosing the level the mix still needs most and then an area the
+     exam doesn't have yet. */
+  var picked=[],areaIn={},more=true;
+  while(more){
+    more=false;
+    mods.forEach(function(m){
+      if(quota[m]<=0)return;
+      var c=byMod[m],best=-1,bestScore=-1;
+      for(var i=0;i<c.length;i++){
+        var s=Math.max(0,levelLeft[c[i].level]||0)*10+(areaIn[c[i].area]?0:5);
+        if(s>bestScore){bestScore=s;best=i;}
+      }
+      if(best<0)return;
+      var q=c.splice(best,1)[0];
+      picked.push(q);quota[m]--;
+      if(levelLeft[q.level]!==undefined)levelLeft[q.level]--;
+      areaIn[q.area]=true;
+      more=true;
+    });
   }
   return shuffle(picked);
 }
 function buildSet(quizId){
   if(quizId==='final')return buildFinalSet();
   var n=(typeof MODULE_QUIZ_SIZE!=='undefined')?MODULE_QUIZ_SIZE:8;
-  return sampleFrom(POOL.filter(function(q){return q.m===quizId;}),n);
+  return sampleCovering(POOL.filter(function(q){return q.m===quizId;}),n,function(q){return q.area;});
 }
 
 /* ------------------------------------------------------------
@@ -622,21 +710,41 @@ function sectionLabelFor(key){
   var f=FLOW.find(function(x){return x.key===key;});
   return f?f.label:null;
 }
-/* "Review next" list: one row per queued concept, each with a button
-   that opens the section teaching it, scrolled to its activity. */
+/* The lessons to practice for one queued concept area. The review
+   queue remembers which questions were missed (state.review[a].ids),
+   so a broad area that spans several lessons sends the student to the
+   lesson(s) that teach the questions they actually missed, not just
+   the area's general lesson. Falls back to the area's lesson. */
+function lessonsForArea(a){
+  var keys=[],r=state.review&&state.review[a];
+  if(r&&r.ids&&r.ids.length){
+    r.ids.forEach(function(id){
+      var q=POOL.find(function(x){return x.id===id;});
+      var k=q?lessonFor(q):null;
+      if(k&&keys.indexOf(k)===-1&&sectionLabelFor(k))keys.push(k);
+    });
+  }
+  if(!keys.length){
+    var k2=(typeof AREA_SECTION!=='undefined'&&AREA_SECTION)?AREA_SECTION[a]:null;
+    if(k2&&sectionLabelFor(k2))keys.push(k2);
+  }
+  return keys;
+}
+/* A button that opens one lesson, scrolled to its activity. */
+function lessonButton(key,cls){
+  var b=el('button','btn ghost '+(cls||'rn-go'),'Open “'+sectionLabelFor(key)+'”');
+  b.type='button';
+  b.onclick=function(){goToActivity(key);};
+  return b;
+}
+/* "Review next" list: one row per queued concept, with a button for
+   each lesson that teaches what was missed. */
 function reviewNextEl(areas){
   var box=el('div','review-next');
   box.appendChild(el('div','review-next-h','<strong>Review next: '+areas.length+' concept'+(areas.length===1?'':'s')+'</strong>'));
   areas.forEach(function(a){
-    var key=(typeof AREA_SECTION!=='undefined'&&AREA_SECTION)?AREA_SECTION[a]:null;
-    var label=key?sectionLabelFor(key):null;
     var row=el('div','review-next-row','<span class="rn-area">'+a+'</span>');
-    if(label){
-      var b=el('button','btn ghost rn-go','Open “'+label+'”');
-      b.type='button';
-      b.onclick=function(){goToActivity(key);};
-      row.appendChild(b);
-    }
+    lessonsForArea(a).forEach(function(key){row.appendChild(lessonButton(key));});
     box.appendChild(row);
   });
   return box;
@@ -784,12 +892,15 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
     graded=true;
     submitBtn.disabled=true;submitBtn.innerHTML='Submitted';
     warn.textContent='';
-    var byArea={},correct=0,missed=[];
+    var byArea={},correct=0,missed=[],missedIds={};
     if(!state.seenQ||typeof state.seenQ!=='object')state.seenQ={};
     qWraps.forEach(function(wrap,i){
       var q=questions[i],right=(picks[i]===q.answer);
       if(right)correct++;
-      else missed.push({num:i+1,area:q.area,stem:q.stem,id:wrap.id});
+      else{
+        missed.push({num:i+1,area:q.area,stem:q.stem,id:wrap.id});
+        (missedIds[q.area]=missedIds[q.area]||[]).push(q.id);
+      }
       if(!byArea[q.area])byArea[q.area]={got:0,total:0};
       byArea[q.area].total++;if(right)byArea[q.area].got++;
       state.seenQ[q.id]=seenQCount(q.id)+1;
@@ -820,6 +931,14 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
         flagBtn.setAttribute('aria-pressed',on?'true':'false');
       };
       wrap.appendChild(flagBtn);
+      /* A missed question links straight to the lesson that teaches it. */
+      var lesson=right?null:lessonFor(q);
+      if(lesson&&sectionLabelFor(lesson)){
+        var lb=lessonButton(lesson,'q-lesson');
+        lb.style.marginTop='12px';lb.style.marginLeft='8px';
+        lb.innerHTML='Practice this: “'+sectionLabelFor(lesson)+'” &rarr;';
+        wrap.appendChild(lb);
+      }
     });
     var pct=Math.round(correct/questions.length*100);
     /* Persist this attempt's real per-area right/wrong, on every
@@ -842,7 +961,8 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
     Object.keys(byArea).forEach(function(a){
       var b=byArea[a];
       if(b.got===b.total){delete state.review[a];}
-      else{state.review[a]={ts:(state.review[a]&&state.review[a].ts)||Date.now(),quiz:quizId};}
+      else{state.review[a]={ts:(state.review[a]&&state.review[a].ts)||Date.now(),quiz:quizId,
+        ids:missedIds[a]||[]};}
     });
     /* How the concepts that were already queued when this attempt began
        came out: answered right, missed again, or not asked at all. */
@@ -859,7 +979,12 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       if(state.best[quizId]===undefined||pct>state.best[quizId])state.best[quizId]=pct;
     }
     saveState();paintNav();
-    showResult(pct,correct,byArea,missed,outcome);
+    /* Which of this quiz's concept areas this attempt actually asked
+       about. A targeted round only sets out to cover the review list,
+       so it is not held to the whole quiz's areas. */
+    var scope=mode==='mastery'?Object.keys(byArea):areasOf(quizPool(quizId));
+    var notAsked=scope.filter(function(a){return !byArea[a];});
+    showResult(pct,correct,byArea,missed,outcome,{scope:scope,notAsked:notAsked});
   }
 
   /* Scrolls straight to a specific graded question and gives it a brief
@@ -875,13 +1000,31 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
     target.classList.add('q-jumped');
   }
 
-  function showResult(pct,correct,byArea,missed,outcome){
+  /* "Enzyme basics", "A and B", "A, B and C" */
+  function listJoin(a){
+    return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  }
+  function showResult(pct,correct,byArea,missed,outcome,cover){
     resultCard.classList.remove('hidden');resultCard.innerHTML='';
+    var asked=Object.keys(byArea).length,notAsked=cover.notAsked;
     var hero=el('div','score-hero');
     hero.appendChild(el('div','big',pct+'%'));
-    hero.appendChild(el('div',null,'<strong>'+correct+' of '+questions.length+' correct</strong>'));
+    /* Say exactly what this attempt assessed: e.g. "8 of 8 correct
+       across 3 of 4 concept areas. Enzyme basics was not asked about
+       this time." A perfect score never implies untested areas were
+       checked. */
+    var line='<strong>'+correct+' of '+questions.length+' correct</strong>'+
+      (notAsked.length?' across '+asked+' of '+cover.scope.length+' concept areas':
+        asked===1?' on '+Object.keys(byArea)[0]:
+        ' across '+(mode==='mastery'?'':'all ')+asked+' concept areas')+'.';
+    hero.appendChild(el('div','q-coverage',line));
+    if(notAsked.length){
+      hero.appendChild(el('p','q-not-asked',listJoin(notAsked)+' '+(notAsked.length===1?'was':'were')+
+        ' not asked about this time, so this score says nothing about '+(notAsked.length===1?'it':'them')+
+        '. Retake for a fresh set of questions.'));
+    }
     hero.appendChild(el('p',null,
-      pct>=88?'Strong command of this material.':
+      pct>=88?(notAsked.length?'Strong on the areas this attempt asked about.':'Strong command of this material.'):
       pct>=63?'A solid foundation with a few gaps worth closing.':
               'Worth another pass through the sections before moving on.'));
     resultCard.appendChild(hero);
@@ -932,12 +1075,23 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
         '<span class="bd-bar"><span class="bd-fill" style="width:'+p+'%;background:'+color+'"></span></span>'+
         '<span class="bd-state '+cls+'">'+label+' · '+a.got+'/'+a.total+'</span>'));
     });
+    notAsked.forEach(function(area){
+      bd.appendChild(el('div','bd-row bd-not-asked',
+        '<span class="bd-name">'+area+'</span>'+
+        '<span class="bd-bar"></span>'+
+        '<span class="bd-state">Not asked this time</span>'));
+    });
     resultCard.appendChild(bd);
 
     var pending=reviewPendingFor(quizId);
     if(!pending.length){
       var ns=el('div','next-step');
-      ns.innerHTML='<strong>Nothing is waiting on your review list.</strong> Every concept this quiz covers has been answered correctly on its most recent try.';
+      ns.innerHTML='<strong>Nothing is waiting on your review list.</strong> '+
+        (notAsked.length?'Every concept area this attempt asked about was answered correctly. '+
+          listJoin(notAsked)+' '+(notAsked.length===1?'was':'were')+' not asked, so '+
+          (notAsked.length===1?'it has':'they have')+' not been checked yet.':
+          (mode==='mastery'?'Every concept area this round asked about was answered correctly.':
+            'Every concept area this quiz covers was asked about, and each was answered correctly.'));
       resultCard.appendChild(ns);
     }else{
       resultCard.appendChild(reviewNextEl(pending));

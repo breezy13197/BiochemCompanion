@@ -32,7 +32,7 @@ Companions (each `TOPIC_ID` matches its file name):
 | `<topic>.html` | One companion: page layout, figures, and that topic's own activity code (inline `<script>`). |
 | `index.html` | The Study Hub. Loads every bank and manifest. |
 | `banks/<topic>.js` | Question bank: `TOPIC_ID`, `TOPIC_TITLE`, `CHECKPOINTS`, `CARDS`, `POOL`. Content only. |
-| `banks/<topic>.manifest.js` | `MANIFEST`: module/section layout, which checkpoints gate each section, colors, summaries. |
+| `banks/<topic>.manifest.js` | `MANIFEST`: module/section layout, which checkpoints gate each section, colors, summaries, and where a missed question sends the student (`areaSection`, `questionSection`). |
 | `banks/hub.js` | Cross-topic questions owned by the hub (`HUB-001`…). Has no manifest. |
 | `shared/engine.js` | Navigation, gating, quizzes, exam. Knows nothing about any one topic. |
 | `shared/storage.js` | Defines `state` and saving. Must survive storage being blocked. |
@@ -61,6 +61,21 @@ knows about. So:
   silently deleted. Put structure in the manifest, and page behavior in the page.
 - Keep the existing field names and shape (`id`, `m`, `area`, `level`, `stem`,
   `options`, `answer`, `why`, …). `answer` is the index of the correct option.
+
+### Where a missed question sends the student
+A missed question links to the lesson that teaches it. By default that is
+its concept area's lesson (`areaSection` in the manifest). When one area
+spans several lessons, list the question in `questionSection` in the manifest
+(for example `'AA-058':'m5s3'`), so missing it opens Glycosylation rather than
+Phosphorylation. The Study Hub uses the same lists and links with `?s=<key>`.
+When you add questions to a broad area, give them a `questionSection` line
+if their lesson differs from the area's lesson.
+
+### Quiz sampling promises
+Module quizzes ask at least one question from every concept area in that
+module. The final exam shares its questions across every module first, then
+follows `FINAL_EXAM_MIX` as closely as it can. Result cards say which areas
+were and were not asked about, so a score never implies more than it tested.
 
 ### Question IDs are permanent
 IDs such as `ENZ-001`, checkpoint keys such as `c1b`, and `HUB-001` are saved
