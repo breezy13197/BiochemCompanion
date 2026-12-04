@@ -34,8 +34,8 @@ var TOPIC_TITLE = 'Integration & Review';
 var CHECKPOINTS = {};
 
 var CARDS = [
-  { id:'HUB-CARD-01', t:'Why a lower Km means tighter binding',
-    d:'Km is the substrate concentration giving half-maximal velocity. Less substrate needed to reach that halfway point means the enzyme holds substrate more tightly.' },
+  { id:'HUB-CARD-01', t:'What a lower Km does, and does not, tell you',
+    d:'Km is the substrate concentration giving half-maximal velocity, so a lower Km means half speed is reached at less substrate. Reading it as tighter binding needs an extra assumption: that substrate leaves the enzyme much faster than it is converted to product.' },
   { id:'HUB-CARD-02', t:'The one property shared by cooperativity and allosteric enzyme regulation',
     d:'Binding at one site changes the shape, and therefore the affinity, of a distant site on the same multi-subunit protein.' },
   { id:'HUB-CARD-03', t:'Why histidine keeps appearing in active sites and in hemoglobin',
@@ -268,7 +268,7 @@ var POOL = [
       'The ratio of Vmax to kcat'
     ],
     answer: 0,
-    why: 'Far below saturation the rate depends on both how tightly the enzyme captures a rare substrate molecule and how fast it processes it once caught. kcat/Km, the specificity constant, combines exactly those two things, which is why it is the fair way to rank two enzymes competing for the same scarce substrate. Vmax describes behavior at saturation, which is the opposite situation.'
+    why: 'Far below saturation the rate depends on both how readily the enzyme captures a rare substrate molecule and how fast it processes it once caught. kcat/Km, the specificity constant, combines exactly those two things, which is why it is the fair way to rank two enzymes competing for the same scarce substrate. Vmax describes behavior at saturation, which is the opposite situation.'
   },
   {
     id: 'HUB-014',

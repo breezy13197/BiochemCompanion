@@ -42,6 +42,12 @@
   .dnd-pill.accent{color:var(--green);font-weight:700}
   .dnd-pill.picked{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft)}
   .baa-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  /* keyboard / screen-reader way to fill the four bonds (same logic as dragging) */
+  .baa-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px}
+  .baa-picks label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--ink-mid);min-width:0}
+  .baa-picks select{font:inherit;font-size:16px;color:var(--ink);max-width:100%;
+    padding:6px 8px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fff}
+  .baa-picks select:disabled{opacity:.7}
   @media (max-width:640px){.baa-slot{min-width:44px;min-height:40px;padding:2px 8px;font-size:.78rem}}
 
   /* ---- charge state practice (2.1, 2.2) ----
@@ -342,6 +348,13 @@
       </div>
 
       <div class="dnd-tray" id="baaTray" aria-label="Labels to place"></div>
+      <p class="caption" style="margin:12px 0 0">Prefer the keyboard? Choose a label for each bond here instead.</p>
+      <div class="baa-picks" id="baaPicks">
+        <label>Left bond<select data-slot="left"></select></label>
+        <label>Right bond<select data-slot="right"></select></label>
+        <label>Top bond<select data-slot="top"></select></label>
+        <label>Bottom bond<select data-slot="bottom"></select></label>
+      </div>
       <div class="baa-controls">
         <button class="btn" id="baaCheck" disabled>Check placement</button>
         <button class="btn ghost" id="baaReset" style="display:none">Reset</button>
@@ -1586,12 +1599,28 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
   var ghost=null, dragPill=null, dragFrom=null, startX=0, startY=0, moved=false, selectedPill=null, solved=false;
 
   function slotFor(key){return document.getElementById('baaSlot-'+key);}
+  var PICKS=Array.prototype.slice.call(document.querySelectorAll('#baaPicks select'));
+  var PLAIN={NH2:'H2N',COOH:'COOH',H:'H',R:'R',COOME:'COOCH3',CONH2:'CONH2',CH3:'CH3'};
+  function findPill(code){
+    var found=null;
+    Array.prototype.forEach.call(wrap.querySelectorAll('.dnd-pill'),function(p){if(p.dataset.val===code)found=p;});
+    Array.prototype.forEach.call(tray.children,function(p){if(p.dataset.val===code)found=p;});
+    return found;
+  }
+  /* keep the selects showing what is actually on each bond */
+  function syncPicks(){
+    PICKS.forEach(function(sel){
+      var pill=slotState[sel.dataset.slot];
+      sel.value=pill?pill.dataset.val:'';
+      sel.disabled=solved;
+    });
+  }
 
   function makePill(code){
     var p=el('div','dnd-pill',LABEL[code]);
     p.dataset.val=code;
-    p.setAttribute('role','button');
-    p.setAttribute('tabindex','0');
+    /* not in the tab order: keyboard users fill the bonds with the
+       labeled selects below the tray, which share this placement logic */
     p.setAttribute('aria-label',DESC[code]);
     p.addEventListener('pointerdown',onPointerDown);
     return p;
@@ -1630,6 +1659,7 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
     feedback.textContent='';
     SLOTS.forEach(function(s){s.classList.remove('correct','incorrect');});
     updateCheckState();
+    syncPicks();
   }
 
   function onPointerDown(e){
@@ -1689,6 +1719,28 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
       dropPill(selectedPill,from,s.dataset.slot);clearSelection();
     });
   });
+  /* the selects: choosing a label moves that pill onto this bond (swapping
+     with whatever was there), choosing "empty" returns the pill to the tray */
+  PICKS.forEach(function(sel){
+    var blank=document.createElement('option');blank.value='';blank.textContent='(empty)';
+    sel.appendChild(blank);
+    ALL_CODES.forEach(function(c){
+      var o=document.createElement('option');o.value=c;o.textContent=PLAIN[c];sel.appendChild(o);
+    });
+    sel.addEventListener('change',function(){
+      if(solved){syncPicks();return;}
+      clearSelection();
+      var key=sel.dataset.slot;
+      if(!sel.value){
+        if(slotState[key])dropPill(slotState[key],key,null);
+        return;
+      }
+      var pill=findPill(sel.value);
+      if(!pill)return;
+      var from=pill.parentElement===tray?'tray':pill.parentElement.dataset.slot;
+      dropPill(pill,from,key);
+    });
+  });
   tray.addEventListener('click',function(e){
     if(e.target!==tray||!selectedPill)return;
     var from=selectedPill.parentElement===tray?'tray':selectedPill.parentElement.dataset.slot;
@@ -1708,6 +1760,7 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
     if(explain)explain.style.display='block';
     feedback.innerHTML='<strong>That\u2019s the framework.</strong> Amino group, carboxylic acid, hydrogen, and side chain \u2014 the same four positions on every proteinogenic amino acid. Only R changes, which is why nearly every question about one residue behaving differently from another comes back to the side chain.';
     checkBtn.style.display='none';resetBtn.style.display='inline-flex';
+    syncPicks();
     if(save){state.activities.buildaa={done:true};saveState();paintNav();}
   }
   checkBtn.addEventListener('click',function(){
@@ -1720,7 +1773,7 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
       if(ok)got++;
     });
     if(got===4){revealSolved(true);}
-    else{feedback.textContent=got+' of 4 correct. Drag the highlighted ones to a new spot and check again.';}
+    else{feedback.textContent=got+' of 4 correct. Move the highlighted ones to a new spot and check again.';}
     updateCheckState();
   });
   resetBtn.addEventListener('click',function(){
@@ -1734,13 +1787,13 @@ var CLASS_LABEL={nonpolar:'Hydrophobic / non-polar',neutral:'Polar, neutral',
     solved=false;note.style.display='none';feedback.textContent='';
     if(explain)explain.style.display='none';
     checkBtn.style.display='inline-flex';resetBtn.style.display='none';
-    updateCheckState();
+    updateCheckState();syncPicks();
     state.activities.buildaa=null;saveState();paintNav();
   });
 
   /* initial build */
-  shuffle(ALL_CODES).forEach(function(c){tray.appendChild(makePill(c));});
-  updateCheckState();
+  shuffle(ALL_CODES.slice()).forEach(function(c){tray.appendChild(makePill(c));});
+  updateCheckState();syncPicks();
 
   /* restore a previously solved layout on reload */
   if(state.activities.buildaa&&state.activities.buildaa.done){
@@ -2148,28 +2201,43 @@ buildMatchActivity({name:'classify',bodyId:'clsBody',scoreId:'clsScore',
   done:'All eight placed correctly.',
   retry:'Work from the side chain rather than the name: a hydroxyl or amide is polar-neutral, a carboxylic acid or thiol is acidic, an amine or ring nitrogen is basic.'});
 
-/* --- 3.3 annotate a randomly generated peptide --- */
+/* --- 3.3 annotate a randomly generated peptide ---
+   makeTerminiSet() is a named, page-level function so the browser tests can
+   call it many times and check every generated answer key. */
+var NUM_WORDS=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'];
+function makeTerminiSet(){
+  /* build a peptide guaranteed to contain a proline and a basic residue,
+     so the last two questions always have a well-defined answer */
+  /* Lys or Arg only: histidine's side chain (pKa about 6) is mostly
+     uncharged at physiological pH, so it would make the key debatable */
+  var basic=pickN(AA_DATA.filter(function(a){
+    return a.cls==='basic' && a.t!=='His';}),1);
+  var pro=AA_DATA.filter(function(a){return a.t==='Pro';});
+  var filler=pickN(AA_DATA.filter(function(a){
+    return a.cls!=='basic' && a.t!=='Pro';}),3);
+  var pep=shuffle(basic.concat(filler));
+  /* proline must not be first: the question asks about the peptide bond
+     BEFORE proline, and the N-terminal residue has no bond before it */
+  var at=1+Math.floor(Math.random()*pep.length);
+  pep.splice(at,0,pro[0]);
+  var names=pep.map(function(a){return a.t;});
+  var seq='<strong>'+names.join('&ndash;')+'</strong>';
+  /* n residues are joined by n - 1 peptide bonds; offer a spread of counts
+     around the right answer */
+  var bonds=pep.length-1;
+  var counts=[];
+  for(var k=bonds-2;k<=bonds+2;k++)counts.push(NUM_WORDS[k]);
+  return [
+    {q:'In '+seq+', which residue is at the N-terminus?', a:names[0], opts:names.slice()},
+    {q:'Which residue is at the C-terminus?', a:names[names.length-1], opts:names.slice()},
+    {q:'How many peptide bonds does this peptide contain?', a:NUM_WORDS[bonds], opts:counts},
+    {q:'Before which residue is a cis peptide bond most readily accommodated?', a:'Pro', opts:names.slice()},
+    {q:'Which residue carries a positively charged side chain at physiological pH?', a:basic[0].t, opts:names.slice()}
+  ];
+}
 buildMatchActivity({name:'termini',bodyId:'terBody',scoreId:'terScore',
   checkId:'terCheck',resetId:'terReset',newId:'terNew',
-  generate:function(){
-    var NUM=['Three','Four','Five','Six','Seven'];
-    /* build a peptide guaranteed to contain a proline and a basic residue,
-       so the last two questions always have a well-defined answer */
-    var basic=pickN(AA_DATA.filter(function(a){return a.cls==='basic';}),1);
-    var pro=AA_DATA.filter(function(a){return a.t==='Pro';});
-    var filler=pickN(AA_DATA.filter(function(a){
-      return a.cls!=='basic' && a.t!=='Pro';}),3);
-    var pep=shuffle(basic.concat(pro,filler));
-    var names=pep.map(function(a){return a.t;});
-    var seq='<strong>'+names.join('&ndash;')+'</strong>';
-    return [
-      {q:'In '+seq+', which residue is at the N-terminus?', a:names[0], opts:names.slice()},
-      {q:'Which residue is at the C-terminus?', a:names[names.length-1], opts:names.slice()},
-      {q:'How many peptide bonds does this peptide contain?', a:NUM[pep.length-3], opts:NUM.slice()},
-      {q:'Before which residue is a cis peptide bond most readily accommodated?', a:'Pro', opts:names.slice()},
-      {q:'Which residue carries a positively charged side chain at physiological pH?', a:basic[0].t, opts:names.slice()}
-    ];
-  },
+  generate:makeTerminiSet,
   done:'Every annotation is correct.',
   retry:'Sequences are written N to C, and n residues are joined by n minus 1 bonds.'});
 

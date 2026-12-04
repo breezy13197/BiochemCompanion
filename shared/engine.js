@@ -157,7 +157,11 @@ function goTo(i){
   document.querySelectorAll('.section').forEach(function(s){s.classList.toggle('active',s.dataset.key===key);});
   paintNav();
   window.scrollTo({top:0,behavior:'smooth'});
-  state.lastSection=key;saveState();
+  /* Remember the last STUDY section for the Home page's "Continue"
+     button. Home itself is never recorded: visiting it would otherwise
+     overwrite the student's real place, and the next visit would offer
+     "Start the first module" instead of "Continue". */
+  if(key!=='home'){state.lastSection=key;saveState();}
   setSectionParam(key);
 }
 
