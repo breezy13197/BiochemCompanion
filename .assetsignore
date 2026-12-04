@@ -21,6 +21,7 @@ node_modules
 /.claude
 /.github
 /CLAUDE.md
+/README.md
 /tests
 /test-results
 /playwright-report
