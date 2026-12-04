@@ -461,7 +461,18 @@ var storageWorks = (function(){
 })();
 var memory = {};
 function rawGet(k){ try{ return storageWorks ? localStorage.getItem(k) : (memory[k]||null); }catch(e){ return null; } }
-function rawSet(k,v){ try{ if(storageWorks) localStorage.setItem(k,v); else memory[k]=v; }catch(e){} }
+/* Returns true only when the value is really saved in this browser and
+   will survive a reload: the write must not throw (a full or blocked
+   storage throws), and reading it straight back must give the same text.
+   When storage is blocked (iPhone Private Browsing) values are kept in
+   memory for this visit only, so this returns false. */
+function rawSet(k,v){
+  try{
+    if(!storageWorks){ memory[k]=v; return false; }
+    localStorage.setItem(k,v);
+    return localStorage.getItem(k) === v;
+  }catch(e){ return false; }
+}
 
 function blankHub(){
   /* liveExam: an unfinished hub exam (question ids, option order,
@@ -482,7 +493,7 @@ function loadHub(){
   }
   catch(e){ return blankHub(); }
 }
-function saveHub(){ try{ rawSet(HUB_KEY, JSON.stringify(H)); }catch(e){} }
+function saveHub(){ try{ return rawSet(HUB_KEY, JSON.stringify(H)); }catch(e){ return false; } }
 var H = loadHub();
 
 function companionState(topicId){
@@ -721,29 +732,58 @@ function parseBackupFile(text){
   }
   return { ok:true, payload:payload };
 }
-function applyBackup(payload){
-  var written = [], skipped = [];
-  Object.keys(payload.companions).forEach(function(id){
-    if(validateCompanionRaw(payload.companions[id]).ok){
-      rawSet("companion." + id + ".v1", payload.companions[id]);
-      written.push(id);
-    }else{
-      skipped.push(id);
+/* Writes the backup, then checks every record really landed before
+   reloading. Nothing is reported as restored unless it was read back
+   from storage afterwards. If any write fails (storage full or blocked),
+   the page is NOT reloaded: the student is told which companions still
+   need a retry, and the preview with its "Replace" button stays on
+   screen so they can try again. `host` is where that message goes. */
+function applyBackup(payload, host){
+  var written = [], skipped = [], failed = [];
+  function nameOf(id){ return id === "hub" ? "Hub exam history" : (HUB.byId[id] ? HUB.byId[id].title : id); }
+
+  if(!storageWorks){
+    failed = Object.keys(payload.companions);
+    if(isPlainObject(payload.hub)) failed.push("hub");
+  }else{
+    Object.keys(payload.companions).forEach(function(id){
+      if(!validateCompanionRaw(payload.companions[id]).ok){ skipped.push(id); return; }
+      if(rawSet("companion." + id + ".v1", payload.companions[id])) written.push(id);
+      else failed.push(id);
+    });
+    if(isPlainObject(payload.hub)){
+      var before = H;
+      H = Object.assign(blankHub(), payload.hub);
+      if(saveHub()) written.push("hub");
+      else { failed.push("hub"); H = before; }
     }
-  });
-  if(isPlainObject(payload.hub)){
-    H = Object.assign(blankHub(), payload.hub);
-    saveHub();
+  }
+
+  var result = { written:written, skipped:skipped, failed:failed };
+  if(failed.length){
+    var msg = !storageWorks
+      ? "This browser is not letting the hub save anything (this happens in Private Browsing), so nothing was restored. Open the hub in a normal browser window and load the file there."
+      : "Not everything was restored. These still need a retry: " + failed.map(nameOf).join(", ") +
+        ". This browser may be out of storage space. Press \u201cReplace my progress\u201d again to retry" +
+        (written.length ? " (the " + written.length + " item" + (written.length===1?"":"s") + " already restored will simply be written again)." : ".");
+    toast(!storageWorks ? "Nothing was restored \u2014 this browser is blocking storage." : "Restore incomplete \u2014 " + failed.length + " item" + (failed.length===1?"":"s") + " need a retry.");
+    if(host){
+      var old = host.querySelector(".restore-result");
+      if(old) old.parentNode.removeChild(old);
+      var box = el("div",{class:"note bad restore-result", role:"alert", style:"margin-top:14px", text:msg});
+      host.insertBefore(box, host.firstChild);
+    }
+    return result;
   }
   if(skipped.length){
     toast(skipped.length + " compan" + (skipped.length===1?"y":"ies") + " in that file "+
-      (skipped.length===1?"was":"were")+" unreadable and left untouched — reloading…");
+      (skipped.length===1?"was":"were")+" unreadable and left untouched \u2014 reloading\u2026");
     setTimeout(function(){ location.reload(); }, 2400);
   }else{
-    toast("Progress restored — reloading…");
+    toast("Progress restored \u2014 reloading\u2026");
     setTimeout(function(){ location.reload(); }, 700);
   }
-  return { written:written, skipped:skipped };
+  return result;
 }
 
 /* ================================================================= GATING ==
@@ -2475,7 +2515,7 @@ function renderBackupPreview(host, payload){
         ") could not be read and will be left untouched rather than overwriting what's on this device. " + msg;
     }
     if(!confirm(msg)) return;
-    applyBackup(payload);
+    applyBackup(payload, host);
   }}));
   actions.appendChild(el("button",{class:"btn", text:"Cancel", onclick:function(){ host.innerHTML = ""; }}));
   host.appendChild(actions);

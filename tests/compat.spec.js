@@ -630,3 +630,184 @@ test('12. flashcards: make, keep, edit and delete your own cards', async ({ page
   await expect.soft(sec.locator('#fcCount')).toHaveText('No cards');
   expect.soft(problems).toEqual([]);
 });
+
+/* ============================================================
+   13. GENERATED QUESTIONS HAVE CORRECT ANSWER KEYS (amino acids 3.3)
+   The "annotate a peptide" activity builds a new peptide every round,
+   so its answer key is calculated, not typed in. Build several hundred
+   rounds and check every key against the rules it is meant to teach:
+   n residues have n - 1 peptide bonds; proline is never first (the
+   question asks about the bond BEFORE proline); the "positive side
+   chain" answer is Lys or Arg; every answer is one of its choices.
+   ============================================================ */
+test('13. amino acids: generated peptide questions are keyed correctly', async ({ page }) => {
+  const problems = watchProblems(page);
+  await page.goto('/aminoacids.html', { waitUntil: 'load' });
+  const errors = await page.evaluate(() => {
+    const out = [];
+    for (let round = 0; round < 400; round++) {
+      const items = makeTerminiSet();
+      const names = items[0].q.replace(/<[^>]+>/g, '').replace(/^In /, '').split(',')[0].split('&ndash;');
+      const seq = names.join('-');
+      items.forEach((it, i) => {
+        if (it.opts.indexOf(it.a) < 0) out.push(seq + ': answer to question ' + (i + 1) + ' is not one of its choices');
+        if (new Set(it.opts).size !== it.opts.length) out.push(seq + ': question ' + (i + 1) + ' repeats a choice');
+      });
+      if (items[0].a !== names[0]) out.push(seq + ': wrong N-terminus key');
+      if (items[1].a !== names[names.length - 1]) out.push(seq + ': wrong C-terminus key');
+      if (items[2].a !== NUM_WORDS[names.length - 1]) out.push(seq + ': ' + names.length + ' residues keyed as ' + items[2].a + ' bonds');
+      if (names.indexOf('Pro') < 1) out.push(seq + ': proline is missing or first, so there is no bond before it');
+      if (['Lys', 'Arg'].indexOf(items[4].a) < 0) out.push(seq + ': positive side chain keyed as ' + items[4].a);
+    }
+    return Array.from(new Set(out)).slice(0, 20);
+  });
+  expect.soft(errors, 'generated peptide questions with a wrong key').toEqual([]);
+  expect.soft(problems).toEqual([]);
+});
+
+/* ============================================================
+   14. Km CHECKPOINT KEEPS ITS ID AND ANSWER POSITION (enzymes c6)
+   c6 was reworded so it asks what the rate curve shows (half speed at
+   less substrate) instead of claiming "tighter binding". Saved progress
+   refers to c6 and its correct option, so both must stay put.
+   ============================================================ */
+test('14. enzymes: Km checkpoint c6 keeps its id and keyed position', async ({ page }) => {
+  await page.goto('/enzymes.html', { waitUntil: 'load' });
+  const c6 = await page.evaluate(() => CHECKPOINTS.c6);
+  expect.soft(c6 && c6.answer, 'c6 is missing or its correct option moved').toBe(0);
+  expect.soft(c6.options[0]).toMatch(/half-maximal velocity at a lower substrate concentration/);
+  expect.soft(c6.options.join(' '), 'c6 still keys "tighter binding"').not.toMatch(/tight/i);
+});
+
+/* ============================================================
+   15. "BUILD IT YOURSELF" CAN BE FINISHED WITH ONLY A KEYBOARD
+   A fresh student uses Tab to reach the four bond pickers, arrow keys
+   to choose a label for each, and Enter on "Check placement". The
+   activity must then count as done (it gates the section).
+   ============================================================ */
+test('15. amino acids: the alpha-carbon builder works with only a keyboard', async ({ page }) => {
+  const problems = watchProblems(page);
+  await page.goto('/aminoacids.html?s=m1s1', { waitUntil: 'load' });
+  // Tab from the top of the page until a bond picker has focus.
+  let reached = false;
+  for (let i = 0; i < 400 && !reached; i++) {
+    await page.keyboard.press('Tab');
+    reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#baaPicks')));
+  }
+  expect(reached, 'Tab never reaches the bond pickers').toBe(true);
+  const slotOf = () => page.evaluate(() => document.activeElement.dataset.slot);
+  expect.soft(await slotOf()).toBe('left');
+  // Option order is: (empty), H2N, COOH, H, R, ... Fill bottom first so that
+  // arrowing past a label never pulls one already placed on another bond.
+  for (let t = 0; t < 3; t++) await page.keyboard.press('Tab');
+  expect.soft(await slotOf()).toBe('bottom');
+  const plan = [['bottom', 4], ['top', 3], ['right', 2], ['left', 1]];
+  for (let p = 0; p < plan.length; p++) {
+    if (p > 0) await page.keyboard.press('Shift+Tab');
+    expect.soft(await slotOf()).toBe(plan[p][0]);
+    for (let k = 0; k < plan[p][1]; k++) await page.keyboard.press('ArrowDown');
+  }
+  const placed = await page.evaluate(() => {
+    const o = {};
+    document.querySelectorAll('.baa-slot').forEach((s) => { const p = s.querySelector('.dnd-pill'); o[s.dataset.slot] = p ? p.dataset.val : null; });
+    return o;
+  });
+  expect.soft(placed, 'the keyboard choices did not place the labels').toEqual({ left: 'NH2', right: 'COOH', top: 'H', bottom: 'R' });
+  // Tab on to the Check button and press Enter.
+  let onCheck = false;
+  for (let i = 0; i < 10 && !onCheck; i++) {
+    await page.keyboard.press('Tab');
+    onCheck = await page.evaluate(() => document.activeElement && document.activeElement.id === 'baaCheck');
+  }
+  expect.soft(onCheck, 'Tab does not reach "Check placement"').toBe(true);
+  await page.keyboard.press('Enter');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('companion.aminoacids.v1') || '{}'));
+  expect.soft(saved.activities && saved.activities.buildaa && saved.activities.buildaa.done, 'the activity was not credited').toBe(true);
+  expect.soft(problems).toEqual([]);
+});
+
+/* ============================================================
+   16. HUB: A REAL BACKUP ROUND TRIP, AND A RESTORE THAT FAILS PART-WAY
+   Downloads a backup through the page, then loads that same file into
+   a brand-new browser profile. First with one storage write made to
+   fail: the hub must NOT say "Progress restored", must name what needs
+   a retry, and must not reload. Then a retry that works.
+   ============================================================ */
+test('16. hub: backup file round trip, including a failed write', async ({ page, browser }) => {
+  const problems = watchProblems(page);
+  const seeded = { checks: { c1: true }, activities: {}, best: { m1: 75 }, flags: {}, review: {} };
+  await page.goto('/index.html', { waitUntil: 'load' });
+  await page.evaluate((s) => localStorage.setItem('companion.enzymes.v1', JSON.stringify(s)), seeded);
+  await page.reload({ waitUntil: 'load' });
+  await page.evaluate(() => setView('backup'));
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download backup file' }).click(),
+  ]);
+  const file = test.info().outputPath('backup.json');
+  await download.saveAs(file);
+
+  // A fresh browser profile: same device settings, empty storage.
+  const { defaultBrowserType, ...device } = test.info().project.use;
+  const fresh = await browser.newContext(device);
+  const p2 = await fresh.newPage();
+  const problems2 = watchProblems(p2);
+  p2.on('dialog', (d) => d.accept());
+  const hubUrl = new URL('/index.html', page.url()).href;
+  await p2.goto(hubUrl, { waitUntil: 'load' });
+  await p2.evaluate(() => setView('backup'));
+  await p2.locator('input[type=file]').setInputFiles(file);
+
+  // Make the enzymes write fail, as a full or blocked storage would.
+  await p2.evaluate(() => {
+    window.__noReload = true;
+    const real = Storage.prototype.setItem;
+    window.__realSetItem = real;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'companion.enzymes.v1') throw new Error('QuotaExceededError (simulated)');
+      return real.call(this, k, v);
+    };
+  });
+  await p2.getByRole('button', { name: /Replace my progress/ }).click();
+  await expect.soft(p2.locator('.restore-result'), 'no message about the failed write').toContainText(/Enzymes/);
+  await expect.soft(p2.locator('#toast')).not.toContainText('Progress restored');
+  await p2.waitForTimeout(1200);
+  expect.soft(await p2.evaluate(() => window.__noReload), 'the hub reloaded after a failed restore').toBe(true);
+  expect.soft(await p2.evaluate(() => localStorage.getItem('companion.enzymes.v1'))).toBeNull();
+
+  // Retry with storage working again: now it restores and reloads.
+  await p2.evaluate(() => { Storage.prototype.setItem = window.__realSetItem; });
+  await Promise.all([
+    p2.waitForEvent('load'),
+    p2.getByRole('button', { name: /Replace my progress/ }).click(),
+  ]);
+  const restored = await p2.evaluate(() => JSON.parse(localStorage.getItem('companion.enzymes.v1') || 'null'));
+  expect.soft(restored && restored.best && restored.best.m1, 'the quiz score did not survive the round trip').toBe(75);
+  await fresh.close();
+  expect.soft(problems).toEqual([]);
+  expect.soft(problems2).toEqual([]);
+});
+
+/* ============================================================
+   17. VISITING HOME DOES NOT LOSE THE STUDENT'S PLACE
+   Open a study section, then go to Home twice (with a reload between).
+   Home must keep offering "Continue" to that section, not "Start the
+   first module". A direct ?s= link to another section moves the place.
+   ============================================================ */
+test('17. resume: Home keeps offering Continue to the last section', async ({ page }) => {
+  const problems = watchProblems(page);
+  await page.goto('/enzymes.html', { waitUntil: 'load' });
+  const target = await page.evaluate(() => FLOW.filter((f) => f.key !== 'home')[2]);
+  await page.goto('/enzymes.html?s=' + encodeURIComponent(target.key), { waitUntil: 'load' });
+  const cta = page.locator('.section[data-key="home"] .ch-btn-main');
+  for (let visit = 1; visit <= 2; visit++) {
+    await page.evaluate(() => goTo(0)); // Home
+    await page.goto('/enzymes.html', { waitUntil: 'load' }); // come back later
+    await expect.soft(cta, 'Home forgot where the student was (visit ' + visit + ')').toHaveAttribute('data-go', target.key);
+  }
+  const other = await page.evaluate(() => FLOW.filter((f) => f.key !== 'home')[1].key);
+  await page.goto('/enzymes.html?s=' + encodeURIComponent(other), { waitUntil: 'load' });
+  await page.goto('/enzymes.html', { waitUntil: 'load' });
+  await expect.soft(cta, 'a ?s= link did not update the place to continue from').toHaveAttribute('data-go', other);
+  expect.soft(problems).toEqual([]);
+});

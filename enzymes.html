@@ -358,9 +358,12 @@
         The whole relationship is captured by one equation:</p>
         <p style="text-align:center;font-size:1.15rem;font-weight:600;margin:18px 0">
           v<sub>0</sub> = V<sub>max</sub>[S] / (K<sub>m</sub> + [S])</p>
-        <p>K<sub>m</sub> is the substrate concentration that produces half of V<sub>max</sub>. Read it as a
-        measure of how tightly the enzyme holds its substrate: <strong>a lower K<sub>m</sub> means a stronger
-        interaction</strong>, because it takes less substrate to reach half-maximal speed.</p>
+        <p>K<sub>m</sub> is the substrate concentration that produces half of V<sub>max</sub>. What the curve
+        tells you directly is this: <strong>a lower K<sub>m</sub> means the enzyme reaches half-maximal speed
+        at a lower substrate concentration</strong>. K<sub>m</sub> is often used as a rough stand-in for how
+        tightly the enzyme binds its substrate, but that is an extra assumption. It holds only when the
+        enzyme-substrate complex falls apart much faster than it goes on to form product; the rate curve on
+        its own cannot tell you whether that is true.</p>
 
         <div class="figure">
           <h3>Move the substrate concentration</h3>
@@ -475,7 +478,7 @@
         <div class="keypoints">
           <h4>Three numbers, three different questions</h4>
           <ul>
-            <li><strong>K<sub>m</sub></strong> — how much substrate does it take to get to half speed? Lower means tighter binding.</li>
+            <li><strong>K<sub>m</sub></strong> — how much substrate does it take to get to half speed? Lower means less substrate is needed.</li>
             <li><strong>k<sub>cat</sub></strong> — how fast does one saturated active site turn over?</li>
             <li><strong>k<sub>cat</sub>/K<sub>m</sub></strong> — how good is this enzyme overall, at realistic substrate levels?</li>
           </ul>
@@ -490,7 +493,7 @@
         <div class="box predict">
           <h3><span class="tag">CAN YOU PREDICT IT?</span></h3>
           <div class="cp-item" data-check="c6">
-            <p>Enzyme A and enzyme B catalyze the same reaction with the same k<sub>cat</sub>, but enzyme A has a lower K<sub>m</sub>. Which statement best describes enzyme A?</p>
+            <p>Enzyme A and enzyme B catalyze the same reaction with the same k<sub>cat</sub>, but enzyme A has a lower K<sub>m</sub>. What do the two rate curves establish about enzyme A?</p>
             <div class="choices"></div><div class="feedback"></div>
           </div>
           <div class="cp-item" data-check="c6b">
@@ -863,7 +866,7 @@
         <p>A competitive inhibitor binds the active site of the free enzyme, competing directly with substrate
         for the same space. Because it is a competition, more substrate wins: flood the enzyme with substrate
         and the inhibitor is displaced. How much substrate it takes depends on the inhibitor concentration, the
-        inhibitor's affinity for the enzyme (K<sub>i</sub>), and the substrate's own affinity (K<sub>m</sub>).</p>
+        inhibitor's affinity for the enzyme (K<sub>i</sub>), and how much substrate the enzyme needs to reach half speed (K<sub>m</sub>).</p>
         <p>Kinetically, the enzyme now needs more substrate to reach half-maximal velocity, so
         <strong>K<sub>m</sub> rises</strong>. But with enough substrate it still reaches the same ceiling, so
         <strong>V<sub>max</sub> is unchanged</strong>.</p>
@@ -1574,18 +1577,18 @@ function fmtNum(n){
   return Math.round(n).toString();
 }
 var BENCH_ROUNDS=[
- {a:{label:'Enzyme A',desc:'Binds its substrate very tightly, but processes it slowly once bound.',kcat:100,km:0.01},
-  b:{label:'Enzyme B',desc:'Binds weakly and needs a lot of substrate around \u2014 but once engaged, it is extremely fast.',kcat:5000,km:5},
-  why:'Enzyme A\u2019s tight binding wins out: 100/0.01 = 10,000 vs 5000/5 = 1000. A raw speed advantage doesn\u2019t make up for binding ten times worse.'},
+ {a:{label:'Enzyme A',desc:'Reaches half speed at very little substrate (low Km), but turns over slowly.',kcat:100,km:0.01},
+  b:{label:'Enzyme B',desc:'Needs a lot of substrate around to reach half speed (high Km) \u2014 but once saturated, it is extremely fast.',kcat:5000,km:5},
+  why:'Enzyme A\u2019s low Km wins out: 100/0.01 = 10,000 vs 5000/5 = 1000. A fiftyfold speed advantage doesn\u2019t make up for a Km five hundred times higher.'},
  {a:{label:'Enzyme A',desc:'Operates close to the physical limit \u2014 almost every encounter with substrate leads to product, the way carbonic anhydrase does.',kcat:600000,km:12},
   b:{label:'Enzyme B',desc:'A typical metabolic enzyme \u2014 solid, unremarkable kinetics.',kcat:200,km:0.5},
-  why:'A\u2019s efficiency (50,000) dwarfs B\u2019s (400) even though B actually binds its substrate more tightly. Once an enzyme is diffusion-limited, nothing beats it on efficiency.'},
+  why:'A\u2019s efficiency (50,000) dwarfs B\u2019s (400) even though B actually has the lower Km. Once an enzyme is diffusion-limited, nothing beats it on efficiency.'},
  {a:{label:'Enzyme A',desc:'Moderate binder, moderate speed.',kcat:300,km:1.5},
-  b:{label:'Enzyme B',desc:'Binds ten times more weakly, but is ten times faster.',kcat:3000,km:15},
+  b:{label:'Enzyme B',desc:'Has a Km ten times higher, but is ten times faster.',kcat:3000,km:15},
   why:'Both land at exactly 200 s\u207b\u00b9mM\u207b\u00b9 \u2014 identical efficiency from very different strategies. They would still behave differently in a cell: A pulls ahead at low substrate, B\u2019s raw speed matters more once substrate is abundant.'},
- {a:{label:'Enzyme A',desc:'Extraordinarily tight binder, but almost lethargic once bound.',kcat:10,km:0.001},
-  b:{label:'Enzyme B',desc:'Binds only loosely, but is blindingly fast.',kcat:200000,km:8},
-  why:'This time raw speed wins: B\u2019s efficiency (25,000) beats A\u2019s (10,000) despite A binding a thousand times more tightly. A big enough speed advantage can overcome mediocre binding.'}
+ {a:{label:'Enzyme A',desc:'Reaches half speed at a vanishingly low substrate concentration, but turns over almost lethargically.',kcat:10,km:0.001},
+  b:{label:'Enzyme B',desc:'Needs plenty of substrate (high Km), but is blindingly fast.',kcat:200000,km:8},
+  why:'This time raw speed wins: B\u2019s efficiency (25,000) beats A\u2019s (10,000) despite A\u2019s Km being thousands of times lower. A big enough speed advantage can overcome a high Km.'}
 ];
 function effOf(e){return e.kcat/e.km;}
 var benchIdx=0,benchPick=null,benchDone=false;
