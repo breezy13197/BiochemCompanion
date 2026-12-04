@@ -103,5 +103,17 @@ var MANIFEST = {
     'Fetal hemoglobin' : 'm5s1',
     'Methemoglobinemia' : 'm5s2',
     'Sickle cell disease' : 'm5s3'
+  },
+  /* Question-specific lessons. A missed question normally sends the
+     student to its concept area's lesson (areaSection above). When an
+     area spans several lessons, list a question here to send it to the
+     lesson that actually teaches it. Only questions whose lesson differs
+     from their area's lesson need to be listed. Question ids here must
+     exist in the bank, and lessons must be section keys above. */
+  questionSection: {
+    /* Hemoglobin vs myoglobin */
+    'HGB-007':'m1s3',
+    /* Oxygen coordination */
+    'HGB-016':'m2s3'
   }
 };

@@ -23,7 +23,7 @@ var MANIFEST = {
     { id:'lab', title:'Amino Acid Reference Lab', summary:"A reference lab for the twenty amino acids: names, abbreviations, classes and side chains.",
       sections:[
       { key:'labhome', label:'About this lab' },
-      { key:'lab', label:'Explorer &; practice', checks:['cL1','cL2','cL3'], activity:'aapractice' }
+      { key:'lab', label:'Explorer &amp; practice', checks:['cL1','cL2','cL3'], activity:'aapractice' }
     ]},
 
     { id:'m1', title:'Module 1 · Anatomy & classification', summary:"Given a side chain, predict how the amino acid will behave.",
@@ -38,7 +38,7 @@ var MANIFEST = {
     { id:'m2', title:'Module 2 · Ionization & pKa', summary:"Charge is a function of pH. Learn to predict zwitterions and read pKa values.",
       sections:[
       { key:'m2home', label:'Module overview' },
-      { key:'m2s1', label:'Backbone &; the zwitterion', checks:['c4','c4b'], activity:'chargebb' },
+      { key:'m2s1', label:'Backbone &amp; the zwitterion', checks:['c4','c4b'], activity:'chargebb' },
       { key:'m2s2', label:'Acidic side chains', checks:['c5','c5b'], activity:'chargesc' },
       { key:'m2s3', label:'Basic side chains', checks:['c6','c6b','c6c'], activity:'ph' },
       { key:'m2quiz', label:'Module 2 quiz', quiz:'m2' }
@@ -91,5 +91,36 @@ var MANIFEST = {
     'Protein structure' : 'm4s2',
     'Post-translational modifications' : 'm5s2',
     'Pharmacy application' : 'm4s5'
+  },
+  /* Question-specific lessons. A missed question normally sends the
+     student to its concept area's lesson (areaSection above). When an
+     area spans several lessons, list a question here to send it to the
+     lesson that actually teaches it. Only questions whose lesson differs
+     from their area's lesson need to be listed. Question ids here must
+     exist in the bank, and lessons must be section keys above. */
+  questionSection: {
+    /* Amino acid recognition */
+    'AA-001':'m1s1', 'AA-002':'m1s1', 'AA-003':'m1s1', 'AA-004':'lab',
+    'AA-005':'lab', 'AA-007':'m1s3', 'AA-009':'m1s1', 'AA-010':'lab',
+    'AA-012':'lab', 'AA-063':'m1s1', 'AA-064':'lab', 'AA-065':'lab',
+    'AA-067':'m1s3', 'AA-069':'lab',
+    /* Ionization & pKa */
+    'AA-013':'m2s1', 'AA-014':'m2s1', 'AA-016':'m2s3', 'AA-017':'m2s1',
+    'AA-019':'m2s3', 'AA-020':'m2s1', 'AA-021':'m2s3', 'AA-023':'m2s3',
+    'AA-024':'m2s3', 'AA-071':'m2s3', 'AA-072':'m2s1', 'AA-073':'m2s3',
+    'AA-074':'m2s3', 'AA-076':'m2s3',
+    /* Peptides & peptide bonds */
+    'AA-025':'m3s1', 'AA-026':'m3s1', 'AA-032':'m3s3', 'AA-033':'m3s3',
+    'AA-034':'m3s3', 'AA-035':'m3s1', 'AA-036':'m3s1', 'AA-077':'m3s1',
+    'AA-079':'m3s1', 'AA-080':'m3s3',
+    /* Protein structure */
+    'AA-037':'m4s1', 'AA-042':'m4s3', 'AA-043':'m4s3', 'AA-044':'m4s4',
+    'AA-045':'m4s4', 'AA-046':'m4s4', 'AA-047':'m4s5', 'AA-048':'m4s5',
+    'AA-050':'m4s4', 'AA-084':'m4s3', 'AA-085':'m4s3', 'AA-086':'m4s4',
+    'AA-087':'m4s4', 'AA-088':'m4s5', 'AA-095':'m4s5',
+    /* Post-translational modifications */
+    'AA-051':'m5s1', 'AA-056':'m5s3', 'AA-057':'m5s3', 'AA-058':'m5s3',
+    'AA-059':'m5s1', 'AA-060':'m5s1', 'AA-061':'m5s3', 'AA-062':'m5s1',
+    'AA-091':'m5s3', 'AA-093':'m5s1'
   }
 };

@@ -1885,21 +1885,24 @@ function renderResults(score, correct, byArea, byTopic, rows, auto){
   if(weakAreas.length){
     var links = el("div",{class:"note warn", style:"margin:18px 0 0"});
     links.appendChild(el("div",{style:"font-weight:650;margin-bottom:8px", text:"Where to go back to"}));
-    var seenLink = {};
-    weakAreas.forEach(function(b){
-      var t = HUB.byId[b.topic];
-      if(!t || !t.manifest) return;
-      var sec = t.manifest.areaSection[b.area];
-      if(!sec || seenLink[b.topic + sec]) return;
-      seenLink[b.topic + sec] = 1;
-      var label = "";
-      t.manifest.modules.forEach(function(m){ m.sections.forEach(function(s){ if(s.key === sec) label = s.label; }); });
+    /* One link per lesson that teaches a missed question (not one per
+       broad area), each opening that lesson directly. */
+    var seenLink = {}, nLinks = 0;
+    rows.forEach(function(r){
+      if(r.right || !r.item.q) return;
+      var ll = lessonLink(r.item.topic, r.item.q);
+      if(!ll){ return; }
+      if(seenLink[ll.href]){ seenLink[ll.href].n++; seenLink[ll.href].count.textContent = " (" + seenLink[ll.href].n + " missed)"; return; }
+      var count = el("span",{text:" (1 missed)"});
+      seenLink[ll.href] = {n:1, count:count};
+      nLinks++;
       links.appendChild(el("div",{style:"margin:4px 0"},[
-        el("a",{href: t.file, text: t.title.split(":")[0] + " \u2014 " + (label || sec)})
+        el("a",{href: ll.href, text: ll.topic.title.split(":")[0] + " \u2014 " + ll.label}), count
       ]));
     });
-    links.appendChild(el("div",{style:"margin-top:8px;font-size:12.5px", text:
-      "Opening a companion takes you to its own page; use its sidebar to reach that section."}));
+    links.appendChild(el("div",{style:"margin-top:8px;font-size:12.5px", text: nLinks
+      ? "Each link opens the lesson that teaches the questions you missed."
+      : "These questions have no lesson link yet; open the companion and use its menu."}));
     c2.appendChild(links);
   }
   M.appendChild(c2);
@@ -1929,6 +1932,27 @@ function renderResults(score, correct, byArea, byTopic, rows, auto){
    placeholder rather than crashing — that happens when a past attempt
    references a question later edited out of a bank, or a companion that
    is not currently loaded on this page. */
+/* The lesson that teaches one question, as {topic, key, label, href},
+   or null. A manifest can name a lesson for a specific question in
+   questionSection (for broad areas that span several lessons); otherwise
+   the question's area decides, through areaSection. The link uses the
+   companion's ?s= route, so it opens that lesson directly instead of
+   the companion's home page. Hub questions (HUB-…) are routed through
+   the companion named in their m field. */
+function lessonLink(topicId, q){
+  if(!q) return null;
+  var t = HUB.byId[topicId === "hub" ? q.m : topicId];
+  if(!t || !t.manifest || !t.file) return null;
+  var mf = t.manifest;
+  var key = (mf.questionSection && mf.questionSection[q.id]) || (mf.areaSection && mf.areaSection[q.area]);
+  if(!key) return null;
+  var label = null;
+  (mf.modules || []).forEach(function(m){ (m.sections || []).forEach(function(s){ if(s.key === key) label = s.label; }); });
+  if(!label) return null;
+  /* Labels are written for innerHTML (e.g. "&amp;"); show them as text. */
+  var tmp = document.createElement("div"); tmp.innerHTML = label;
+  return { topic:t, key:key, label:tmp.textContent, href: t.file + "?s=" + encodeURIComponent(key) };
+}
 function reviewListEl(rows){
   var rev = el("div",{class:"review"});
   rows.forEach(function(r, i){
@@ -1968,6 +1992,10 @@ function reviewListEl(rows){
     }
     box.appendChild(el("div",{class:"ra yes", text:"Correct answer: " + q.options[q.answer]}));
     box.appendChild(el("div",{class:"why", text:q.why}));
+    var ll = r.right ? null : lessonLink(topicId, q);
+    if(ll) box.appendChild(el("div",{style:"margin-top:10px"},[
+      el("a",{class:"btn small", href:ll.href, text:"Practice this: " + ll.label + " (" + ll.topic.title.split(":")[0] + ")"})
+    ]));
     rev.appendChild(box);
   });
   return rev;
@@ -2200,7 +2228,9 @@ function renderFlagged(){
       toast("Flag removed.");
       renderFlagged();
     }}));
-    if(t && t.file) foot.appendChild(el("a",{class:"btn small", href:t.file, text:"Open companion"}));
+    var fl = lessonLink(f.topic, q);
+    if(fl) foot.appendChild(el("a",{class:"btn small", href:fl.href, text:"Practice this: " + fl.label}));
+    else if(t && t.file) foot.appendChild(el("a",{class:"btn small", href:t.file, text:"Open companion"}));
     box.appendChild(foot);
     list.appendChild(box);
   });

@@ -79,5 +79,26 @@ var MANIFEST = {
     'Shuttles and ATP yield'          : 'm4s1',
     'Inhibitors and uncouplers'       : 'm5s1',
     'Integrated OXPHOS reasoning'     : 'lab1'
+  },
+  /* Question-specific lessons. A missed question normally sends the
+     student to its concept area's lesson (areaSection above). When an
+     area spans several lessons, list a question here to send it to the
+     lesson that actually teaches it. Only questions whose lesson differs
+     from their area's lesson need to be listed. Question ids here must
+     exist in the bank, and lessons must be section keys above. */
+  questionSection: {
+    /* Electron flow and ETC complexes */
+    'OXP-002':'m1s1', 'OXP-005':'m1s1', 'OXP-007':'m1s3', 'OXP-008':'m1s3',
+    'OXP-009':'m1s3', 'OXP-010':'m1s1',
+    /* Proton motive force and coupling */
+    'OXP-011':'m2s1', 'OXP-012':'m2s1', 'OXP-013':'m2s1', 'OXP-014':'m2s1',
+    'OXP-063':'m2s1', 'OXP-064':'m2s1',
+    /* ATP synthase mechanism */
+    'OXP-019':'m3s1', 'OXP-022':'m3s1', 'OXP-067':'m3s1', 'OXP-068':'m3s1',
+    /* Shuttles and ATP yield */
+    'OXP-029':'m4s2', 'OXP-030':'m4s2', 'OXP-031':'m4s2', 'OXP-032':'m4s2',
+    'OXP-035':'m4s2', 'OXP-071':'m4s2', 'OXP-072':'m4s2',
+    /* Inhibitors and uncouplers */
+    'OXP-042':'m5s2', 'OXP-043':'m5s2', 'OXP-044':'m5s2', 'OXP-045':'m5s2'
   }
 };
