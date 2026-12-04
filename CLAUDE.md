@@ -125,9 +125,25 @@ npm run check-banks
 ```
 
 After a test run, `test-results/SUMMARY.txt` lists every failure in plain text.
-In this cloud environment Chromium is already installed. Do not run
-`playwright install`. After changing a page, at minimum run its tests in the
-`iphone` and `chromium-desktop` projects.
+After changing a page, at minimum run its tests in the `iphone` and
+`chromium-desktop` projects.
+
+### Test browsers in cloud sessions
+Use the **Course Companions** cloud environment for this repo. Its setup script
+runs `npm ci` and installs the Chromium, Firefox and WebKit builds that match
+this repo's pinned Playwright, so every project in `playwright.config.js`
+(including `firefox-desktop`, `safari-desktop` and `iphone`) can run.
+
+- If a test says a browser "Executable doesn't exist", run
+  `npx playwright install --with-deps chromium firefox webkit` from the repo
+  folder. Use the repo's own `npx playwright`, not a global one, so the
+  browser versions match `@playwright/test` in `package.json`.
+- The Chromium that comes preinstalled in the cloud image is built for a newer
+  Playwright. It does not satisfy this repo's tests, so don't point the tests at it.
+- In the Default environment, browser downloads are blocked (the download sites
+  `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` are not
+  allowed). If installs fail with "request blocked", the session is in the wrong
+  environment; tell the owner to start one in Course Companions.
 
 ## Automatic checks on GitHub (CI)
 
