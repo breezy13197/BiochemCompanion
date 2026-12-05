@@ -3,11 +3,18 @@
    ============================================================ */
 :root{
   --green:#2FA97A; --green-bright:#38C48D; --green-soft:#E7F6EF; --green-line:#BFE6D4;
+  /* --green-ink: the topic color dark enough to READ. Use it for any text
+     drawn in the topic color, and behind white text (buttons). It must
+     reach 4.5:1 against white and against --green-soft. --green itself
+     stays for fills, borders and lines. Each companion page sets its own. */
+  --green-ink:#227957;
+  /* Readable text versions of the helper colors, for the same reason. */
+  --amber-ink:#7A4E0C; --rose-ink:#B23048; --violet-ink:#5236B8; --blue-ink:#26688C;
   --violet:#6B4FD8; --violet-soft:#EFEBFC;
   --amber:#B57614; --amber-soft:#FFF4E0;
   --rose:#D4536B; --rose-soft:#FDECEF;
   --blue:#2E7DA8; --blue-soft:#E6F2F8;
-  --ink:#1D2B33; --ink-mid:#4A5C68; --ink-soft:#7E8F9B;
+  --ink:#1D2B33; --ink-mid:#4A5C68; --ink-soft:#5A6A75;
   --page:#F2F5F7; --card:#FFFFFF; --line:#E4EAEE;
   --r-lg:20px; --r-md:14px; --r-sm:10px;
   --shadow:0 2px 14px rgba(29,43,51,.07);
@@ -31,6 +38,8 @@ ul,ol{margin:0 0 1em;padding-left:1.15em;max-width:68ch}
 li{margin-bottom:.4em}
 button{font-family:inherit;font-size:1rem;cursor:pointer}
 :focus-visible{outline:3px solid var(--green-bright);outline-offset:2px;border-radius:6px}
+/* Text for screen readers only: read aloud, never drawn on screen. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 code{background:#F1F5F7;padding:1px 5px;border-radius:5px;font-size:.92em}
 
 .app{display:flex;min-height:100vh;gap:24px;padding:24px;max-width:1340px;margin:0 auto}
@@ -39,13 +48,13 @@ code{background:#F1F5F7;padding:1px 5px;border-radius:5px;font-size:.92em}
   max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto}
 .back-to-hub{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;
   font-size:.82rem;font-weight:650;text-decoration:none;
-  color:var(--green);transition:opacity .15s}
+  color:var(--green-ink);transition:opacity .15s}
 .back-to-hub:hover{opacity:.7}
 .back-to-hub .arrow{font-size:.95rem;line-height:1}
 
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
 .brand-mark{width:36px;height:36px;border-radius:11px;flex:0 0 36px;
-  background:linear-gradient(140deg,var(--green-bright),var(--green));
+  background:var(--green-ink);
   color:#fff;font-weight:700;display:grid;place-items:center;font-size:1.05rem}
 .brand-title{font-weight:650;font-size:.95rem;line-height:1.25}
 .brand-sub{font-size:.72rem;color:var(--ink-soft)}
@@ -84,7 +93,7 @@ code{background:#F1F5F7;padding:1px 5px;border-radius:5px;font-size:.92em}
 .ring-cap{font-size:.74rem;color:#3E7F66;line-height:1.35}
 .reset{margin-top:12px;width:100%;border:1px solid var(--line);background:#fff;color:var(--ink-soft);
   padding:8px;border-radius:var(--r-sm);font-size:.78rem}
-.reset:hover{color:var(--rose);border-color:#F0C9D1}
+.reset:hover{color:var(--rose-ink);border-color:#F0C9D1}
 
 .main{flex:1;min-width:0}
 .topbar{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);
@@ -98,7 +107,7 @@ code{background:#F1F5F7;padding:1px 5px;border-radius:5px;font-size:.92em}
 .card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);
   padding:28px 30px;margin-bottom:20px}
 .card > h2:first-child,.card > .eyebrow:first-child{margin-top:0}
-.eyebrow{font-size:.78rem;color:var(--green);font-weight:650;margin-bottom:4px}
+.eyebrow{font-size:.78rem;color:var(--green-ink);font-weight:650;margin-bottom:4px}
 .section{display:none}
 .section.active{display:block}
 .keypoints{background:#F7FAFB;border-radius:var(--r-md);padding:16px 20px 4px;margin:0 0 20px}
@@ -111,12 +120,12 @@ code{background:#F1F5F7;padding:1px 5px;border-radius:5px;font-size:.92em}
 .cp-item > p{font-weight:500}
 .tag{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.03em}
 .predict{background:var(--amber-soft)}
-.predict .tag{background:#F6E0B8;color:var(--amber)}
+.predict .tag{background:#F6E0B8;color:var(--amber-ink)}
 .clinical{background:var(--violet-soft)}
-.clinical .tag{background:#DED3FA;color:var(--violet)}
+.clinical .tag{background:#DED3FA;color:var(--violet-ink)}
 .clinical p:last-child{margin-bottom:0}
 .apply{background:var(--green-soft)}
-.apply .tag{background:#C7EBDA;color:#1C7554}
+.apply .tag{background:#C7EBDA;color:#17654A}
 
 .choices{display:grid;gap:9px;margin:14px 0}
 .choice{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:var(--r-sm);
@@ -152,7 +161,7 @@ code{background:#F1F5F7;padding:1px 5px;border-radius:5px;font-size:.92em}
 .lock-go{margin-top:16px}
 
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.btn{border:0;background:var(--green);color:#fff;padding:10px 18px;border-radius:var(--r-sm);
+.btn{border:0;background:var(--green-ink);color:#fff;padding:10px 18px;border-radius:var(--r-sm);
   font-weight:600;font-size:.9rem}
 .btn:hover{background:#26906A}
 .btn.ghost{background:#fff;color:var(--ink-mid);border:1.5px solid var(--line)}
@@ -196,8 +205,8 @@ tbody tr:last-child td{border-bottom:0}
   font-size:.8rem;color:var(--ink-mid)}
 @media (hover:hover){.opt:hover:not(:disabled){border-color:var(--green-line)}}
 .opt.sel{background:var(--green-soft);border-color:var(--green);color:#1C7554;font-weight:600}
-.opt.sel.bad{background:var(--rose-soft);border-color:var(--rose);color:var(--rose)}
-.opt.reveal{border-color:var(--green);color:var(--green);font-weight:600}
+.opt.sel.bad{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-ink)}
+.opt.reveal{border-color:var(--green);color:var(--green-ink);font-weight:600}
 .opt:disabled{cursor:default}
 
 .dnd-board{display:grid;gap:10px;margin:6px 0}
@@ -252,7 +261,7 @@ tbody tr:last-child td{border-bottom:0}
   -webkit-appearance:none;appearance:none}
 .fc-input:focus{outline:none;border-color:var(--green)}
 .fc-left{font-size:.78rem;color:var(--ink-soft);text-align:right;margin-top:3px}
-.fc-left.near{color:var(--rose);font-weight:600}
+.fc-left.near{color:var(--rose-ink);font-weight:600}
 .fc-make .btn{min-height:44px}
 .fc-msg{font-size:.88rem;color:var(--ink-mid)}
 .fc-mine-head{margin-top:22px}
@@ -265,7 +274,7 @@ tbody tr:last-child td{border-bottom:0}
 .fc-myfront{font-weight:650}
 .fc-myback{font-size:.9rem;color:var(--ink-mid);white-space:pre-line}
 .fc-myacts{display:flex;gap:8px}
-.fc-del{color:var(--rose)}
+.fc-del{color:var(--rose-ink)}
 
 .q{border-bottom:1px solid var(--line);padding:24px 0}
 .q:first-of-type{padding-top:6px}
@@ -299,14 +308,14 @@ tbody tr:last-child td{border-bottom:0}
   border:1px solid var(--rose);background:var(--rose-soft);border-radius:var(--r-sm);
   padding:11px 14px;font:inherit;color:var(--ink);transition:transform .12s ease,box-shadow .12s ease}
 .missed-row:hover{transform:translateX(2px);box-shadow:var(--shadow)}
-.missed-num{flex:0 0 auto;font-weight:700;font-size:.78rem;color:var(--rose);
+.missed-num{flex:0 0 auto;font-weight:700;font-size:.78rem;color:var(--rose-ink);
   background:#fff;border-radius:99px;padding:3px 9px}
 .missed-stem{flex:1 1 auto;min-width:0;font-size:.88rem;color:var(--ink-mid);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .missed-area{flex:0 1 auto;min-width:0;max-width:170px;font-size:.72rem;font-weight:600;color:var(--ink-soft);
   background:#fff;border-radius:99px;padding:3px 9px;display:none;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.missed-arrow{flex:0 0 auto;font-size:.78rem;font-weight:650;color:var(--rose);white-space:nowrap}
+.missed-arrow{flex:0 0 auto;font-size:.78rem;font-weight:650;color:var(--rose-ink);white-space:nowrap}
 @media (min-width:640px){.missed-area{display:inline-block}}
 
 /* Applied for ~1.6s to a question block when a student clicks a row in
@@ -336,9 +345,9 @@ tbody tr:last-child td{border-bottom:0}
 .score-hero p.q-not-asked{font-weight:600}
 /* "Practice this" link under a missed question. */
 .btn.q-lesson{min-height:44px;max-width:100%;white-space:normal;text-align:left}
-.s-strong{color:#1C7554}.s-dev{color:var(--amber)}.s-review{color:var(--rose)}
+.s-strong{color:#1C7554}.s-dev{color:var(--amber-ink)}.s-review{color:var(--rose-ink)}
 .next-step{background:var(--amber-soft);border-radius:var(--r-md);padding:16px 20px;font-size:.94rem}
-.next-step a{color:var(--amber);font-weight:600;cursor:pointer;text-decoration:underline}
+.next-step a{color:var(--amber-ink);font-weight:600;cursor:pointer;text-decoration:underline}
 .next-step ul{margin:8px 0 0}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
 
@@ -453,7 +462,7 @@ body.on-home .topbar{display:none}
 .ch-mod.is-done{border-color:var(--green-line)}
 .ch-mod.is-locked{background:#F7F8F9}
 .ch-mod-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.ch-mod-label{font-size:.78rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+.ch-mod-label{font-size:.78rem;font-weight:700;color:var(--green-ink);text-transform:uppercase;letter-spacing:.06em}
 .ch-mod h3{font-size:1.05rem;line-height:1.3}
 .ch-mod p{font-size:.9rem;color:var(--ink-mid);flex:1 1 auto}
 .ch-mod-prog{display:flex;align-items:center;gap:10px}

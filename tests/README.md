@@ -91,6 +91,16 @@ failure**.
 | 9 | Browser feature report | Never fails. Prints which modern features each browser supports, so you can match a failure to a missing feature. |
 | 10 | Quiz: resume, submit once, review list | Uses the Enzymes Module 1 quiz (every companion shares the same quiz code). Fails if answers are lost on a page reload, if pressing Submit twice counts the attempt twice, if missed concepts aren't put on the review list, if the three indicators (practice / assessment / review) are missing, or if a targeted round skips a concept on the list. |
 | 11 | Hub: resume an unfinished exam | Fails if a hub exam started before a page reload can't be picked up again from the "Resume exam" banner. |
+| 12 | Flashcards: make your own | Uses Enzymes (every companion shares the same flashcard code). Fails if a student can't add a card of their own, if the character counters don't update, or if the card doesn't show up in the deck. It also fails if the card is lost on a page reload, is missing from the Study Hub's flashcards, or can't be edited or deleted. Typing on the phone's on-screen keyboard must not make the page scroll sideways. |
+| 13 | Amino Acids: generated peptide questions have correct answers | The "annotate a peptide" activity builds a new peptide every round, so its answer key is calculated, not typed in. The test builds several hundred rounds and checks every answer. A peptide of n residues has n − 1 peptide bonds, proline is never first, and the "positive side chain" answer is Lys or Arg. A failure means a generated question would mark a correct student wrong. |
+| 14 | Enzymes: Km checkpoint keeps its ID and answer position | Checkpoint `c6` was reworded to ask what the rate curve shows (half-maximal speed at a lower substrate concentration) instead of claiming "tighter binding". Students' saved progress refers to `c6` and its correct option, so both must stay put. Fails if either moved, or if the old "tighter binding" wording came back. |
+| 15 | Amino Acids: "Build it yourself" works with only a keyboard | A student must be able to finish the alpha-carbon builder without a mouse or touch. Tab reaches the four bond pickers, the arrow keys choose a label for each, and Enter on "Check placement" checks it. Fails if any step can't be done from the keyboard, or if the activity isn't counted as done (it unlocks the section). |
+| 16 | Hub: backup file round trip | Saves a backup file through the page, then loads it into a brand-new browser, as if moving to another device. On a first try, one save is made to fail on purpose. The hub must then *not* say "Progress restored", must say what needs another try, and must not reload. A second try must work, with the progress intact. |
+| 17 | Visiting Home doesn't lose the student's place | Opens a study section, then goes to the companion's Home page twice, with a reload in between. Fails if Home stops offering "Continue" to that section and offers "Start the first module" instead. Also checks that a direct `?s=` link to another section moves the "Continue" place there. |
+| 18 | Theme text colors are readable | A companion's text colors (its `--green-ink` and the shared gray, amber, rose, violet and blue text colors) are too light to read against white or the topic's pale background. The bar is a 4.5:1 contrast ratio, the accessibility standard for normal-size text. The message names the color pair and its ratio. |
+| 19 | Hub exam with the keyboard | Choosing an answer with Enter, Space or the arrow keys loses keyboard focus, or screen readers aren't told which answer is chosen, or moving to another question doesn't move focus to it. |
+| 20 | Flashcards for screen readers | A screen reader would read the answer side before the card is flipped (or can't read it after), or focus is lost after Next. Checked in a companion and in the hub. |
+| 21 | Hub dashboard for a new student | A brand-new student isn't shown "Choose a companion" first, with a short diagnostic exam offered alongside. |
 
 ## Tracking down the iOS problem — a suggested routine
 
@@ -140,7 +150,9 @@ phone:
 - `package.json` — lists the testing tool (Playwright) that `npm install` fetches.
 - `playwright.config.js` — chooses which browsers/devices to test in.
 - `tests/static-server.js` — a tiny web server so the pages load like on a real website.
-- `tests/compat.spec.js` — the tests themselves.
+- `tests/compat.spec.js` — the tests themselves (tests 1–17).
+- `tests/a11y.spec.js` — the accessibility tests (tests 18–21): readable colors,
+  keyboard use and screen readers.
 - `tests/summary-reporter.js` — writes `test-results/SUMMARY.txt` after each run.
 - `test-results/` and `playwright-report/` — created by each run (screenshots and
   the report). They are ignored by git and safe to delete.

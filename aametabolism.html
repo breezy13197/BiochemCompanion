@@ -13,6 +13,7 @@
    --n (nitrogen, blue) and --c (carbon, amber-brown).
    ============================================================ */
 :root{
+  --green-ink:#5A7414; /* readable text + button color (4.5:1 on white and --green-soft) */
   --green:#5A7414; --green-bright:#7FA11F; --green-soft:#F1F5E1; --green-line:#D3E2A3;
   --olive-ink:#44580F;
   --n:#2A6DB0; --n-soft:#E7F0FA; --n-line:#BCD4EE;
@@ -134,7 +135,7 @@ body{
 .rx{font-size:1.08rem;font-weight:600;padding:14px 16px;background:#fff;border:1px solid var(--line);
   border-radius:var(--r-sm);margin:6px 0 12px;line-height:1.5}
 .rx .hl{background:#FFF1C9;border-radius:5px;padding:0 4px}
-.clue-btn{border:0;background:none;color:var(--green);font-weight:650;font-size:.84rem;padding:0;text-decoration:underline}
+.clue-btn{border:0;background:none;color:var(--green-ink);font-weight:650;font-size:.84rem;padding:0;text-decoration:underline}
 
 /* ---------- Simulators and meters ---------- */
 .sim{border:1px solid var(--line);border-radius:var(--r-md);background:#FAFCFD;padding:18px 20px;margin:16px 0}
@@ -149,7 +150,7 @@ body{
 .meter .mfill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--green);transition:width .45s,background .45s}
 .meter .mnorm{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink-soft);opacity:.5}
 .meter .mval{font-weight:700;font-size:.78rem;text-align:right}
-.mval.hi{color:var(--rose)} .mval.lo{color:var(--amber)} .mval.ok{color:var(--olive-ink)}
+.mval.hi{color:var(--rose-ink)} .mval.lo{color:var(--amber-ink)} .mval.ok{color:var(--olive-ink)}
 .toggle-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tog{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:600;color:var(--ink-mid)}
 .tog[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green);color:var(--olive-ink)}
@@ -172,7 +173,7 @@ body{
 .pn.filled{border-color:var(--green);background:var(--green-soft);color:var(--olive-ink)}
 .pa{display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--ink-soft);min-width:48px;text-align:center;line-height:1.2}
 .pa .ar{font-size:1.05rem;line-height:1}
-.pa.x .ar{color:var(--rose);font-weight:800}
+.pa.x .ar{color:var(--rose-ink);font-weight:800}
 .pa.x{color:#9C2F45;font-weight:700}
 .pa.lit{color:var(--olive-ink);font-weight:650}
 .tri{display:grid;gap:10px;margin-top:8px}

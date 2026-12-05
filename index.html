@@ -18,7 +18,7 @@
   --moss:#1F7A54; --moss-soft:#E4F5EC; --moss-line:#BFE5D3;
   --amber:#8F5906; --amber-soft:#FDF1DC; --amber-line:#F0D9AC;
   --rose:#B3213B; --rose-soft:#FDEAEE; --rose-line:#F3C2CC;
-  --ink:#1B1E24; --ink-mid:#4E5661; --ink-soft:#7C8695;
+  --ink:#1B1E24; --ink-mid:#4E5661; --ink-soft:#636D7B;
   --page:#F4F6F9; --card:#FFFFFF; --line:#E4E8EE; --line-soft:#F0F3F7;
   --r-lg:20px; --r-md:14px; --r-sm:10px;
   --shadow:0 1px 2px rgba(27,30,36,.04), 0 8px 24px rgba(27,30,36,.06);
@@ -51,7 +51,7 @@ a{color:var(--accent-deep)}
 .rail nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:10px 12px;
   border-radius:var(--r-sm);color:#B7C0CD;cursor:pointer;text-align:left;font-size:14.5px;min-height:42px}
 .rail nav button:hover{background:var(--char-2);color:#fff}
-.rail nav button[aria-current="true"]{background:var(--accent);color:#fff;font-weight:620}
+.rail nav button[aria-current="true"]{background:var(--accent-deep);color:#fff;font-weight:620}
 .rail nav .ic{width:18px;text-align:center;flex:0 0 auto;font-size:15px}
 .rail .railcap{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6E7887;padding:0 12px;margin-bottom:2px}
 .rail .foot{margin-top:auto;font-size:11.5px;color:#6E7887;line-height:1.5}
@@ -72,8 +72,8 @@ a{color:var(--accent-deep)}
   border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:560;
   font-size:14px;cursor:pointer;text-decoration:none}
 .btn:hover{border-color:#CBD3DE;box-shadow:var(--shadow)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:var(--accent-deep)}
+.btn.primary{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.btn.primary:hover{background:#185C9F;border-color:#185C9F}
 .btn.dark{background:var(--char);border-color:var(--char);color:#fff}
 .btn.dark:hover{background:var(--char-3)}
 .btn.small{min-height:32px;padding:0 11px;font-size:13px;border-radius:8px}
@@ -170,7 +170,7 @@ a{color:var(--accent-deep)}
   border-radius:var(--r-md);cursor:pointer;background:var(--card)}
 .pick:hover{border-color:#CBD3DE}
 .pick.on{border-color:var(--accent);background:var(--accent-soft)}
-.pick.locked{cursor:default;background:var(--line-soft);border-style:dashed;opacity:.85}
+.pick.locked{cursor:default;background:var(--line-soft);border-style:dashed}
 .pick.locked .pname{color:var(--ink-mid)}
 .pick.locked input:disabled{accent-color:var(--ink-soft)}
 .pick input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent)}
@@ -204,6 +204,10 @@ a{color:var(--accent-deep)}
 .qcard{padding:26px 28px}
 .qmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .qstem{font-size:17px;font-weight:600;line-height:1.5;max-width:72ch;margin-bottom:18px}
+.qstem:focus{outline:none}
+.qstem:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:6px}
+/* Text for screen readers only: read aloud, never drawn on screen. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .choices{display:grid;gap:10px;max-width:72ch}
 .choice{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);
   border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px 16px;cursor:pointer;line-height:1.45}
@@ -211,7 +215,7 @@ a{color:var(--accent-deep)}
 .choice .mk{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:var(--line-soft);
   display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--ink-mid)}
 .choice.picked{border-color:var(--accent);background:var(--accent-soft)}
-.choice.picked .mk{background:var(--accent);color:#fff}
+.choice.picked .mk{background:var(--accent-deep);color:#fff}
 .choice.right{border-color:var(--moss);background:var(--moss-soft)}
 .choice.right .mk{background:var(--moss);color:#fff}
 .choice.wrong{border-color:var(--rose);background:var(--rose-soft)}
@@ -1200,16 +1204,37 @@ function renderDash(){
   var heroTxt = el("div",{class:"txt"});
   heroTxt.appendChild(el("h2",{text: op === 0 ? "Welcome — nothing started yet" :
     op === 100 ? "Every companion is complete" : "You are " + op + "% of the way through"}));
+  /* Which action leads depends on what the hub knows. Adaptive review is
+     only offered first once there is a specific gap for it to target
+     (weak.length); until then it would quietly fall back to an ordinary
+     exam. A new student is pointed at the companions, with the mixed exam
+     offered as an optional diagnostic. */
+  var firstTime = !weak.length && !H.history.length;
   heroTxt.appendChild(el("p",{text:
-    op === 0 ? "Open a companion to begin, or sit a practice exam here to see where you already stand."
+    op === 0 && firstTime ? "Choose a companion to begin: each one teaches a topic and checks your understanding as you go. " +
+        "Want to see where you stand first? Take a short diagnostic exam. Once the hub has seen some of your answers, " +
+        "it will point you at the areas to review."
     : weak.length ? "Your weakest area right now is " + weak[0].area + " in " +
-        (HUB.byId[weak[0].topic] ? HUB.byId[weak[0].topic].title : weak[0].topic) + "."
+        (HUB.byId[weak[0].topic] ? HUB.byId[weak[0].topic].title : weak[0].topic) +
+        ". An adaptive review will focus on it."
     : notPracticed.length ? notPracticed.length + " concept" + (notPracticed.length===1?"":"s") +
         " " + (notPracticed.length===1?"hasn't":"haven't") + " been studied yet — nothing to review until then."
     : "Nothing is flagged as weak yet. Sit an exam and the hub will start targeting what you miss."}));
   var cta = el("div",{class:"cta"});
-  cta.appendChild(el("button",{class:"btn primary", text:"Start an adaptive review", onclick:function(){ setView("adaptive"); }}));
-  cta.appendChild(el("button",{class:"btn", text:"See all modules", onclick:function(){ setView("companions"); }}));
+  function goDiagnostic(){
+    /* The ordinary mixed exam, drawing on everything currently unlocked. */
+    EXAMSETUP.topics = null; EXAMSETUP.levels = [];
+    if(firstTime) EXAMSETUP.count = 10;   /* a short first look, not a full paper */
+    setView("exam");
+  }
+  if(weak.length){
+    cta.appendChild(el("button",{class:"btn primary", text:"Start an adaptive review", onclick:function(){ setView("adaptive"); }}));
+    cta.appendChild(el("button",{class:"btn", text:"See all modules", onclick:function(){ setView("companions"); }}));
+  } else {
+    cta.appendChild(el("button",{class:"btn primary", text:"Choose a companion", onclick:function(){ setView("companions"); }}));
+    cta.appendChild(el("button",{class:"btn", text: firstTime ? "Take a diagnostic exam" : "Take a mixed practice exam",
+      onclick:goDiagnostic}));
+  }
   heroTxt.appendChild(cta);
 
   var hero = el("div",{class:"hero"},[heroTxt]);
@@ -1466,7 +1491,8 @@ function renderExamSetup(adaptive){
     var status = unlockStatus(t.id);
     if(!status.unlocked){
       var lrow = el("div",{class:"pick locked"},[
-        el("input",{type:"checkbox", disabled:true}),
+        el("input",{type:"checkbox", disabled:true,
+          "aria-label": t.title + " (locked). " + lockLine(status)}),
         el("span",{class:"pt"},[
           el("span",{class:"pname"},[
             el("span",{class:"swatch", style:"background:" + t.accent}),
@@ -1569,6 +1595,9 @@ function renderExamSetup(adaptive){
   /* --- summary --- */
   function refreshSummary(){
     right.innerHTML = "";
+    /* Re-checked on every change, because ticking a companion can add or
+       remove the weak areas an adaptive round would target. */
+    var targetsNow = adaptive ? rankedWeak(0.5).filter(function(e){ return EXAMSETUP.topics.indexOf(e.topic) > -1; }) : [];
     right.appendChild(el("h3",{text:"Your exam"}));
     var avail = poolFor(EXAMSETUP.topics, EXAMSETUP.levels).length;
     var real = Math.min(EXAMSETUP.count, avail);
@@ -1578,15 +1607,18 @@ function renderExamSetup(adaptive){
     pair("Questions", real + (real < EXAMSETUP.count ? " (all there are)" : ""));
     pair("Levels", EXAMSETUP.levels.length ? EXAMSETUP.levels.join(", ") : "mixed");
     pair("Time", EXAMSETUP.timed ? EXAMSETUP.minutes + " min" : "untimed");
-    if(adaptive) pair("Targets", "your weakest areas");
+    if(adaptive) pair("Targets", targetsNow.length ? "your weakest areas" : "nothing yet (regular exam)");
     right.appendChild(dl);
     right.appendChild(el("div",{class:"lead", style:"margin:16px 0 0", text:
       avail === 0 ? "Pick at least one companion to draw from."
       : "Questions are drawn fresh each time, and the answer choices are reshuffled, so retaking never gives the same paper twice."}));
+    /* With nothing to target yet, say plainly that this runs as a regular
+       practice exam rather than promising an adaptive one. */
+    var targeted = adaptive && targetsNow.length > 0;
     var go = el("button",{class:"btn primary", style:"width:100%;margin-top:16px",
-      text: adaptive ? "Start adaptive review" : "Start exam", onclick:function(){
+      text: targeted ? "Start adaptive review" : adaptive ? "Start a practice exam" : "Start exam", onclick:function(){
         if(!avail){ toast("Choose at least one companion first."); return; }
-        startExam(adaptive);
+        startExam(!!targeted);
       }});
     go.disabled = !avail;
     right.appendChild(go);
@@ -1696,7 +1728,13 @@ function paintTimer(){
   t.className = "timer" + (left <= 30 ? " crit" : left <= 120 ? " warn" : "");
   if(left <= 0){ clearInterval(EXAM.tick); EXAM.tick = null; gradeExam(true); }
 }
-function renderExam(){
+/* renderExam() rebuilds the whole question each time, which would
+   otherwise drop keyboard focus onto the page body. `focusKey` names the
+   control to put focus back on afterwards (each one carries a matching
+   data-fk attribute): the chosen answer after answering, the same button
+   after Flag or Clear, and the question itself after moving to another
+   question, so a screen reader reads the new question out. */
+function renderExam(focusKey){
   var M = $("main"); M.innerHTML = "";
   var it = EXAM.items[EXAM.i], q = it.q, t = HUB.byId[it.topic];
 
@@ -1726,31 +1764,54 @@ function renderExam(){
   if(q.level) meta.appendChild(el("span",{class:"chip", text:q.level}));
   if(q.area) meta.appendChild(el("span",{class:"chip", text:q.area}));
   card.appendChild(meta);
-  card.appendChild(el("div",{class:"qstem", text:q.stem}));
+  card.appendChild(el("div",{class:"qstem", id:"qstem", tabindex:"-1", "data-fk":"stem"},[
+    el("span",{class:"sr-only", text:"Question " + (EXAM.i+1) + " of " + EXAM.items.length + ". "}),
+    document.createTextNode(q.stem)
+  ]));
 
-  var box = el("div",{class:"choices"});
-  EXAM.orders[EXAM.i].forEach(function(realIdx, pos){
-    var b = el("button",{class:"choice" + (EXAM.picks[EXAM.i] === realIdx ? " picked" : ""), onclick:function(){
-      EXAM.picks[EXAM.i] = realIdx; renderExam();
+  /* The answers behave like a set of radio buttons: one can be chosen,
+     screen readers hear which one is chosen, Tab enters the set once,
+     and the arrow keys move between answers. Enter, Space or a tap
+     chooses one. */
+  var box = el("div",{class:"choices", role:"radiogroup", "aria-labelledby":"qstem"});
+  var order = EXAM.orders[EXAM.i], picked = EXAM.picks[EXAM.i];
+  var hasPick = order.indexOf(picked) > -1;
+  order.forEach(function(realIdx, pos){
+    var on = picked === realIdx;
+    var b = el("button",{class:"choice" + (on ? " picked" : ""), role:"radio",
+      "aria-checked": on ? "true" : "false",
+      tabindex: (on || (!hasPick && pos === 0)) ? "0" : "-1",
+      "data-fk":"choice-" + realIdx, onclick:function(){
+      EXAM.picks[EXAM.i] = realIdx; renderExam("choice-" + realIdx);
     }},[
-      el("span",{class:"mk", text:LETTERS[pos]}),
+      el("span",{class:"mk", "aria-hidden":"true", text:LETTERS[pos]}),
       el("span",{text:q.options[realIdx]})
     ]);
+    b.onkeydown = function(e){
+      var step = (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1
+               : (e.key === "ArrowUp" || e.key === "ArrowLeft") ? -1 : 0;
+      if(!step) return;
+      e.preventDefault();
+      var nextIdx = order[(pos + step + order.length) % order.length];
+      EXAM.picks[EXAM.i] = nextIdx; renderExam("choice-" + nextIdx);
+    };
     box.appendChild(b);
   });
   card.appendChild(box);
 
   var nav = el("div",{class:"qnav"});
-  var back = el("button",{class:"btn", text:"\u2190 Back", onclick:function(){ if(EXAM.i>0){ EXAM.i--; renderExam(); } }});
+  var back = el("button",{class:"btn", text:"\u2190 Back", onclick:function(){ if(EXAM.i>0){ EXAM.i--; renderExam("stem"); } }});
   back.disabled = EXAM.i === 0;
   var mid = el("div",{class:"row"},[
     el("button",{class:"btn" + (EXAM.flags[EXAM.i]?" primary":""), text: EXAM.flags[EXAM.i] ? "Flagged" : "Flag for later",
-      onclick:function(){ EXAM.flags[EXAM.i] = !EXAM.flags[EXAM.i]; renderExam(); }}),
-    el("button",{class:"btn", text:"Clear answer", onclick:function(){ EXAM.picks[EXAM.i] = null; renderExam(); }})
+      "aria-pressed": EXAM.flags[EXAM.i] ? "true" : "false", "data-fk":"flag",
+      onclick:function(){ EXAM.flags[EXAM.i] = !EXAM.flags[EXAM.i]; renderExam("flag"); }}),
+    el("button",{class:"btn", text:"Clear answer", "data-fk":"clear",
+      onclick:function(){ EXAM.picks[EXAM.i] = null; renderExam("clear"); }})
   ]);
   var next = EXAM.i === EXAM.items.length - 1
     ? el("button",{class:"btn primary", text:"Finish and submit", onclick:function(){ gradeExam(false); }})
-    : el("button",{class:"btn primary", text:"Next \u2192", onclick:function(){ EXAM.i++; renderExam(); }});
+    : el("button",{class:"btn primary", text:"Next \u2192", onclick:function(){ EXAM.i++; renderExam("stem"); }});
   nav.appendChild(back); nav.appendChild(mid); nav.appendChild(next);
   card.appendChild(nav);
 
@@ -1758,14 +1819,21 @@ function renderExam(){
   EXAM.items.forEach(function(_, i){
     gn.appendChild(el("button",{class:"gn" + (EXAM.picks[i]!==null?" answered":"") +
       (EXAM.flags[i]?" flagged":"") + (i===EXAM.i?" current":""),
-      text:String(i+1), "aria-label":"Go to question " + (i+1),
-      onclick:function(){ EXAM.i = i; renderExam(); }}));
+      text:String(i+1), "aria-label":"Go to question " + (i+1) +
+        (EXAM.picks[i]!==null ? ", answered" : "") + (EXAM.flags[i] ? ", flagged" : ""),
+      "aria-current": i===EXAM.i ? "true" : null,
+      onclick:function(){ EXAM.i = i; renderExam("stem"); }}));
   });
   card.appendChild(el("div",{class:"lead", style:"margin:22px 0 0", text:"Jump to any question:"}));
   card.appendChild(gn);
   M.appendChild(card);
   saveLiveExam();
   if(EXAM.endsAt) paintTimer();
+  if(focusKey){
+    var f = M.querySelector('[data-fk="' + focusKey + '"]');
+    /* Clear answer: no choice is picked any more, so stay on the button. */
+    if(f){ try{ f.focus({preventScroll:focusKey !== "stem"}); }catch(e){ f.focus(); } }
+  }
 }
 
 function gradeExam(auto){
@@ -2121,45 +2189,70 @@ function startDeck(onlyAgain){
   DECK.cards = shuffle(all); DECK.i = 0; DECK.flipped = false; DECK.running = true;
   renderDeck();
 }
-function renderDeck(){
+/* focusKey: which button keeps keyboard focus after the rebuild (each
+   carries a matching data-fk). announce: read the new card's prompt
+   aloud through the hidden status line, for screen reader users. */
+function renderDeck(focusKey, announce){
   var M = shell("Flashcards", DECK.cards.length + " cards, shuffled", [
     el("button",{class:"btn", text:"Change deck", onclick:function(){ DECK.running = false; renderCards(); }})
   ]);
   var d = DECK.cards[DECK.i], t = HUB.byId[d.topic];
   var stage = el("div",{class:"fcstage"});
+  /* The card is one button whose name is the side on screen. The side
+     turned away is hidden from screen readers (aria-hidden), so the answer
+     is not read out before the flip. */
   var fc = el("div",{class:"fc" + (DECK.flipped?" flipped":""), tabindex:"0", role:"button",
-    "aria-label":"Flashcard. Press Enter to flip."});
-  fc.appendChild(el("div",{class:"fcface fcfront", style:"border-color:" + t.accent},[
+    "aria-describedby":"fcHowTo", "data-fk":"card"});
+  var front = el("div",{class:"fcface fcfront", style:"border-color:" + t.accent},[
     el("div",{},[
       el("div",{class:"fctag", text: (t.id==="hub" ? "Integration" : t.title.split(":")[0]) + (d.mine ? " \u00b7 Your card" : "")}),
       el("div",{class:"fcterm", text:d.card.t}),
       el("div",{class:"fchint", text:"click, tap, or press Enter to flip"})
     ])
-  ]));
-  fc.appendChild(el("div",{class:"fcface fcback"},[ el("div",{class:"fcdef", text:d.card.d}) ]));
-  var flip = function(){ DECK.flipped = !DECK.flipped; fc.classList.toggle("flipped", DECK.flipped); };
+  ]);
+  var back = el("div",{class:"fcface fcback"},[ el("div",{class:"fcdef", text:d.card.d}) ]);
+  fc.appendChild(front); fc.appendChild(back);
+  var live = el("div",{class:"sr-only", "aria-live":"polite"});
+  function say(msg){ live.textContent = ""; setTimeout(function(){ live.textContent = msg; }, 60); }
+  function showSide(){
+    fc.classList.toggle("flipped", DECK.flipped);
+    front.setAttribute("aria-hidden", DECK.flipped ? "true" : "false");
+    back.setAttribute("aria-hidden", DECK.flipped ? "false" : "true");
+  }
+  showSide();
+  var flip = function(){
+    DECK.flipped = !DECK.flipped; showSide();
+    say(DECK.flipped ? "Answer: " + d.card.d : "Prompt: " + d.card.t);
+  };
   fc.onclick = flip;
   fc.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flip(); } };
   stage.appendChild(fc);
+  stage.appendChild(el("span",{class:"sr-only", id:"fcHowTo", text:" (press Enter to flip)"}));
+  stage.appendChild(live);
   M.appendChild(stage);
 
   var bar = el("div",{class:"fcbar"});
-  bar.appendChild(el("button",{class:"btn", text:"\u2190 Previous", onclick:function(){
-    DECK.i = (DECK.i - 1 + DECK.cards.length) % DECK.cards.length; DECK.flipped = false; renderDeck(); }}));
+  bar.appendChild(el("button",{class:"btn", text:"\u2190 Previous", "data-fk":"prev", onclick:function(){
+    DECK.i = (DECK.i - 1 + DECK.cards.length) % DECK.cards.length; DECK.flipped = false; renderDeck("prev", true); }}));
   bar.appendChild(el("span",{class:"fccount", text:"Card " + (DECK.i+1) + " of " + DECK.cards.length}));
-  bar.appendChild(el("button",{class:"btn", text:"Next \u2192", onclick:function(){
-    DECK.i = (DECK.i + 1) % DECK.cards.length; DECK.flipped = false; renderDeck(); }}));
+  bar.appendChild(el("button",{class:"btn", text:"Next \u2192", "data-fk":"next", onclick:function(){
+    DECK.i = (DECK.i + 1) % DECK.cards.length; DECK.flipped = false; renderDeck("next", true); }}));
   M.appendChild(bar);
 
   var marks = el("div",{class:"actions", style:"justify-content:center;margin-top:18px"});
-  marks.appendChild(el("button",{class:"btn", text:"Mark for review", onclick:function(){
+  marks.appendChild(el("button",{class:"btn", text:"Mark for review", "data-fk":"again", onclick:function(){
     H.cards.again[d.card.id] = 1; delete H.cards.known[d.card.id]; saveHub();
-    DECK.i = (DECK.i + 1) % DECK.cards.length; DECK.flipped = false; renderDeck(); toast("Kept for review."); }}));
-  marks.appendChild(el("button",{class:"btn primary", text:"I know this one", onclick:function(){
+    DECK.i = (DECK.i + 1) % DECK.cards.length; DECK.flipped = false; renderDeck("again", true); toast("Kept for review."); }}));
+  marks.appendChild(el("button",{class:"btn primary", text:"I know this one", "data-fk":"known", onclick:function(){
     H.cards.known[d.card.id] = 1; delete H.cards.again[d.card.id]; saveHub();
-    DECK.i = (DECK.i + 1) % DECK.cards.length; DECK.flipped = false; renderDeck(); }}));
+    DECK.i = (DECK.i + 1) % DECK.cards.length; DECK.flipped = false; renderDeck("known", true); }}));
   M.appendChild(marks);
   paintRail();
+  if(focusKey){
+    var f = M.querySelector('[data-fk="' + focusKey + '"]');
+    if(f){ try{ f.focus({preventScroll:true}); }catch(e){ f.focus(); } }
+  }
+  if(announce) say("Card " + (DECK.i+1) + " of " + DECK.cards.length + ". Prompt: " + d.card.t);
 }
 
 /* ---------------------------------------------------------------- FLAGGED - */

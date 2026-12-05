@@ -14,11 +14,14 @@
    Token names stay --green* per companion-architecture.md §7.
    ============================================================ */
 :root{
+  --green-ink:#4B3FB8; /* readable text + button color (4.5:1 on white and --green-soft) */
   --green:#4B3FB8; --green-bright:#6A5FD6; --green-soft:#EEEDFB; --green-line:#CFCBF1;
   --olive-ink:#342A8F;  /* dark indigo text; name kept so existing rules still work */
   --accent2:#E8735A; --accent2-soft:#FDEDE8; --accent2-ink:#B54A33;
   /* flow colors on the integration map, borrowed from existing tokens */
-  --f-glucose:#4B3FB8; --f-fat:#B57614; --f-amino:#2F9E6B; --f-lactate:#D4536B;
+  /* Fuel colors are a shade darker than the companion's amber/green/rose so
+     white labels inside the stacked bars stay readable (4.5:1). */
+  --f-glucose:#4B3FB8; --f-fat:#A06912; --f-amino:#27845A; --f-lactate:#C93F58;
   --f-ketone:#2E7DA8; --f-hormone:#4A5C68; --f-waste:#7E8F9B;
 }
 body{
@@ -59,7 +62,10 @@ body{
 .step-h{font-weight:650;font-size:.9rem;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .step-n{width:22px;height:22px;border-radius:7px;background:var(--accent2-soft);color:var(--accent2-ink);
   display:grid;place-items:center;font-size:.72rem;font-weight:700;flex:0 0 22px}
-.step.locked{opacity:.45;pointer-events:none}
+/* A step waiting on the one before it. Dimmed with a gray wash rather
+   than see-through text, so its words stay readable (4.5:1). */
+.step.locked{pointer-events:none;-webkit-filter:grayscale(1);filter:grayscale(1);background:#F6F8F9;border-radius:var(--r-sm);padding:16px 12px 4px}
+.step.locked .btn:not(.ghost){background:#5F6B73}
 .explain{display:none;background:var(--green-soft);border-left:4px solid var(--accent2);border-radius:var(--r-sm);padding:14px 16px;margin-top:12px;font-size:.94rem}
 .explain.show{display:block}
 .explain p:last-child{margin-bottom:0}
@@ -113,7 +119,7 @@ body{
 .unlock-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;max-width:none}
 .unlock-list li{display:flex;gap:10px;align-items:center;font-size:.88rem;margin:0}
 .unlock-list .sw{width:22px;height:4px;border-radius:2px;flex:0 0 22px}
-.unlock-list a{color:var(--green);font-weight:600;cursor:pointer;text-decoration:underline}
+.unlock-list a{color:var(--green-ink);font-weight:600;cursor:pointer;text-decoration:underline}
 .unlock-list li.done{color:var(--ink-soft)}
 
 /* ---------- simulator ---------- */
@@ -145,7 +151,7 @@ body{
 .hmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.88rem;color:var(--ink-mid)}
 .hclass{border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700}
 .hclass.ana{background:var(--green-soft);color:var(--olive-ink)}
-.hclass.cat{background:var(--amber-soft);color:var(--amber)}
+.hclass.cat{background:var(--amber-soft);color:var(--amber-ink)}
 .hclass.mix{background:var(--blue-soft);color:var(--blue)}
 .organ-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .organ{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;background:#FAFCFD;transition:border-color .2s,background .2s}
@@ -153,9 +159,9 @@ body{
 .organ ul{list-style:none;padding:0;margin:0;font-size:.84rem}
 .organ li{margin:0 0 4px;display:flex;gap:6px;align-items:flex-start}
 .organ.active{border-color:var(--green-line);background:#fff}
-.organ.quiet{opacity:.55}
+.organ.quiet{opacity:.85;background:#FAFBFC}
 .arr{font-weight:800;font-size:1rem;line-height:1.3;flex:0 0 auto;width:16px;text-align:center}
-.arr.up{color:var(--olive-ink)} .arr.down{color:var(--rose)} .arr.eq{color:var(--ink-soft)}
+.arr.up{color:var(--olive-ink)} .arr.down{color:var(--rose-ink)} .arr.eq{color:var(--ink-soft)}
 
 /* ---------- scenario cards ---------- */
 .scen{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;margin-bottom:12px;background:#FAFCFD}
@@ -2198,7 +2204,7 @@ makeSort({
         b.textContent = picks[i][j]; b.classList.add('sel'); b.disabled = true;
         if(!ok) b.classList.add('bad');
         td.querySelector('.cellmark').textContent = ok ? '' : 'should be ' + key;
-        td.querySelector('.cellmark').style.color = 'var(--rose)';
+        td.querySelector('.cellmark').style.color = 'var(--rose-ink)';
       });
     });
     $('whoScore').textContent = right + ' of 20 cells correct. Read across the ketone rows: the liver makes them, never burns them; red blood cells do neither.';

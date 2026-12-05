@@ -14,6 +14,7 @@
    which would re-theme every other companion at once.
    ============================================================ */
 :root{
+  --green-ink:#1E5FD0; /* readable text + button color (4.5:1 on white and --green-soft) */
   --green:#1E5FD0; --green-bright:#3B82F6;
   --green-soft:#E8EFFD; --green-line:#BCD2F8;
 }
@@ -45,7 +46,7 @@
   padding:10px 16px;min-width:120px}
 .tally .k{font-size:.72rem;color:var(--ink-soft)}
 .tally .v{font-weight:700;font-size:1.2rem;color:var(--ink)}
-.tally .v.hi{color:var(--green)}
+.tally .v.hi{color:var(--green-ink)}
 .seq-tray{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#FAFCFD;
   border:1px solid var(--line);border-radius:var(--r-md);min-height:52px}
 .seq-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;
@@ -53,14 +54,14 @@
   min-height:52px;margin-bottom:10px}
 .seq-slot{padding:8px 14px;border-radius:999px;background:var(--green-soft);
   border:1.5px solid var(--green-line);font-size:.85rem;font-weight:600;color:#14479E}
-.seq-slot.bad{background:var(--rose-soft);border-color:var(--rose);color:var(--rose)}
+.seq-slot.bad{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-ink)}
 .seq-slot.good{background:var(--green-soft);border-color:var(--green)}
 .seq-arrow{color:var(--ink-soft);font-size:.9rem}
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
 .dash-cell{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
 .dash-cell .k{font-size:.74rem;color:var(--ink-soft);margin-bottom:6px}
 .dash-cell .v{font-weight:700;font-size:1.05rem}
-.up{color:var(--rose)}.down{color:var(--blue)}.same{color:var(--ink-soft)}
+.up{color:var(--rose-ink)}.down{color:var(--blue)}.same{color:var(--ink-soft)}
 .dnd-pill.picked{outline:3px solid var(--green);outline-offset:2px;background:var(--green-soft)}
 .note{font-size:.88rem;color:var(--ink-mid);background:#F7FAFB;border-radius:var(--r-sm);
   padding:12px 14px;margin-top:12px}
