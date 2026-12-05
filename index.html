@@ -1595,6 +1595,9 @@ function renderExamSetup(adaptive){
   /* --- summary --- */
   function refreshSummary(){
     right.innerHTML = "";
+    /* Re-checked on every change, because ticking a companion can add or
+       remove the weak areas an adaptive round would target. */
+    var targetsNow = adaptive ? rankedWeak(0.5).filter(function(e){ return EXAMSETUP.topics.indexOf(e.topic) > -1; }) : [];
     right.appendChild(el("h3",{text:"Your exam"}));
     var avail = poolFor(EXAMSETUP.topics, EXAMSETUP.levels).length;
     var real = Math.min(EXAMSETUP.count, avail);
@@ -1604,14 +1607,14 @@ function renderExamSetup(adaptive){
     pair("Questions", real + (real < EXAMSETUP.count ? " (all there are)" : ""));
     pair("Levels", EXAMSETUP.levels.length ? EXAMSETUP.levels.join(", ") : "mixed");
     pair("Time", EXAMSETUP.timed ? EXAMSETUP.minutes + " min" : "untimed");
-    if(adaptive) pair("Targets", weakAll && weakAll.length ? "your weakest areas" : "nothing yet (regular exam)");
+    if(adaptive) pair("Targets", targetsNow.length ? "your weakest areas" : "nothing yet (regular exam)");
     right.appendChild(dl);
     right.appendChild(el("div",{class:"lead", style:"margin:16px 0 0", text:
       avail === 0 ? "Pick at least one companion to draw from."
       : "Questions are drawn fresh each time, and the answer choices are reshuffled, so retaking never gives the same paper twice."}));
     /* With nothing to target yet, say plainly that this runs as a regular
        practice exam rather than promising an adaptive one. */
-    var targeted = adaptive && weakAll && weakAll.length;
+    var targeted = adaptive && targetsNow.length > 0;
     var go = el("button",{class:"btn primary", style:"width:100%;margin-top:16px",
       text: targeted ? "Start adaptive review" : adaptive ? "Start a practice exam" : "Start exam", onclick:function(){
         if(!avail){ toast("Choose at least one companion first."); return; }
