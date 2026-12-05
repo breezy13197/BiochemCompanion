@@ -10,6 +10,7 @@
      The token names stay --green* on purpose — they mean "this
      companion's primary" everywhere in shared/styles.css. */
   :root{
+    --green-ink:#41678A; /* readable text + button color (4.5:1 on white and --green-soft) */
     --green:#41678A; --green-bright:#5484AE;
     --green-soft:#EAF0F5; --green-line:#BCCEDE;
   }
@@ -36,7 +37,7 @@
   .chip{border:1.5px solid var(--green-line);background:#fff;border-radius:999px;
         padding:7px 14px;font-size:.82rem;color:var(--ink-mid)}
   .chip.on{background:var(--green-soft);border-color:var(--green);color:#2F5170;font-weight:600}
-  .chip.bad{background:var(--rose-soft);border-color:var(--rose);color:var(--rose)}
+  .chip.bad{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-ink)}
   .seq-slot{min-height:44px;border:2px dashed var(--green-line);border-radius:var(--r-md);
             padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FAFCFD}
   .case-step{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}

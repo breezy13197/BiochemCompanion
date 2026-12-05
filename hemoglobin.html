@@ -12,12 +12,13 @@
      companion's primary colour", and renaming them would mean
      editing every shared component. */
   :root{
+    --green-ink:#8E1538; /* readable text + button color (4.5:1 on white and --green-soft) */
     --green:#8E1538; --green-bright:#B81D45;
     --green-soft:#FBE4EA; --green-line:#F0C0CE;
 
     /* "Incorrect" is normally rose, which sits too close to a crimson
        accent to read clearly. Neutral slate keeps the two apart. */
-    --rose:#4B5563; --rose-soft:#EEF1F4;
+    --rose:#4B5563; --rose-soft:#EEF1F4; --rose-ink:#4B5563;
   }
   /* The darker "green ink" literal in styles.css, retuned for crimson. */
   .opt.sel{color:#7A1130}
@@ -27,7 +28,7 @@
      control is visually set apart from the three allosteric ones above it —
      amber/caution rather than the page's crimson or violet callouts. */
   .box.co-warn{background:#FFF4E5;border:1px solid #F0C24B}
-  .box.co-warn .tag{background:#C77700;color:#fff}
+  .box.co-warn .tag{background:#A86500;color:#fff}
 
   /* ---- Module 4.4 bench ----
      Two columns so the curve never leaves the screen while a lever is
@@ -49,11 +50,11 @@
     border-radius:var(--r-sm);padding:8px 10px;
   }
   .readout .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
-  .readout .v{font-size:20px;font-weight:700;color:var(--green);line-height:1.2}
+  .readout .v{font-size:20px;font-weight:700;color:var(--green-ink);line-height:1.2}
   .readout .u{font-size:10.5px;color:var(--ink-soft)}
   .readout .d{font-size:11px;margin-top:2px}
   .readout .up{color:#B45309;font-weight:600}
-  .readout .down{color:var(--green);font-weight:600}
+  .readout .down{color:var(--green-ink);font-weight:600}
   .readout .flat{color:var(--ink-soft)}
 
   .lever{
@@ -63,7 +64,7 @@
   .lever.unlocked{border-color:var(--green-line)}
   .lever-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .lever-name{font-weight:700;font-size:14.5px;flex:1}
-  .lever-val{font-size:13px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+  .lever-val{font-size:13px;font-weight:700;color:var(--green-ink);font-variant-numeric:tabular-nums}
   .lever-lock{font-size:10.5px;color:var(--ink-soft)}
   .lever input[type=range]{width:100%;accent-color:var(--green-bright);margin:2px 0}
   .lever input[type=range]:disabled{opacity:.4;cursor:not-allowed}
@@ -77,8 +78,8 @@
   .gate-q{font-size:13px;font-weight:600;margin-bottom:8px}
   .gate .choice{font-size:13px;padding:8px 11px}
   .gate-fb{font-size:12.5px;line-height:1.5;margin-top:8px}
-  .gate-fb.ok{color:var(--green)}
-  .gate-fb.no{color:var(--rose)}
+  .gate-fb.ok{color:var(--green-ink)}
+  .gate-fb.no{color:var(--rose-ink)}
 
   @media (max-width:1080px){
     .bench{flex-direction:column}
@@ -200,7 +201,7 @@
   .trm-chain h4{margin:0 0 4px;font-size:14px}
   .trm-chain .caption{margin:0 0 14px}
   .trm-chain-step{font-size:13px;color:var(--ink-soft);margin-bottom:6px}
-  .trm-chain-step.done{color:var(--green);font-weight:600}
+  .trm-chain-step.done{color:var(--green-ink);font-weight:600}
   .trm-chain .choices{margin:10px 0 0}
   .trm-chain .choice{font-size:13.5px;padding:9px 12px}
 
@@ -223,7 +224,7 @@
   .mh-vital .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
   .mh-vital .v{font-size:19px;font-weight:700;line-height:1.25;transition:color .3s}
   .mh-vital .v.bad{color:#B45309}
-  .mh-vital .v.good{color:var(--green)}
+  .mh-vital .v.good{color:var(--green-ink)}
   .mh-swatch{display:inline-block;width:16px;height:16px;border-radius:50%;
     vertical-align:-3px;margin-right:6px;border:1px solid rgba(0,0,0,.15);
     transition:background .5s}
@@ -242,8 +243,8 @@
   .mh-note{font-size:13.5px;line-height:1.55;margin-top:12px;padding:12px 14px;
     border-radius:var(--r-sm);background:var(--green-soft);border:1px solid var(--green-line)}
   .mh-note.fail{background:var(--rose-soft);border-color:#D3D8DF}
-  .mh-note strong{color:var(--green)}
-  .mh-note.fail strong{color:var(--rose)}
+  .mh-note strong{color:var(--green-ink)}
+  .mh-note.fail strong{color:var(--rose-ink)}
 
   /* ---- Module 5.3 · HbS polymerization builder ----
      Three controls (residue, oxygenation, %HbF) drive one SVG. */
@@ -267,7 +268,7 @@
   .sk-toggle button:hover{border-color:var(--green)}
   .sk-toggle button.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
   .sk-control input[type=range]{width:100%;accent-color:var(--green-bright);margin-top:2px}
-  .sk-hbf-val{font-size:19px;font-weight:700;color:var(--green)}
+  .sk-hbf-val{font-size:19px;font-weight:700;color:var(--green-ink)}
 
   .sk-risk{margin-top:4px}
   .sk-risk-track{height:12px;border-radius:99px;background:var(--green-line);
@@ -1604,7 +1605,7 @@
     <h2>From Molecule to Patient</h2>
     <p>Not a new topic &mdash; an integration area. One hemoglobin molecule, several
     challenges, and one reasoning thread running through all of them:</p>
-    <p style="font-size:18px;font-weight:600;color:var(--green)">structure &rarr;
+    <p style="font-size:18px;font-weight:600;color:var(--green-ink)">structure &rarr;
     intermolecular forces &rarr; conformational state &rarr; oxygen affinity &rarr;
     physiology &rarr; clinical consequence</p>
     <div class="home-list">

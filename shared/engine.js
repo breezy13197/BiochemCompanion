@@ -442,16 +442,43 @@ function buildDeck(){
    fcPaintSeq makes sure only the newest paint lands, so a quick double
    tap on Next (or a deck switch) can't leave an older card on screen. */
 var fcPaintSeq=0;
+/* Screen readers. The card is one button, and its name is whatever side
+   is showing: the side turned away is hidden from screen readers
+   (aria-hidden), so the answer is never read out before the flip.
+   A hidden status line (fcLive) reads the newly shown side aloud after
+   a flip, and the new prompt after Next or Previous. */
+var fcFrontFace=fcCard.querySelector('.fc-front'),fcBackFace=fcCard.querySelector('.fc-back');
+var fcLive=el('div','sr-only');fcLive.setAttribute('aria-live','polite');
+fcCard.parentNode.appendChild(fcLive);
+/* The page's old fixed label hid both sides from screen readers; the
+   card's name now comes from the side on screen instead. */
+fcCard.removeAttribute('aria-label');
+var fcHowTo=el('span','sr-only',' (press Enter to flip)');
+fcHowTo.id='fcHowTo';fcCard.parentNode.appendChild(fcHowTo);
+fcCard.setAttribute('aria-describedby','fcHowTo');
+var fcAnnounce=false;
+function fcSay(msg){fcLive.textContent='';setTimeout(function(){fcLive.textContent=msg;},60);}
+function fcSetFlipped(on){
+  fcCard.classList.toggle('flipped',on);
+  if(fcFrontFace)fcFrontFace.setAttribute('aria-hidden',on?'true':'false');
+  if(fcBackFace)fcBackFace.setAttribute('aria-hidden',on?'false':'true');
+}
+function fcFlip(){
+  var on=!fcCard.classList.contains('flipped');
+  fcSetFlipped(on);
+  fcSay((on?'Answer: ':'Prompt: ')+document.getElementById(on?'fcBack':'fcFront').textContent);
+}
 function paintCard(){
   var wasFlipped=fcCard.classList.contains('flipped');
-  fcCard.classList.remove('flipped');
-  var c=fcList[fcIdx],seq=++fcPaintSeq;
+  fcSetFlipped(false);
+  var c=fcList[fcIdx],seq=++fcPaintSeq,say=fcAnnounce;fcAnnounce=false;
   setTimeout(function(){
     if(seq!==fcPaintSeq)return;
     document.getElementById('fcFront').textContent=c?c.t:'You haven’t made any cards yet';
     document.getElementById('fcBack').textContent=c?c.d:
       'Write one in “Make your own flashcard” below and it will show up here.';
     fcMineTag.style.display=(c&&c.mine)?'':'none';
+    if(say&&c)fcSay('Card '+(fcIdx+1)+' of '+fcList.length+'. Prompt: '+c.t);
   },wasFlipped?250:0);
   document.getElementById('fcCount').textContent=fcList.length?'Card '+(fcIdx+1)+' of '+fcList.length:'No cards';
   document.getElementById('fcPrev').disabled=fcList.length<2;
@@ -542,10 +569,10 @@ fcAddBtn.onclick=function(){
 };
 fcCancelBtn.onclick=function(){resetForm();say('');paintMyList();};
 
-fcCard.onclick=function(){fcCard.classList.toggle('flipped');};
-fcCard.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fcCard.classList.toggle('flipped');}};
-document.getElementById('fcNext').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx+1)%fcList.length;paintCard();};
-document.getElementById('fcPrev').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx-1+fcList.length)%fcList.length;paintCard();};
+fcCard.onclick=fcFlip;
+fcCard.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fcFlip();}};
+document.getElementById('fcNext').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx+1)%fcList.length;fcAnnounce=true;paintCard();};
+document.getElementById('fcPrev').onclick=function(){if(!fcList.length)return;fcIdx=(fcIdx-1+fcList.length)%fcList.length;fcAnnounce=true;paintCard();};
 refreshDeck();
 /* ------------------------------------------------------------
    QUIZ SAMPLING

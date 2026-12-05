@@ -15,12 +15,13 @@
      component. See architecture doc §7.
      ------------------------------------------------------------ */
   :root{
+    --green-ink:#7A2E8E; /* readable text + button color (4.5:1 on white and --green-soft) */
     --green:#7A2E8E; --green-bright:#A855C7;
     --green-soft:#F6EAFA; --green-line:#E3C6EF;
     /* Clinical callouts normally use a blue-violet that sits too close
        to this companion's plum. Shifting them to the blue token keeps
        the two visually separate. */
-    --violet:#2E7DA8; --violet-soft:#E6F2F8;
+    --violet:#2E7DA8; --violet-soft:#E6F2F8; --violet-ink:#246182;
   }
   /* styles.css holds a literal dark-green ink (#1C7554) in about
      fourteen rules. Each one needs a plum equivalent. */
@@ -45,7 +46,7 @@
   .meter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:14px 0}
   .meter{background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;text-align:center}
   .meter .k{font-size:.7rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
-  .meter .v{font-weight:700;font-size:1.5rem;line-height:1.2;color:var(--green)}
+  .meter .v{font-weight:700;font-size:1.5rem;line-height:1.2;color:var(--green-ink)}
   .meter.dim .v{color:var(--ink-soft)}
 
   .flux-bar{height:16px;border-radius:99px;background:#EDF1F3;overflow:hidden;margin:10px 0 4px}
@@ -65,7 +66,7 @@
   .slider-row{margin:14px 0}
   .slider-row label{display:flex;justify-content:space-between;font-size:.85rem;
     font-weight:600;color:var(--ink-mid);margin-bottom:2px}
-  .slider-row .lv{color:var(--green);font-weight:700}
+  .slider-row .lv{color:var(--green-ink);font-weight:700}
 
   .two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
   .door{border:1.5px solid var(--line);border-radius:var(--r-md);padding:16px 18px;background:#fff}
@@ -2276,7 +2277,7 @@ figure('figChain',
       if(placed[it.t] === it.z){ right++; pill.style.borderColor = 'var(--green)'; }
       else{
         pill.style.borderColor = 'var(--rose)';
-        pill.style.color = 'var(--rose)';
+        pill.style.color = 'var(--rose-ink)';
         pill.innerHTML = it.t + ' \u2192 ' + ZONES[it.z];
       }
     });
@@ -2670,7 +2671,7 @@ predictRun('actSimulator','simulator',{
     if(phos){
       badge.textContent = 'PDH \u2014 P  \u00b7  INACTIVE';
       badge.style.background = 'var(--rose-soft)';
-      badge.style.color = 'var(--rose)';
+      badge.style.color = 'var(--rose-ink)';
       sub.textContent = 'A phosphate group is attached to the E1 subunit.';
       out.innerHTML = '<div class="feedback show miss"><strong>Phosphorylation switches PDH off.</strong> ' +
         'Pyruvate dehydrogenase kinase is activated by ATP, NADH and acetyl-CoA \u2014 all signals that the cell ' +
@@ -2783,7 +2784,7 @@ matchRows('actScenarios','scenarios',[
     else { label='Very low'; color='var(--rose)'; acc='Accumulating'; }
     fill.style.background = color;
     box.querySelector('#cartFlux .v').textContent = label;
-    box.querySelector('#cartFlux .v').style.color = color;
+    box.querySelector('#cartFlux .v').style.color = color.replace(')', '-ink)');   /* readable text shade */
     box.querySelector('#cartAcc .v').textContent = acc;
     if(pct < 45){
       warn.innerHTML = '<div class="feedback show miss"><strong>&#9888; Oxaloacetate low &mdash; cycle flux falling.</strong> ' +
@@ -2847,7 +2848,7 @@ matchRows('actScenarios','scenarios',[
     else { label='Very low'; color='var(--rose)'; }
     fill.style.background = color;
     box.querySelector('#resFlux .v').textContent = label;
-    box.querySelector('#resFlux .v').style.color = color;
+    box.querySelector('#resFlux .v').style.color = color.replace(')', '-ink)');   /* readable text shade */
     box.querySelector('#resAcc .v').textContent = rescued ? 'Being consumed' : 'High';
   }
   addAc.onclick = function(){
@@ -3042,7 +3043,7 @@ stepper('actOxygen','oxygen',
     var html = '';
     lines.forEach(function(l){
       html += '<div style="margin-bottom:12px"><div style="font-size:.88rem;font-weight:650;color:var(--ink-mid)">' +
-        l.n + ' <span style="color:var(--green)">' + l.v + '</span></div><div class="tokens">';
+        l.n + ' <span style="color:var(--green-ink)">' + l.v + '</span></div><div class="tokens">';
       for(var i = 0; i < l.v; i++) html += '<span class="token' + (l.faint ? ' faint' : '') + '"></span>';
       if(l.v === 0) html += '<span class="caption" style="margin:0">stalled &mdash; no regenerated NAD<sup>+</sup></span>';
       html += '</div></div>';

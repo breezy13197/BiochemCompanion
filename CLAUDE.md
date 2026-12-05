@@ -114,6 +114,24 @@ an iPhone uses Apple's WebKit engine. So:
 - New drag activities: add their drop-area CSS class to `DROP_ZONES` near the
   top of `tests/compat.spec.js`, or the drag test will skip them.
 
+### Text colors must be readable (4.5:1)
+Every companion's topic color (`--green`, kept under that name for every topic)
+is for fills, borders and lines. Text drawn in the topic color, and buttons
+with white lettering, use `--green-ink` instead: a darker shade that reaches
+a 4.5:1 contrast ratio on white and on `--green-soft`. Each companion sets its
+own `--green-ink` next to `--green`. The same goes for the helper colors:
+use `--amber-ink`, `--rose-ink`, `--violet-ink` and `--blue-ink` for text.
+A new companion must define `--green-ink`; test 12 in `tests/a11y.spec.js`
+checks every theme. Don't dim text with `opacity`: gray the panel's
+background instead, so the words stay readable.
+
+### Keyboard and screen readers
+Anything a student clicks must also work from the keyboard, and keep focus
+in a sensible place when the page redraws (see `renderExam(focusKey)` in
+`index.html`). Hub exam answers are a radio group (`role="radio"`,
+`aria-checked`). Flashcards hide the face that is turned away with
+`aria-hidden`. Tests 13–14 in `tests/a11y.spec.js` cover this.
+
 ### Leave students' progress alone
 Do not change the storage key format (`companion.<topic>.v1`) or remove fields
 from `state`. Students would lose their saved progress.

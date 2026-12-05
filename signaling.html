@@ -12,6 +12,7 @@
      §7): they mean "this companion's primary colour".
      ---------------------------------------------------------- */
   :root{
+    --green-ink:#946010; /* readable text + button color (4.5:1 on white and --green-soft) */
     --green:#B07213; --green-bright:#E0A02A;
     --green-soft:#FDF2DC; --green-line:#F0D9A6;
   }
@@ -30,7 +31,7 @@
      now this companion's primary colour, they'd disappear into the
      page — so they borrow the blue token family instead. */
   .predict{background:var(--blue-soft)}
-  .predict .tag{background:#CDE6F2;color:var(--blue)}
+  .predict .tag{background:#CDE6F2;color:#26688C}
 
   /* ----------------------------------------------------------
      A few extra classes this topic's activities need. Everything
@@ -45,7 +46,7 @@
   .stepper-name{flex:0 0 130px;font-weight:600;font-size:.92rem}
   .stepper button{width:34px;height:34px;border-radius:var(--r-sm);border:1.5px solid var(--line);
     background:#fff;color:var(--ink-mid);font-weight:700;line-height:1}
-  .stepper button:hover{border-color:var(--green-line);color:var(--green)}
+  .stepper button:hover{border-color:var(--green-line);color:var(--green-ink)}
   .stepper .val{min-width:36px;text-align:center;font-weight:700;font-size:1.1rem}
   .meter{height:14px;background:#E9EFF2;border-radius:99px;overflow:hidden;margin:6px 0 2px}
   .meter span{display:block;height:100%;background:linear-gradient(90deg,var(--green-line),var(--green));

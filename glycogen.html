@@ -15,6 +15,7 @@
    other companion at once.
    ------------------------------------------------------------ */
 :root{
+  --green-ink:#AD4E26; /* readable text + button color (4.5:1 on white and --green-soft) */
   --green:#C0562A; --green-bright:#E07A43;
   --green-soft:#FCEEE5; --green-line:#F0C6AA;
 }
@@ -1486,9 +1487,10 @@ function tallyBar(pairs){
 
   var stage = el('div','stage');
   var slideWrap = el('div');
-  slideWrap.innerHTML = '<label class="caption" style="margin:0">Glucose molecules to store: ' +
+  slideWrap.innerHTML = '<label class="caption" for="osmoSlider" style="margin:0">Glucose molecules to store: ' +
     '<strong id="osmoN"></strong></label>';
   var slider = document.createElement('input');
+  slider.id = 'osmoSlider';
   slider.type = 'range'; slider.min = '2000'; slider.max = '20000'; slider.step = '1000'; slider.value = n;
   var modeBar = controlsRow();
   var bFree = el('button','btn ghost','Store as free glucose');
@@ -2229,12 +2231,12 @@ function paintMap(){
     {id:'m4', text:'Module 4 &mdash; the regulatory layer over both arms'},
     {id:'m5', text:'Module 5 &mdash; where each disorder cuts the map'}
   ];
-  var list = '<div class="lock-list" style="margin-top:18px">';
+  var list = '<ul class="lock-list" style="margin-top:18px">';
   labels.forEach(function(l){
     list += '<li' + (got[l.id] ? ' class="done"' : '') + '><span class="lock-dot' +
             (got[l.id] ? ' done' : '') + '"></span>' + l.text + '</li>';
   });
-  list += '</div>';
+  list += '</ul>';
 
   host.innerHTML = '<div class="stage">' + s + '</div>' + list;
 }
