@@ -4,13 +4,13 @@
    These check the things a keyboard or screen reader user depends on,
    which a mouse user would never notice breaking:
 
-   12. Each companion's text colors are dark enough to read (4.5:1).
-   13. Hub exam: answering with the keyboard keeps focus on the chosen
+   18. Each companion's text colors are dark enough to read (4.5:1).
+   19. Hub exam: answering with the keyboard keeps focus on the chosen
        answer, screen readers are told which answer is chosen, and moving
        to another question puts focus on that question.
-   14. Flashcards (companion and hub): screen readers hear only the side
+   20. Flashcards (companion and hub): screen readers hear only the side
        of the card that is showing, and the other side after a flip.
-   15. Hub dashboard: a new student is pointed at the companions first,
+   21. Hub dashboard: a new student is pointed at the companions first,
        with a short diagnostic exam on offer, not an adaptive review
        that has nothing to adapt to yet.
    ============================================================ */
@@ -37,9 +37,9 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/* ---------- 12. theme text colors ---------- */
+/* ---------- 18. theme text colors ---------- */
 for (const file of COMPANIONS) {
-  test(`12. theme text colors are readable: ${file}`, async ({ page }) => {
+  test(`18. theme text colors are readable: ${file}`, async ({ page }) => {
     await page.goto('/' + file);
     // Ask the browser what each color token works out to on this page.
     const colors = await page.evaluate(() => {
@@ -69,8 +69,8 @@ for (const file of COMPANIONS) {
   });
 }
 
-/* ---------- 13. hub exam with the keyboard ---------- */
-test('13. hub exam: keyboard answering keeps focus and states the choice', async ({ page }) => {
+/* ---------- 19. hub exam with the keyboard ---------- */
+test('19. hub exam: keyboard answering keeps focus and states the choice', async ({ page }) => {
   await page.goto('/index.html');
   await page.evaluate(() => { EXAMSETUP.topics = null; EXAMSETUP.count = 3; setView('exam'); });
   await page.getByRole('button', { name: 'Start exam' }).click();
@@ -111,8 +111,8 @@ test('13. hub exam: keyboard answering keeps focus and states the choice', async
   await page.evaluate(() => { clearLiveExam(); EXAM.stop(); });
 });
 
-/* ---------- 14. flashcards expose one side at a time ---------- */
-test('14. companion flashcards: screen readers hear only the side showing', async ({ page }) => {
+/* ---------- 20. flashcards expose one side at a time ---------- */
+test('20. companion flashcards: screen readers hear only the side showing', async ({ page }) => {
   await page.goto('/enzymes.html');
   await page.evaluate(() => {
     const i = FLOW.findIndex((f) => document.querySelector('.section[data-key="' + f.key + '"] #fcCard'));
@@ -142,7 +142,7 @@ test('14. companion flashcards: screen readers hear only the side showing', asyn
   await expect(page.locator('#fcCount')).toContainText('Card 2');
 });
 
-test('14. hub flashcards: one side at a time, focus kept on Next', async ({ page }) => {
+test('20. hub flashcards: one side at a time, focus kept on Next', async ({ page }) => {
   await page.goto('/index.html');
   await page.evaluate(() => setView('cards'));
   await page.getByRole('button', { name: 'Start the deck' }).click();
@@ -156,8 +156,8 @@ test('14. hub flashcards: one side at a time, focus kept on Next', async ({ page
   await expect(page.locator('[data-fk=next]'), 'focus stays on Next after moving on').toBeFocused();
 });
 
-/* ---------- 15. first-time dashboard ---------- */
-test('15. hub dashboard: a new student is pointed at the companions first', async ({ page }) => {
+/* ---------- 21. first-time dashboard ---------- */
+test('21. hub dashboard: a new student is pointed at the companions first', async ({ page }) => {
   await page.goto('/index.html');
   const buttons = page.locator('.hero .cta button');
   await expect(buttons.first()).toHaveText('Choose a companion');

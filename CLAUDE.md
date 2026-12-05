@@ -121,7 +121,7 @@ with white lettering, use `--green-ink` instead: a darker shade that reaches
 a 4.5:1 contrast ratio on white and on `--green-soft`. Each companion sets its
 own `--green-ink` next to `--green`. The same goes for the helper colors:
 use `--amber-ink`, `--rose-ink`, `--violet-ink` and `--blue-ink` for text.
-A new companion must define `--green-ink`; test 12 in `tests/a11y.spec.js`
+A new companion must define `--green-ink`; test 18 in `tests/a11y.spec.js`
 checks every theme. Don't dim text with `opacity`: gray the panel's
 background instead, so the words stay readable.
 
@@ -130,7 +130,7 @@ Anything a student clicks must also work from the keyboard, and keep focus
 in a sensible place when the page redraws (see `renderExam(focusKey)` in
 `index.html`). Hub exam answers are a radio group (`role="radio"`,
 `aria-checked`). Flashcards hide the face that is turned away with
-`aria-hidden`. Tests 13–14 in `tests/a11y.spec.js` cover this.
+`aria-hidden`. Tests 19–20 in `tests/a11y.spec.js` cover this.
 
 ### Leave students' progress alone
 Do not change the storage key format (`companion.<topic>.v1`) or remove fields
