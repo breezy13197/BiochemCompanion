@@ -15,12 +15,12 @@ If the course's own guidelines are in the project, read them every time rather
 than working from memory. Look for them first:
 
 ```bash
-ls docs/ 2>/dev/null; find . -path ./node_modules -prune -o \( -iname "*question*writing*" -o -iname "*architecture*.md" \) -print
+ls docs/ 2>/dev/null; find . -path ./node_modules -prune -o -iname "*question*writing*" -print
 ```
 
-- A `.docx` guideline file can be read with `pandoc "<file>" -t plain`.
-- If `companion-architecture.md` is present, read its question-writing section.
-- If neither is present, use the standard below, and say in your report that
+- The course guidelines are normally `docs/Question Writing Guidelines.docx`.
+  A `.docx` file can be read with `pandoc "<file>" -t plain`.
+- If no guidelines file is present, use the standard below, and say in your report that
   the course guidelines file wasn't available.
 
 The project's standard (these decisions override a generic reading of any guideline):

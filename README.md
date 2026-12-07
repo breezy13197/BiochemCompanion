@@ -123,6 +123,94 @@ After editing a bank or manifest, run the **bank checker** (see below).
 
 ---
 
+## How the code fits together (for anyone editing)
+
+This is the one place that explains how the pieces connect. Comments in the
+code point here rather than repeating it. (`CLAUDE.md` holds the same rules
+in more detail, plus instructions written for Claude.)
+
+### Where to make a change
+
+| To change… | Edit… |
+|---|---|
+| A question, checkpoint, flashcard, or its explanation | `banks/<topic>.js` (usually through BankBridge) |
+| A companion's modules, sections, which checkpoints unlock a section, its colors, or its summaries | `banks/<topic>.manifest.js` |
+| Which lesson a missed question sends the student to | `areaSection` or `questionSection` in `banks/<topic>.manifest.js` |
+| A figure, a lesson's wording, or one topic's own activity | `<topic>.html` |
+| Navigation, locking, quizzes, or the final exam for every companion | `shared/engine.js` |
+| Questions that combine topics | `banks/hub.js` |
+| The Study Hub | `index.html` |
+
+### The manifest is the only layout file
+
+Each companion page builds its list of modules and sections (`MODULES`,
+`FLOW`, `SECTION_REQ`, `QUIZ_KEY_FOR_SECTION`, `AREA_SECTION`) from its
+`banks/<topic>.manifest.js` when the page opens. The Study Hub reads the same
+file. So there is exactly one copy of the layout: change the manifest, and
+the page and the hub both follow. Never type those lists into a page by hand.
+
+The manifest is kept separate from the bank because BankBridge rewrites the
+bank file from scratch and would delete anything it doesn't recognize.
+
+### Script load order
+
+Each companion page loads its scripts in this order. Each one needs
+something the earlier ones set up, so the order cannot change:
+
+1. `banks/<topic>.js`: the questions, plus `TOPIC_ID`
+2. `banks/<topic>.manifest.js`: the layout (`MANIFEST`)
+3. `shared/storage.js`: saved progress (`state`); needs `TOPIC_ID`
+4. `shared/helpers.js`: small tools (`el()`, `shuffle()`, `order()`)
+5. the page's own script: builds the layout from `MANIFEST`, draws figures, sets up activities
+6. `shared/hero-art.js`, then `shared/home.js`: the companion's Home page
+7. `shared/engine.js`: navigation, locking, quizzes, exam; needs everything above
+8. `shared/menu.js`: the mobile Menu button (always last)
+
+### Names that must never change
+
+Students' saved progress refers to these names. Changing or reusing one
+would quietly mix up or erase a student's progress:
+
+- **Question IDs** (`ENZ-001`, `HUB-001`) and **checkpoint keys** (`c1b`).
+  A retired question keeps its ID forever; new questions get the next unused
+  number.
+- **Section keys** (`m2s3`), **quiz keys**, and **activity names**
+  (`aapractice`) in the manifest, which are saved as "where the student
+  left off," quiz best scores, and finished activities.
+- **Storage keys**: each companion saves in the browser under
+  `companion.<topic>.v1`, and the Study Hub saves its own exam history, flashcard marks and flags under
+  `hub.v1`. Don't rename them, and don't remove fields from `state` in
+  `shared/storage.js`.
+- **`TOPIC_ID`** in each bank, which must match the page's file name. In
+  `banks/hub.js`, each question's `m` must exactly match a companion's
+  `TOPIC_ID`; it names the companion that question "belongs" to.
+
+### How a section counts as done
+
+- **Checkpoints** retry until correct. Only a correct answer is saved, and
+  a section's checkpoints count only if the saved answer still matches the key.
+- **Activities** save when the student presses Check and clear when they
+  press Try again. A section only asks whether the activity has a saved
+  result, not what it was.
+- **Quizzes** count once they have a best score.
+- **Saving happens only when the student does something.** When a page
+  opens, saved answers are only drawn back on screen; nothing is written.
+- The **Study Hub** won't build an exam from a companion until that
+  companion is 100% complete, so students can't skip a companion's work by
+  taking a hub exam instead.
+
+### Colors
+
+Every companion names its main color `--green` (even when it isn't green),
+so the shared styles work for every topic. Use `--green` for fills, borders
+and lines. For text in the topic color, and for buttons with white
+lettering, use `--green-ink`, a darker shade that is readable on white. The
+same goes for the helper colors (`--amber-ink`, `--rose-ink`, and so on).
+A few places in some pages use a fixed color value instead, and those must
+be updated by hand when a topic's color changes.
+
+---
+
 ## Checking for mistakes
 
 These commands are optional for viewing the site, but they catch problems
@@ -216,6 +304,7 @@ devices.
 
 ## More information
 
+- "How the code fits together" above: where to make a change and which names must never change.
 - `CLAUDE.md`: the full set of project rules and conventions.
 - `tests/README.md`: a detailed guide to the browser tests.
 - `docs/ios-fixes.md`: a list of iPhone and iPad problems found in a review, with suggested fixes.

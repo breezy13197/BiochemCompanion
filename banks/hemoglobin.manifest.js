@@ -1,16 +1,11 @@
 /* ============================================================
    banks/hemoglobin.manifest.js
-   Structure map for the hub. Pure data — no DOM, no engine.
-
-   This file is a copy of the MODULES / SECTION_REQ /
-   QUIZ_KEY_FOR_SECTION / AREA_SECTION globals that live in the
-   content script inside hemoglobin.html. The hub needs them to work
-   out which checkpoints belong to which module; the bank file
-   alone cannot tell it that.
-
-   IF YOU CHANGE THE MODULE OR SECTION LAYOUT IN HEMOGLOBIN.HTML
-   UPDATE THIS FILE IN THE SAME SITTING. Nothing checks it for
-   you; the hub just reports the old shape until you do.
+   The single source of truth for this companion's module and
+   section structure. hemoglobin.html derives MODULES, FLOW,
+   SECTION_REQ, QUIZ_KEY_FOR_SECTION and AREA_SECTION from it when
+   the page loads, and the Study Hub (index.html) reads the same
+   file for its dashboard. Edit the layout here, never in the page.
+   See README.md, "How the code fits together".
 
    It is deliberately NOT part of banks/hemoglobin.js: BankBridge
    rewrites bank files from scratch and would delete anything it

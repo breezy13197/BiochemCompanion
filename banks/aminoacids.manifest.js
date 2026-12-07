@@ -1,18 +1,16 @@
 /* ============================================================
    MANIFEST — Amino Acids & Protein Structure
-   Per companion-architecture.md §14.2. This is the ONLY place the
-   module/section structure is written. aminoacids.html derives
-   MODULES, SECTION_REQ, QUIZ_KEY_FOR_SECTION, and AREA_SECTION
-   from this at load time; hub.html reads this same file for its
-   dashboard. Edit here, not in the page.
+   This is the ONLY place the module/section structure is written.
+   aminoacids.html derives MODULES, SECTION_REQ, QUIZ_KEY_FOR_SECTION,
+   and AREA_SECTION from this at load time; the Study Hub (index.html)
+   reads this same file for its dashboard. Edit here, not in the page.
+   See README.md, "How the code fits together".
 
-   topic/title should match TOPIC_ID/TOPIC_TITLE in banks/aminoacids.js —
-   confirm those two lines against the actual bank file, which was not
-   available when this manifest was written.
+   topic/title match TOPIC_ID/TOPIC_TITLE in banks/aminoacids.js.
    ============================================================ */
 var MANIFEST = {
   topic  : 'aminoacids',
-  title  : 'Amino Acids &amp; Protein Structure',
+  title  : 'Amino Acids & Protein Structure',
   file   : 'aminoacids.html',
   accent : '#0D8C80',
   accentSoft : '#DDF5F1',
@@ -23,7 +21,7 @@ var MANIFEST = {
     { id:'lab', title:'Amino Acid Reference Lab', summary:"A reference lab for the twenty amino acids: names, abbreviations, classes and side chains.",
       sections:[
       { key:'labhome', label:'About this lab' },
-      { key:'lab', label:'Explorer &amp; practice', checks:['cL1','cL2','cL3'], activity:'aapractice' }
+      { key:'lab', label:'Explorer & practice', checks:['cL1','cL2','cL3'], activity:'aapractice' }
     ]},
 
     { id:'m1', title:'Module 1 · Anatomy & classification', summary:"Given a side chain, predict how the amino acid will behave.",
@@ -38,7 +36,7 @@ var MANIFEST = {
     { id:'m2', title:'Module 2 · Ionization & pKa', summary:"Charge is a function of pH. Learn to predict zwitterions and read pKa values.",
       sections:[
       { key:'m2home', label:'Module overview' },
-      { key:'m2s1', label:'Backbone &amp; the zwitterion', checks:['c4','c4b'], activity:'chargebb' },
+      { key:'m2s1', label:'Backbone & the zwitterion', checks:['c4','c4b'], activity:'chargebb' },
       { key:'m2s2', label:'Acidic side chains', checks:['c5','c5b'], activity:'chargesc' },
       { key:'m2s3', label:'Basic side chains', checks:['c6','c6b','c6c'], activity:'ph' },
       { key:'m2quiz', label:'Module 2 quiz', quiz:'m2' }

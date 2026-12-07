@@ -3,7 +3,7 @@
    The ONLY place this companion's module/section structure is
    written. aametabolism.html derives MODULES, FLOW, SECTION_REQ,
    QUIZ_KEY_FOR_SECTION and AREA_SECTION from this file at load,
-   and hub.html reads it for the dashboard.
+   and the Study Hub (index.html) reads it for the dashboard.
    Every `checks` id must exist in CHECKPOINTS (banks/aametabolism.js),
    every `quiz` value must match a POOL `m` value, and every
    areaSection key must match a POOL `area` string exactly.

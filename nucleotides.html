@@ -15,7 +15,7 @@
     --green-soft:#EAF0F5; --green-line:#BCCEDE;
   }
   /* Three places hold literal hex values and don't pick the override
-     up on their own — see companion-architecture.md §7. */
+     up on their own — see README.md, "Colors". */
   .opt.sel{color:#2F5170}
   .pill,.ring-num,.mod-head.current{color:#2F5170}
   .bd-fill{background:var(--green)!important}
@@ -1214,7 +1214,7 @@
 </div>
 
 <!-- ============================================================
-     LOAD ORDER — see companion-architecture.md §3. This order is
+     LOAD ORDER — see README.md, "Script load order". This order is
      load-bearing: the content script reads MANIFEST, state, and
      el()/shuffle() while it runs, and engine.js must be last.
      ============================================================ -->
@@ -1226,7 +1226,7 @@
 /* ============================================================
    CONTENT SCRIPT — Nucleotides, Nucleosides & Nucleic Acids
    Runs after banks/, the manifest, storage.js and helpers.js,
-   and before shared/engine.js. See companion-architecture.md §3.
+   and before shared/engine.js. See README.md, "Script load order".
 
    Part 1 — structure derived from MANIFEST (never hand-typed)
    Part 2 — SVG figures
@@ -1361,7 +1361,7 @@ function actBox(mountId, tag, intro){
 }
 
 /* Activities save on Check and clear on Try again — the three-call
-   pattern from companion-architecture.md §8. sectionComplete() only
+   pattern (see README.md, "How a section counts as done"). sectionComplete() only
    asks whether the value is non-null; it never grades it. */
 function saveAct(name, data){ state.activities[name] = data; saveState(); paintNav(); }
 function clearAct(name){ state.activities[name] = null; saveState(); paintNav(); }

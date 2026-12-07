@@ -3,8 +3,8 @@
    The single source of truth for this companion's module and
    section structure. Loaded by BOTH nucleotides.html (which
    derives MODULES / SECTION_REQ / QUIZ_KEY_FOR_SECTION /
-   AREA_SECTION from it at runtime) and hub.html (which reads it
-   to draw the dashboard). See companion-architecture.md §14.
+   AREA_SECTION from it at runtime) and the Study Hub, index.html (which reads it
+   to draw the dashboard). See README.md, "How the code fits together".
 
    This file is load-bearing: a syntax error here takes the
    student-facing page down, not just the hub's dashboard card.

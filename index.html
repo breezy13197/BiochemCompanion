@@ -795,8 +795,8 @@ function applyBackup(payload, host){
    companion is genuinely done. Otherwise a student could skip the
    checkpoints, activities and quizzes a companion requires and just sit
    a hub exam covering the same material instead — which would undercut
-   every bit of the completion logic engine.js enforces (§8 of
-   companion-architecture.md).
+   every bit of the completion logic engine.js enforces (see
+   README.md, "How a section counts as done").
 
    Rules, decided deliberately rather than left implicit:
      - the hub's own cross-topic bank ('hub') is never gated — it belongs
@@ -804,8 +804,8 @@ function applyBackup(payload, host){
        by using it
      - a companion with no manifest file can't have its 100% verified at
        all, so it is treated as LOCKED, not as an exception. This mirrors
-       the "missing manifest -> fall back, don't guess" rule in §14.3 of
-       companion-architecture.md
+       the "missing manifest -> fall back, don't guess" rule the companion
+       pages follow
      - a companion counts as unlocked only at exactly 100% (progressFor's
        pct), the same figure the companion's own progress ring shows —
        there is no partial-credit unlock
@@ -977,8 +977,8 @@ function rankedWeak(minEvidence){
    ======================================================================== */
 function poolFor(topicIds, levels){
   var out = [];
-  /* Hub questions are tagged with their "home" companion in q.m (see §14.5
-     of companion-architecture.md). If the student picked specific,
+  /* Hub questions are tagged with their "home" companion in q.m (see
+     README.md, "Names that must never change"). If the student picked specific,
      UNLOCKED companions alongside the hub bank, only surface a hub
      question whose home companion is one of those — otherwise "Enzymes +
      Integration" would hand back hub questions about hemoglobin/signaling
@@ -1191,7 +1191,7 @@ function renderDash(){
   if(HUB.missing.length){
     M.appendChild(el("div",{class:"note bad", text:
       "These files did not load: " + HUB.missing.join(", ") +
-      ". Check that each one sits in the banks folder next to hub.html, spelled exactly the same way."}));
+      ". Check that each one sits in the banks folder next to index.html, spelled exactly the same way."}));
   }
   if(!storageWorks){
     M.appendChild(el("div",{class:"note warn", text:
@@ -2715,7 +2715,7 @@ window.addEventListener("beforeunload", function(e){
 });
 if(!HUB.topics.length){
   $("main").innerHTML = '<div class="card pad"><div class="empty"><strong>No question banks loaded</strong>' +
-    '<span>hub.html expects a folder called <code>banks</code> sitting next to it, holding each companion\u2019s ' +
+    '<span>The Study Hub (index.html) expects a folder called <code>banks</code> sitting next to it, holding each companion\u2019s ' +
     '<code>.js</code> bank file and its <code>.manifest.js</code> file. None of them were found.</span></div></div>';
 } else {
   render();

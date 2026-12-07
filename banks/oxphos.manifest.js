@@ -1,14 +1,11 @@
 /* ============================================================
    MANIFEST — Oxidative Phosphorylation
-   A copy of this companion's module/section structure in a form
-   hub.html can load with a single <script> tag, without running
-   the companion's own page.
-
-   THIS IS A COPY, AND COPIES DRIFT. If you rename a section, add
-   a checkpoint to SECTION_REQ, or change AREA_SECTION inside
-   oxphos.html, edit this file in the same sitting. Nothing checks
-   the two against each other, and the hub will keep reporting the
-   old shape with no error.
+   The single source of truth for this companion's module and
+   section structure. oxphos.html derives MODULES, FLOW,
+   SECTION_REQ, QUIZ_KEY_FOR_SECTION and AREA_SECTION from it when
+   the page loads, and the Study Hub (index.html) reads the same
+   file for its dashboard. Edit the layout here, never in the page.
+   See README.md, "How the code fits together".
    ============================================================ */
 var MANIFEST = {
   topic      : 'oxphos',
