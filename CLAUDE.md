@@ -25,6 +25,15 @@ Companions (each `TOPIC_ID` matches its file name):
 `enzymes`, `aminoacids`, `hemoglobin`, `signaling`, `nucleotides`, `glycogen`,
 `cac`, `oxphos`, `aametabolism`, `integration`.
 
+## Start with the README
+
+`README.md` is the entry point for anyone editing this project. Its section
+"How the code fits together" says where to make each kind of change, the
+script load order, which names and storage keys must never change, the
+BankBridge rules, and the test commands. Code comments point there. Keep it
+accurate when any of those change. This file repeats those rules in more
+detail and adds instructions written for Claude.
+
 ## Where things live
 
 | Path | What it holds |
@@ -49,8 +58,6 @@ Companions (each `TOPIC_ID` matches its file name):
 Companion pages build `MODULES`, `FLOW`, `SECTION_REQ` and so on from
 `MANIFEST` when they load. To change modules or sections, edit
 `banks/<topic>.manifest.js`. Do not hand-type those lists into the page.
-(Some manifest header comments still say "keep this in sync with the page".
-That is out of date: the page now reads the manifest.)
 
 ### Bank files are rewritten by BankBridge
 The owner edits question banks with a separate tool called **BankBridge**.

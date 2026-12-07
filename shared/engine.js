@@ -335,15 +335,21 @@ document.querySelectorAll('[data-check]').forEach(function(host){
      open for another try, so one slip never blocks a section from being
      marked complete. Only a correct answer locks the question and saves
      it — which is also what "done" in the sidebar is built from. */
+  /* Draws the question as answered correctly: locks the choices and
+     shows the explanation. Used both after a fresh correct pick and when
+     a saved answer is put back on the page. */
+  function showCorrect(){
+    box.querySelectorAll('.choice').forEach(function(b,pos){
+      b.disabled=true;b.classList.remove('wrong');
+      if(ord[pos]===cp.answer)b.classList.add('right');
+    });
+    fb.className='feedback show';
+    fb.innerHTML='<strong>That\u2019s it.</strong>'+cp.why;
+  }
+  /* A student's click. Only this saves and redraws the sidebar. */
   function answer(realIdx){
-    var right=(realIdx===cp.answer);
-    if(right){
-      box.querySelectorAll('.choice').forEach(function(b,pos){
-        b.disabled=true;b.classList.remove('wrong');
-        if(ord[pos]===cp.answer)b.classList.add('right');
-      });
-      fb.className='feedback show';
-      fb.innerHTML='<strong>That\u2019s it.</strong>'+cp.why;
+    if(realIdx===cp.answer){
+      showCorrect();
       state.checks[id]=realIdx;saveState();paintNav();
     }else{
       box.querySelectorAll('.choice').forEach(function(b){b.classList.remove('right','wrong');});
@@ -352,7 +358,13 @@ document.querySelectorAll('[data-check]').forEach(function(host){
       fb.innerHTML='<strong>Not quite — try again.</strong>';
     }
   }
-  if(state.checks[id]!==undefined)answer(state.checks[id]);
+  /* Restoring saved progress only draws. Nothing has changed, so there
+     is nothing to save, and goTo() at the end of this file redraws the
+     sidebar once for the whole page. Only correct answers are ever
+     saved, so a saved pick that no longer matches the key (because the
+     question was re-keyed in the bank) is simply left open for the
+     student to answer again. */
+  if(state.checks[id]===cp.answer)showCorrect();
 });
 /* ============================================================
    FLASHCARDS — the course deck plus the student's own cards

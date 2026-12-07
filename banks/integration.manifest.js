@@ -3,7 +3,7 @@
    The ONLY place this companion's module/section structure is
    written. integration.html derives MODULES, FLOW, SECTION_REQ,
    QUIZ_KEY_FOR_SECTION and AREA_SECTION from this at load time,
-   and hub.html reads it for the dashboard.
+   and the Study Hub (index.html) reads it for the dashboard.
    ============================================================ */
 var MANIFEST = {
   topic      : "integration",

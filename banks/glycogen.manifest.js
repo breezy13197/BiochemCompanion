@@ -7,7 +7,7 @@
    This is the ONLY place that structure is written down.
    - glycogen.html derives MODULES, FLOW, SECTION_REQ,
      QUIZ_KEY_FOR_SECTION and AREA_SECTION from it at load time.
-   - hub.html loads this same file for its dashboard.
+   - the Study Hub (index.html) loads this same file for its dashboard.
    Neither copy can drift, because there is only one copy.
 
    It lives in its own file rather than inside banks/glycogen.js
