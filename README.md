@@ -307,4 +307,5 @@ devices.
 - "How the code fits together" above: where to make a change and which names must never change.
 - `CLAUDE.md`: the full set of project rules and conventions.
 - `tests/README.md`: a detailed guide to the browser tests.
+- `.claude/skills/new-companion/SKILL.md`: the step-by-step recipe Claude follows to build a new companion from a lecture PowerPoint. In Claude Code, type `/new-companion <topic-id>` to start it. It always stops to let you choose the colors and approve the outline before it builds anything.
 - `docs/ios-fixes.md`: a list of iPhone and iPad problems found in a review, with suggested fixes.
