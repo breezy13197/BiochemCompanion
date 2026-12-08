@@ -158,8 +158,11 @@ function checkScheme(arg, list) {
       const tc = hsl(parseHex(t.hex));
       return { ...t, gap: (tc.s < 0.15 || c.s < 0.15) ? (Math.abs(tc.l - c.l) < 0.15 ? 0 : 180) : hueGap(c.h, tc.h), dl: Math.abs(tc.l - c.l) };
     }).sort((a, b) => a.gap - b.gap);
-    const n = near[0];
-    const tooClose = n.gap < 25 && n.dl < 0.2;
+    // Too close = similar hue AND similar lightness to ANY color in use, not
+    // just the nearest hue (a nearer hue can differ in lightness and hide a clash).
+    const clash = near.find((t) => t.gap < 25 && t.dl < 0.2);
+    const n = clash || near[0];
+    const tooClose = !!clash;
     if (tooClose && label === 'primary') ok = false;
     console.log(`  ${tooClose ? (label === 'primary' ? 'FAIL' : 'WARN') : 'PASS'}  ${label} ${Math.round(c.h)}° (${hueName(c)}): nearest in use is ${n.who} ${n.hex}, ` +
       `${Math.round(n.gap)}° away` + (tooClose ? ' -- too similar' : ''));

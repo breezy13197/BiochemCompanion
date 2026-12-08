@@ -166,12 +166,45 @@ function checkTopic(topic) {
 
   // ---- 5. Activities.
   const script = html.slice(html.indexOf('<script>'));
+  /* Does the page code actually SAVE this activity? Being named somewhere
+     (a label, a config object) is not enough. Accepts: a direct save
+     (state.activities.x = …, actSave('x', …)); a variable holding the name
+     that is then saved (var NAME='x'; saveAct(NAME, …)); or the name passed
+     to a page function (or builder given name:'x') whose own body saves
+     state.activities[…] or calls a save function. */
+  function activitySaved(code, name) {
+    const a = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`activities\\.${a}\\s*=|activities\\[['"]${a}['"]\\]\\s*=|\\w*[Ss]ave\\w*\\(\\s*['"]${a}['"]`).test(code)) return true;
+    const savesSomething = (body) => /activities\[[^\]]+\]\s*=|\w*[Ss]ave\w*\(\s*[A-Za-z_$]|\bactSave\(/.test(body);
+    const lines = code.split('\n');
+    const vars = [];
+    code.replace(new RegExp(`\\bvar\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*['"]${a}['"]`, 'g'), (m, v) => vars.push(v));
+    if (vars.some((v) => new RegExp(`\\w*[Ss]ave\\w*\\(\\s*${v.replace(/\$/g, '\\$')}\\b|activities\\[${v.replace(/\$/g, '\\$')}\\]\\s*=`).test(code))) return true;
+    // Functions called on (or just before, for multi-line calls) a line that passes the name.
+    const quoted = new RegExp(`['"]${a}['"]`);
+    const called = new Set();
+    lines.forEach((l, i) => {
+      if (!quoted.test(l)) return;
+      for (let j = i; j >= Math.max(0, i - 40); j--) {
+        lines[j].replace(/\b([A-Za-z_$][\w$]*)\s*\(/g, (m, f) => called.add(f));
+        if (j < i && /^\S/.test(lines[j])) break; // reached the start of the statement
+      }
+    });
+    for (const f of called) {
+      const at = lines.findIndex((l) => new RegExp(`^\\s*function\\s+${f.replace(/\$/g, '\\$')}\\s*\\(`).test(l));
+      if (at < 0) continue;
+      let end = at + 1;
+      while (end < lines.length && end < at + 300 && !/^(function\s|\/\*|var\s)/.test(lines[end])) end++;
+      if (savesSomething(lines.slice(at, end).join('\n'))) return true;
+    }
+    return false;
+  }
   MANIFEST.modules.forEach((m) => (m.sections || []).forEach((s) => {
     if (!s.activity) return;
     const a = s.activity.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (!new RegExp(`['"]${a}['"]|activities\\.${a}\\b`).test(script)) {
       problem(`Activity "${s.activity}" (section ${s.key}) is in the manifest, but the page code never mentions it, so the section can never be completed.`);
-    } else if (!new RegExp(`activities\\.${a}\\s*=|activities\\[['"]${a}['"]\\]\\s*=|\\w*[Ss]ave\\w*\\(\\s*['"]${a}['"]|['"]${a}['"]`).test(script)) {
+    } else if (!activitySaved(script, s.activity)) {
       warn(`Activity "${s.activity}" is mentioned, but I could not see where it is saved. Make sure Check saves it and Try again clears it.`);
     }
   }));
