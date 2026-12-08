@@ -1,6 +1,8 @@
 node_modules/
 test-results/
 playwright-report/
+lectures/*
+!lectures/README.md
 
 # Wrangler (Cloudflare) scratch folder
 .wrangler/
