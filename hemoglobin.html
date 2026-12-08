@@ -21,8 +21,11 @@
     --rose:#4B5563; --rose-soft:#EEF1F4; --rose-ink:#4B5563;
   }
   /* The darker "green ink" literal in styles.css, retuned for crimson. */
-  .opt.sel{color:#7A1130}
-  .bd-fill{background:var(--green-bright)}
+  /* shared/styles.css writes these in Enzymes dark green (#1C7554). */
+  .mod-head.current .mod-badge,.mod-badge.done,.mod-head.current,.sub button.current,
+  .ring-num,.pill,.btn.ghost.on,.opt.sel,.dnd-pill,.dnd-ghost,.s-strong,
+  .home-num.done,.home-status.done{color:#7A1130}
+  .bd-fill[style*="2FA97A" i]{background:var(--green)!important}
 
   /* CO is modeled but not taught by the lecture as a curve effect, so its
      control is visually set apart from the three allosteric ones above it —
@@ -445,7 +448,7 @@
     <h2>Heme, prosthetic groups and iron</h2>
     <p>In both proteins the part that actually binds oxygen is <strong>heme b</strong>,
     an iron-containing porphyrin. The protein itself does not touch the oxygen &mdash;
-    the iron atom at the centre of the heme does.</p>
+    the iron atom at the center of the heme does.</p>
 
     <p>Heme is covalently attached to the globin chain, which makes it a
     <strong>prosthetic group</strong>: a non-amino-acid component tightly or
@@ -458,7 +461,7 @@
       <p style="margin-bottom:0">Heme is synthesised mainly in the mitochondria of liver and
       bone marrow cells. Glycine and acetate supply the nitrogen and carbon
       atoms of the scaffold, and once that scaffold is built,
-      <strong>ferrochelatase</strong> inserts the iron atom into the centre.</p>
+      <strong>ferrochelatase</strong> inserts the iron atom into the center.</p>
     </div>
 
     <p>Iron has two relevant oxidation states, Fe<sup>2+</sup> (ferrous) and
@@ -621,7 +624,7 @@
       sixth is left open for <strong>O<sub>2</sub></strong>.</p>
       <p style="margin-bottom:0"><strong>Distal histidine and 2,3-BPG were in
       the tray on purpose &mdash; neither belongs in this diagram.</strong> The
-      distal histidine sits near the pocket and stabilises O<sub>2</sub> once
+      distal histidine sits near the pocket and stabilizes O<sub>2</sub> once
       it's bound, but it never coordinates the iron itself (Section 2 covers
       exactly what it does instead). 2,3-BPG doesn't come near the heme pocket
       at all: it binds a completely different, positively charged site in the
@@ -663,13 +666,13 @@
     oxygen is released, both changes reverse.</p>
 
     <p>There is a second histidine near the heme pocket: the
-    <strong>distal histidine</strong>. It does two jobs. It stabilises the bound
+    <strong>distal histidine</strong>. It does two jobs. It stabilizes the bound
     oxygen molecule, and it makes the pocket less welcoming to other small
     molecules such as carbon monoxide and isocyanates.</p>
 
     <div class="box clinical">
       <h3><span class="tag">Pharmacy connection</span></h3>
-      <p style="margin-bottom:0">"Less favourable" is not the same as "prevented."
+      <p style="margin-bottom:0">"Less favorable" is not the same as "prevented."
       Even with the distal histidine discouraging it, CO still binds heme about
       <strong>250 times more strongly</strong> than oxygen does. Structural
       protection buys margin, not immunity &mdash; which is why carbon monoxide
@@ -745,7 +748,7 @@
   <div class="card">
     <div class="eyebrow">Module 3</div>
     <h2>Cooperativity &amp; Quaternary Structure</h2>
-    <p>This is the conceptual centre of the lecture. Four subunits that talk to
+    <p>This is the conceptual center of the lecture. Four subunits that talk to
     each other behave completely differently from four subunits working alone,
     and the difference is measured in how much oxygen actually reaches tissue.</p>
     <div class="home-list">
@@ -753,7 +756,7 @@
         <span class="home-num">1</span>
         <span class="home-body">
           <span class="home-title">Two dimers, four subunits</span>
-          <span class="home-desc">How the tetramer is organised, and what cooperativity buys.</span>
+          <span class="home-desc">How the tetramer is organized, and what cooperativity buys.</span>
         </span>
         <span class="home-status">Not started</span>
       </button>
@@ -1014,7 +1017,7 @@
     <div class="keypoints">
       <ul>
         <li>2,3-BPG binds hemoglobin <strong>only in the T state</strong></li>
-        <li>Stabilising T makes the R state harder to reach</li>
+        <li>Stabilizing T makes the R state harder to reach</li>
         <li>Full oxygen loading then requires high oxygen concentrations &mdash; which is exactly what the lungs provide</li>
         <li>Without 2,3-BPG, hemoglobin would release only about <strong>8%</strong> of its bound oxygen to tissue</li>
       </ul>
@@ -1052,7 +1055,7 @@
     histidine residue in the &beta; chain becomes <strong>protonated</strong>. In
     deoxyhemoglobin, that protonated histidine can form a
     <strong>salt bridge</strong> with an aspartate residue in the same chain, and
-    that bridge stabilises the T state.</p>
+    that bridge stabilizes the T state.</p>
 
     <div class="figure">
       <svg viewBox="0 0 620 200" role="img" aria-label="Two oxygen binding curves showing the curve shifting to the right as pH falls">
@@ -1096,8 +1099,8 @@
     <table>
       <tr><th>Indirect &mdash; CO<sub>2</sub> as a mild acid</th><th>Direct &mdash; carbamate formation</th></tr>
       <tr>
-        <td>CO<sub>2</sub> + H<sub>2</sub>O &rarr; carbonic acid (via carbonic anhydrase) &rarr; H<sup>+</sup> &rarr; protonation &rarr; salt bridge &rarr; T state stabilised</td>
-        <td>CO<sub>2</sub> + N-terminal amino groups &rarr; negatively charged carbamates &rarr; salt bridges with the other &alpha;&beta; dimer &rarr; T state stabilised</td>
+        <td>CO<sub>2</sub> + H<sub>2</sub>O &rarr; carbonic acid (via carbonic anhydrase) &rarr; H<sup>+</sup> &rarr; protonation &rarr; salt bridge &rarr; T state stabilized</td>
+        <td>CO<sub>2</sub> + N-terminal amino groups &rarr; negatively charged carbamates &rarr; salt bridges with the other &alpha;&beta; dimer &rarr; T state stabilized</td>
       </tr>
     </table>
 
@@ -1106,7 +1109,7 @@
       <p style="margin-bottom:0">Carbamate formation is not only a signal, it is also
       <strong>transport</strong>. It accounts for about <strong>15%</strong> of
       total CO<sub>2</sub> carried back to the lungs. The remainder travels as
-      bicarbonate, and carbonic anhydrase catalyses the conversion back to
+      bicarbonate, and carbonic anhydrase catalyzes the conversion back to
       CO<sub>2</sub> in the lungs.</p>
     </div>
 
@@ -1334,7 +1337,7 @@
         <li>&beta; &rarr; &gamma; chain substitution</li>
         <li>Histidine (positive) &rarr; serine (neutral) in the 2,3-BPG pocket</li>
         <li>Less positive charge &rarr; weaker binding of negatively charged 2,3-BPG</li>
-        <li>Less T-state stabilisation &rarr; <strong>higher oxygen affinity</strong></li>
+        <li>Less T-state stabilization &rarr; <strong>higher oxygen affinity</strong></li>
         <li>Oxygen transfers from maternal to fetal red blood cells</li>
       </ul>
     </div>
@@ -1459,7 +1462,7 @@
     <div class="keypoints">
       <ul>
         <li>Glu6Val &rarr; hydrophobic patch on the protein surface</li>
-        <li>That valine interacts with hydrophobic residues on a <em>neighbouring</em> hemoglobin molecule</li>
+        <li>That valine interacts with hydrophobic residues on a <em>neighboring</em> hemoglobin molecule</li>
         <li>Those partner residues are exposed <strong>only in the T state</strong>, so only deoxyhemoglobin aggregates</li>
         <li>Fibrous aggregates &rarr; elongated, sickled, rigid red blood cells</li>
         <li>Rigid cells clog small capillaries &rarr; impaired blood flow and tissue damage</li>
@@ -1481,7 +1484,7 @@
     <div class="box predict">
       <h3><span class="tag">Can you predict it?</span></h3>
       <div class="cp-item" data-check="c16">
-        <p>Which substitution characterises hemoglobin S?</p>
+        <p>Which substitution characterizes hemoglobin S?</p>
         <div class="choices"></div><div class="feedback"></div>
       </div>
       <div class="cp-item" data-check="c16b">
@@ -1539,7 +1542,7 @@
         <div class="sk-control">
           <div class="lab">Oxygenation state</div>
           <div class="sub">Determines whether the partner hydrophobic pocket on the
-          neighbouring &beta; chain is exposed.</div>
+          neighboring &beta; chain is exposed.</div>
           <div class="sk-toggle" id="skState">
             <button type="button" data-v="R">Oxygenated (R)</button>
             <button type="button" data-v="T">Deoxygenated (T)</button>
@@ -1563,7 +1566,7 @@
     <div class="box clinical" id="skDebrief" hidden>
       <h3><span class="tag">What the model is showing you</span></h3>
       <p>Fibers need <strong>both</strong> conditions at once. The &beta;6 valine
-      supplies a hydrophobic knob, but its partner pocket on the neighbouring
+      supplies a hydrophobic knob, but its partner pocket on the neighboring
       &beta; chain is only exposed in the <strong>T state</strong>. HbA never
       polymerizes because it has no knob; oxygenated HbS never polymerizes because
       there is no pocket to dock into. This is why sickling tracks every T-favoring
@@ -1760,7 +1763,7 @@
     <div class="box apply" style="margin-top:24px">
       <h3><span class="tag">The challenge</span></h3>
       <p>A skeletal muscle becomes highly metabolically active. Set the four
-      conditions above to <strong>maximise O<sub>2</sub> unloading</strong> to
+      conditions above to <strong>maximize O<sub>2</sub> unloading</strong> to
       that muscle, then check your setup.</p>
       <div class="controls">
         <button class="btn" id="trmCheck">Check my setup</button>
@@ -2429,7 +2432,7 @@ buildSorter({
     {t:'HbA (Glu) in the deoxygenated T state', ok:false,
      why:'The T state does expose the partner pocket, but HbA has no valine knob to dock into it. Both halves are required.'},
     {t:'HbS (Val) in the oxygenated R state', ok:false,
-     why:'The valine knob is present, but in the R state the partner pocket on the neighbouring β chain is not exposed. Nothing to dock into.'},
+     why:'The valine knob is present, but in the R state the partner pocket on the neighboring β chain is not exposed. Nothing to dock into.'},
     {t:'HbS (Val) in the deoxygenated T state', ok:true,
      why:'Correct. Only this combination has both halves: the β6 valine knob AND the T-state pocket that accepts it. Now build it with the controls.'}
   ];
@@ -2536,7 +2539,7 @@ buildSorter({
       residue === 'glu'
         ? 'HbA has no &beta;6 valine, so no fiber can nucleate regardless of oxygenation.'
       : oxy === 'R'
-        ? 'The valine knob is present, but the R state hides the partner pocket on the neighbouring &beta; chain.'
+        ? 'The valine knob is present, but the R state hides the partner pocket on the neighboring &beta; chain.'
       : hbf >= 25
         ? 'Both halves are present, but ' + hbf + '% HbF has diluted HbS enough to largely suppress fiber growth.'
         : 'Both halves present: the &beta;6 valine docks into the T-state pocket and fibers extend.';
@@ -2695,22 +2698,22 @@ var HbCurve = {
         'Affinity is unchanged, because pH acts on enzymes rather than transport proteins'
       ],
       answer:1,
-      why:'Affinity tracks pH directly: as pH falls, so does affinity. The rising H\u207a concentration protonates a \u03b2-chain histidine, which forms a salt bridge with an aspartate in the same chain — and that bridge exists only in deoxyhemoglobin, so it stabilises T. That is the Bohr effect, and it means the tissue working hardest gets the most oxygen.'
+      why:'Affinity tracks pH directly: as pH falls, so does affinity. The rising H\u207a concentration protonates a \u03b2-chain histidine, which forms a salt bridge with an aspartate in the same chain — and that bridge exists only in deoxyhemoglobin, so it stabilizes T. That is the Bohr effect, and it means the tissue working hardest gets the most oxygen.'
     },
     co2: {
       q:'You are about to raise PCO\u2082 from 40 toward 80 mmHg, with the pH coupling switched off so only the direct route is active. What happens to the curve?',
       options:[
-        'It shifts right, because carbamates on the N-terminal amino groups stabilise the T state',
+        'It shifts right, because carbamates on the N-terminal amino groups stabilize the T state',
         'It shifts left, because CO\u2082 competes with O\u2082 at the heme iron',
         'It stays put, because CO\u2082 only matters once it has become carbonic acid'
       ],
       answer:0,
-      why:'CO\u2082 reacts directly with N-terminal amino groups to form negatively charged carbamates, which form salt bridges with the other \u03b1\u03b2 dimer and stabilise T — no pH change required. Switch the coupling checkbox on afterwards to add the indirect carbonic-acid route on top, and watch the shift get considerably bigger.'
+      why:'CO\u2082 reacts directly with N-terminal amino groups to form negatively charged carbamates, which form salt bridges with the other \u03b1\u03b2 dimer and stabilize T — no pH change required. Switch the coupling checkbox on afterwards to add the indirect carbonic-acid route on top, and watch the shift get considerably bigger.'
     },
     bpg: {
       q:'You are about to drop 2,3-BPG from 5 mM toward zero. What happens to hemoglobin\u2019s affinity for oxygen?',
       options:[
-        'Affinity rises and the curve shifts left, because nothing is left to stabilise the T state',
+        'Affinity rises and the curve shifts left, because nothing is left to stabilize the T state',
         'Affinity falls and the curve shifts right, because 2,3-BPG normally holds the R state',
         'Affinity is unchanged, because 2,3-BPG binds away from the heme iron'
       ],
@@ -2978,7 +2981,7 @@ var HbCurve = {
   var CHAINS = {
     ph_down: { lever:'ph', dir:'down', label:'\u2193 pH (more acidic)', push:-1, steps:[
       'Protonation of the \u03b2-chain histidine increases',
-      'A salt bridge forms with the neighbouring aspartate',
+      'A salt bridge forms with the neighboring aspartate',
       'The equilibrium shifts toward the T state',
       'Oxygen affinity decreases',
       'Oxygen delivery to tissue increases'
@@ -3006,14 +3009,14 @@ var HbCurve = {
     ]},
     bpg_up: { lever:'bpg', dir:'up', label:'\u2191 2,3-BPG', push:-1, steps:[
       'More 2,3-BPG binds the pocket between the \u03b2 chains',
-      'The T state is stabilised by this binding',
+      'The T state is stabilized by this binding',
       'The equilibrium shifts toward the T state',
       'Oxygen affinity decreases',
       'Oxygen delivery to tissue increases'
     ]},
     bpg_down: { lever:'bpg', dir:'down', label:'\u2193 2,3-BPG', push:1, steps:[
       'Less 2,3-BPG is available to bind that pocket',
-      'The T state loses this stabilisation',
+      'The T state loses this stabilization',
       'The equilibrium shifts toward the R state',
       'Oxygen affinity increases',
       'Oxygen delivery to tissue decreases'
@@ -3088,9 +3091,9 @@ var HbCurve = {
     var ro = document.getElementById('trmReadout');
     var label, detail;
     if (v <= 12) { label = 'Strongly T'; detail = 'oxygen released readily'; }
-    else if (v <= 38) { label = 'Leaning T'; detail = 'affinity lowered, favours release'; }
+    else if (v <= 38) { label = 'Leaning T'; detail = 'affinity lowered, favors release'; }
     else if (v < 62) { label = 'Balanced'; detail = 'no strong push in either direction'; }
-    else if (v < 88) { label = 'Leaning R'; detail = 'affinity raised, favours retention'; }
+    else if (v < 88) { label = 'Leaning R'; detail = 'affinity raised, favors retention'; }
     else { label = 'Strongly R'; detail = 'oxygen held tightly'; }
     ro.textContent = label + ' \u2014 ' + detail;
   }

@@ -2120,7 +2120,7 @@ function renderCards(){
   left.appendChild(fw);
   var fs = el("div",{class:"card pad fieldset"});
   fs.appendChild(el("span",{class:"flabel", text:"Build a deck from"}));
-  fs.appendChild(el("div",{class:"fhint", text:"Cards are shuffled together, so a mixed deck forces you to recognise which topic a term belongs to."}));
+  fs.appendChild(el("div",{class:"fhint", text:"Cards are shuffled together, so a mixed deck forces you to recognize which topic a term belongs to."}));
   var pg = el("div",{class:"pickgrid"});
   HUB.topics.forEach(function(t){
     var nCourse = t.cards.length, nMine = myCardsFor(t.id).length;

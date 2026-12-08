@@ -83,7 +83,7 @@ var CHECKPOINTS = {
       'Hemoglobin, because its four subunits bind O₂ cooperatively',
       'Myoglobin, because its single site has a very high affinity',
       'Hemoglobin, because each of its heme groups binds two O₂ molecules',
-      'Myoglobin, because it is found closer to metabolising tissue'
+      'Myoglobin, because it is found closer to metabolizing tissue'
     ],
     answer: 0,
     why: 'Cooperativity is the whole point of the tetramer. Under similar conditions hemoglobin uses about 66% of its oxygen capacity while myoglobin uses about 7%, so hemoglobin delivers close to ten times as much oxygen.'
@@ -124,7 +124,7 @@ var CHECKPOINTS = {
   },
   c5b: {
     options: [
-      'It stabilises the bound O₂ and makes binding of other small molecules less favourable',
+      'It stabilizes the bound O₂ and makes binding of other small molecules less favorable',
       'It occupies the sixth coordination site in deoxyhemoglobin',
       'It donates an electron to the iron atom',
       'It anchors the heme group covalently to the globin chain'
@@ -230,7 +230,7 @@ var CHECKPOINTS = {
       'Only hemoglobin that already carries four O₂ molecules'
     ],
     answer: 0,
-    why: '2,3-BPG binds hemoglobin only in the T state. By stabilising the low-affinity conformation it makes the R state harder to reach, which is exactly what forces oxygen release in the tissues.'
+    why: '2,3-BPG binds hemoglobin only in the T state. By stabilizing the low-affinity conformation it makes the R state harder to reach, which is exactly what forces oxygen release in the tissues.'
   },
   c10b: {
     options: [
@@ -246,8 +246,8 @@ var CHECKPOINTS = {
   /* ---- Module 4 · Bohr effect ---- */
   c11: {
     options: [
-      'Oxygen affinity falls, favouring release',
-      'Oxygen affinity rises, favouring retention',
+      'Oxygen affinity falls, favoring release',
+      'Oxygen affinity rises, favoring retention',
       'Oxygen affinity is unaffected by pH',
       'Hemoglobin releases its heme groups'
     ],
@@ -262,13 +262,13 @@ var CHECKPOINTS = {
       'The β chains dissociate from the α chains'
     ],
     answer: 0,
-    why: 'Low pH protonates the imidazole side chain of a β-chain histidine. In deoxyhemoglobin that protonated residue can form a salt bridge with an aspartate in the same chain, stabilising the T state.'
+    why: 'Low pH protonates the imidazole side chain of a β-chain histidine. In deoxyhemoglobin that protonated residue can form a salt bridge with an aspartate in the same chain, stabilizing the T state.'
   },
 
   /* ---- Module 4 · CO₂ ---- */
   c12: {
     options: [
-      'It reacts with water to form carbonic acid, a reaction catalysed by carbonic anhydrase',
+      'It reacts with water to form carbonic acid, a reaction catalyzed by carbonic anhydrase',
       'It binds the sixth coordination site of the heme iron',
       'It reduces Fe³⁺ back to Fe²⁺',
       'It displaces 2,3-BPG from its binding pocket'
@@ -284,7 +284,7 @@ var CHECKPOINTS = {
       'Bicarbonate ions bound directly to the heme iron'
     ],
     answer: 0,
-    why: 'This is the direct route: CO₂ reacts with N-terminal amino groups to form negatively charged carbamates, which form salt bridges across to the other αβ dimer and stabilise the T state. Carbamate formation also carries about 15% of total CO₂ back to the lungs.'
+    why: 'This is the direct route: CO₂ reacts with N-terminal amino groups to form negatively charged carbamates, which form salt bridges across to the other αβ dimer and stabilize the T state. Carbamate formation also carries about 15% of total CO₂ back to the lungs.'
   },
 
   /* ---- Module 4 · Control panel ---- */
@@ -325,10 +325,10 @@ var CHECKPOINTS = {
       'Serine is neutral, so the pocket binds 2,3-BPG less well and oxygen affinity rises',
       'Serine is negatively charged, so the pocket binds 2,3-BPG more tightly and affinity rises',
       'Serine blocks the heme pocket, so fewer O₂ molecules can bind',
-      'Serine stabilises the T state, so oxygen affinity falls'
+      'Serine stabilizes the T state, so oxygen affinity falls'
     ],
     answer: 0,
-    why: 'Follow the chain of reasoning: histidine → serine means positive → neutral, so a weaker grip on negatively charged 2,3-BPG, less T-state stabilisation, higher oxygen affinity — and oxygen transfers from maternal to fetal blood.'
+    why: 'Follow the chain of reasoning: histidine → serine means positive → neutral, so a weaker grip on negatively charged 2,3-BPG, less T-state stabilization, higher oxygen affinity — and oxygen transfers from maternal to fetal blood.'
   },
 
   /* ---- Module 5 · Methemoglobin ---- */
@@ -372,19 +372,19 @@ var CHECKPOINTS = {
       'Neither state, because aggregation requires a second mutation'
     ],
     answer: 0,
-    why: 'The surface valine interacts with hydrophobic residues on a neighbouring hemoglobin molecule, and those partner residues are exposed only in the T state. That is why deoxyhemoglobin S aggregates and oxygenated HbS largely does not.'
+    why: 'The surface valine interacts with hydrophobic residues on a neighboring hemoglobin molecule, and those partner residues are exposed only in the T state. That is why deoxyhemoglobin S aggregates and oxygenated HbS largely does not.'
   },
 
   /* ---- Mastery Lab ---- */
   c17: {
     options: [
-      'Affinity falls and oxygen is released, because H⁺ and CO₂ stabilise the T state',
-      'Affinity rises and oxygen is retained, because H⁺ and CO₂ stabilise the R state',
+      'Affinity falls and oxygen is released, because H⁺ and CO₂ stabilize the T state',
+      'Affinity rises and oxygen is retained, because H⁺ and CO₂ stabilize the R state',
       'Affinity is unchanged, because only 2,3-BPG shifts the equilibrium',
       'The tetramer dissociates and oxygen diffuses away'
     ],
     answer: 0,
-    why: 'Exercising muscle is acidic and CO₂-rich. Both changes stabilise T through salt bridges, affinity falls, and oxygen is delivered precisely to the tissue doing the work.'
+    why: 'Exercising muscle is acidic and CO₂-rich. Both changes stabilize T through salt bridges, affinity falls, and oxygen is delivered precisely to the tissue doing the work.'
   },
   c17b: {
     options: [
@@ -394,7 +394,7 @@ var CHECKPOINTS = {
       'Oxygen affinity would be unchanged, because 2,3-BPG binds the heme pocket'
     ],
     answer: 0,
-    why: 'Run the fetal-hemoglobin logic in reverse. Adding positive charge strengthens binding of negatively charged 2,3-BPG, which stabilises T and lowers affinity — the opposite of what the γ chain achieves.'
+    why: 'Run the fetal-hemoglobin logic in reverse. Adding positive charge strengthens binding of negatively charged 2,3-BPG, which stabilizes T and lowers affinity — the opposite of what the γ chain achieves.'
   },
   c17c: {
     options: [
@@ -416,7 +416,7 @@ var CHECKPOINTS = {
       'CO₂ has fallen below normal'
     ],
     answer: 0,
-    why: 'A left-shifted curve with a normal maximum means affinity rose without any loss of capacity. Losing 2,3-BPG produces exactly that: nothing occupies the binding sites, but the T state is no longer being stabilised, so affinity climbs.'
+    why: 'A left-shifted curve with a normal maximum means affinity rose without any loss of capacity. Losing 2,3-BPG produces exactly that: nothing occupies the binding sites, but the T state is no longer being stabilized, so affinity climbs.'
   },
   c18b: {
     options: [
@@ -438,12 +438,12 @@ var CHECKPOINTS = {
       'High O₂, high 2,3-BPG, low pH, low CO₂'
     ],
     answer: 0,
-    why: 'Every one of these four conditions independently favours the T state on its own: low O₂ leaves fewer sites occupied, 2,3-BPG binds only T, low pH protonates the Bohr histidine, and high CO₂ drives both the carbamate and carbonic-acid routes. Set correctly, they all push the same direction at once.'
+    why: 'Every one of these four conditions independently favors the T state on its own: low O₂ leaves fewer sites occupied, 2,3-BPG binds only T, low pH protonates the Bohr histidine, and high CO₂ drives both the carbamate and carbonic-acid routes. Set correctly, they all push the same direction at once.'
   },
   c19b: {
     options: [
-      'It simultaneously produces multiple T-stabilising signals that reinforce each other',
-      'It produces only one T-stabilising signal, which is enough on its own',
+      'It simultaneously produces multiple T-stabilizing signals that reinforce each other',
+      'It produces only one T-stabilizing signal, which is enough on its own',
       'It shifts hemoglobin toward the R state, which increases affinity',
       'It has no measurable effect on the T⇌R equilibrium'
     ],
@@ -465,7 +465,7 @@ var CARDS = [
   { id:'HGB-CARD-09', t:'Globin family', d:'Oxygen-binding proteins sharing a similar tertiary structure of eight alpha helices.' },
   { id:'HGB-CARD-10', t:'Six coordination sites of Fe²⁺', d:'Four to the heme ring, the fifth to the proximal histidine, the sixth left open for O₂.' },
   { id:'HGB-CARD-11', t:'Proximal histidine', d:'The histidine occupying the fifth coordination site. It sits on an α helix near the αβ dimer interface and moves with the iron — the mechanical basis of cooperativity.' },
-  { id:'HGB-CARD-12', t:'Distal histidine', d:'A second histidine near the heme pocket. It stabilises bound O₂ and makes binding of CO and similar molecules less favourable.' },
+  { id:'HGB-CARD-12', t:'Distal histidine', d:'A second histidine near the heme pocket. It stabilizes bound O₂ and makes binding of CO and similar molecules less favorable.' },
   { id:'HGB-CARD-13', t:'CO binding strength', d:'About 250 times stronger than O₂, even with the distal histidine discouraging it.', flip:true },
   { id:'HGB-CARD-14', t:'What happens to the iron on O₂ binding?', d:'It moves into the plane of the porphyrin and is temporarily oxidised Fe²⁺ → Fe³⁺, reducing O₂ to superoxide. Both changes reverse on release.', flip:true },
   { id:'HGB-CARD-15', t:'Cooperativity', d:'Binding of O₂ to one subunit raises the affinity of the others; release from one lowers the affinity of the others.' },
@@ -475,18 +475,18 @@ var CARDS = [
   { id:'HGB-CARD-19', t:'Concerted model', d:'All four subunits share one state; the equilibrium shifts toward R as oxygen binding increases.' },
   { id:'HGB-CARD-20', t:'Sequential model', d:'Each subunit changes state independently, passing through an intermediate that is neither T nor R before fully converting.' },
   { id:'HGB-CARD-21', t:'Which model is right?', d:'Both contribute. A 20-fold affinity rise with three of four sites filled supports the concerted model; a 3–4 fold rise after the first O₂ supports the sequential model.', flip:true },
-  { id:'HGB-CARD-22', t:'Allosteric effector', d:'A molecule that binds at a site other than the site used by the native ligand, and changes the protein\u2019s behaviour from there.' },
+  { id:'HGB-CARD-22', t:'Allosteric effector', d:'A molecule that binds at a site other than the site used by the native ligand, and changes the protein\u2019s behavior from there.' },
   { id:'HGB-CARD-23', t:'2,3-BPG', d:'A glycolytic side product, present at roughly the same concentration as hemoglobin. Binds T-state hemoglobin at a positively charged pocket and drives oxygen release.' },
   { id:'HGB-CARD-24', t:'Hemoglobin without 2,3-BPG', d:'It would release only about 8% of its bound oxygen to tissue.', flip:true },
   { id:'HGB-CARD-25', t:'Bohr effect', d:'H⁺ and CO₂ generated by metabolically active tissue stimulate oxygen release. Affinity is directly correlated with pH.' },
-  { id:'HGB-CARD-26', t:'Bohr effect: the salt bridge', d:'Low pH protonates a β-chain histidine, which forms a salt bridge with an aspartate in the same chain and stabilises the T state.' },
+  { id:'HGB-CARD-26', t:'Bohr effect: the salt bridge', d:'Low pH protonates a β-chain histidine, which forms a salt bridge with an aspartate in the same chain and stabilizes the T state.' },
   { id:'HGB-CARD-27', t:'CO₂ mechanism 1 — indirect', d:'CO₂ + H₂O → carbonic acid (via carbonic anhydrase) → H⁺ → Bohr effect → T state.' },
   { id:'HGB-CARD-28', t:'CO₂ mechanism 2 — direct', d:'CO₂ + N-terminal amino groups → negatively charged carbamates → salt bridges to the other αβ dimer → T state.' },
   { id:'HGB-CARD-29', t:'CO₂ transport share', d:'Carbamate formation accounts for about 15% of total CO₂ transport; the rest travels as bicarbonate.', flip:true },
   { id:'HGB-CARD-30', t:'Fetal hemoglobin (HbF)', d:'α₂γ₂. A histidine in the 2,3-BPG site is a serine in the γ chain, so less BPG binds and oxygen affinity rises — enabling maternal-to-fetal transfer.' },
   { id:'HGB-CARD-31', t:'Methemoglobin', d:'Hemoglobin with Fe³⁺ heme iron, unable to bind oxygen. Normally 1–2% of circulating hemoglobin.' },
   { id:'HGB-CARD-32', t:'Methemoglobinemia: enzyme and treatment', d:'Cytochrome-b₅ reductase restores functional hemoglobin; deficiency, medications or environmental exposures can cause the condition. Treated with methylene blue, which regenerates NAD⁺ for the enzyme.' },
-  { id:'HGB-CARD-33', t:'Hemoglobin S', d:'Glu6Val in the β chain. The surface valine binds hydrophobic residues on a neighbouring hemoglobin — residues exposed only in the T state.' },
+  { id:'HGB-CARD-33', t:'Hemoglobin S', d:'Glu6Val in the β chain. The surface valine binds hydrophobic residues on a neighboring hemoglobin — residues exposed only in the T state.' },
   { id:'HGB-CARD-34', t:'Consequences of sickling', d:'Rigid sickled cells clog small capillaries, impairing blood flow and damaging tissue; their shortened lifespan causes anemia. Associated with painful swelling of the extremities, higher stroke risk and bacterial infection.' }
 ];
 
@@ -573,7 +573,7 @@ var POOL = [
 
   { id:'HGB-013', m:'m2', area:'Distal histidine & CO', level:'application',
     stem:'Which role does the distal histidine play in the heme pocket?',
-    options:['It stabilises bound oxygen and disfavours binding of molecules such as CO','It provides the fifth coordination bond to the iron','It transfers electrons to bound oxygen','It anchors the porphyrin ring to the α helix'],
+    options:['It stabilizes bound oxygen and disfavors binding of molecules such as CO','It provides the fifth coordination bond to the iron','It transfers electrons to bound oxygen','It anchors the porphyrin ring to the α helix'],
     answer:0,
     why:'The distal histidine steadies the bound O₂ molecule and makes the pocket less accommodating to competitors, although it does not exclude them.' },
 
@@ -581,7 +581,7 @@ var POOL = [
     stem:'A patient is exposed to carbon monoxide. Which statement describes CO binding to heme?',
     options:['CO binds about 250 times more strongly than oxygen','CO binds about 250 times more weakly than oxygen','CO and oxygen bind with equal strength','CO binds only after the iron is oxidised to Fe³⁺'],
     answer:0,
-    why:'Even with the distal histidine reducing its favourability, CO binds roughly 250 times more strongly than oxygen — enough to displace it clinically.' },
+    why:'Even with the distal histidine reducing its favorability, CO binds roughly 250 times more strongly than oxygen — enough to displace it clinically.' },
 
   { id:'HGB-015', m:'m2', area:'Oxygen coordination', level:'application',
     stem:'A modified hemoglobin has its proximal histidine replaced by a residue that cannot coordinate iron. Which consequence is expected?',
@@ -649,7 +649,7 @@ var POOL = [
     stem:'Which conformation of hemoglobin does 2,3-BPG bind?',
     options:['The T state','The R state','Both states equally','Only fully oxygenated hemoglobin'],
     answer:0,
-    why:'Binding only the T state is what makes 2,3-BPG an effective promoter of oxygen release — it stabilises the low-affinity conformation and makes R harder to reach.' },
+    why:'Binding only the T state is what makes 2,3-BPG an effective promoter of oxygen release — it stabilizes the low-affinity conformation and makes R harder to reach.' },
 
   { id:'HGB-026', m:'m4', area:'2,3-BPG', level:'concept',
     stem:'What does the term allosteric effector describe?',
@@ -671,13 +671,13 @@ var POOL = [
 
   { id:'HGB-029', m:'m4', area:'Bohr effect', level:'application',
     stem:'Which molecular event follows protonation of the β-chain histidine as pH falls?',
-    options:['A salt bridge forms with an aspartate in the same chain, stabilising the T state','A salt bridge forms with the heme iron, stabilising the R state','The histidine is released from the β chain','The β chain dissociates from its α partner'],
+    options:['A salt bridge forms with an aspartate in the same chain, stabilizing the T state','A salt bridge forms with the heme iron, stabilizing the R state','The histidine is released from the β chain','The β chain dissociates from its α partner'],
     answer:0,
     why:'The protonated imidazole side chain pairs with an aspartate in the same chain. That salt bridge is the physical anchor holding deoxyhemoglobin in its low-affinity state.' },
 
   { id:'HGB-030', m:'m4', area:'CO₂ transport', level:'application',
     stem:'By which mechanism does CO₂ act as a mild acid to promote oxygen release?',
-    options:['It reacts with water to form carbonic acid, catalysed by carbonic anhydrase','It binds the sixth coordination site of the heme iron','It reduces Fe³⁺ to Fe²⁺','It displaces 2,3-BPG from its pocket'],
+    options:['It reacts with water to form carbonic acid, catalyzed by carbonic anhydrase','It binds the sixth coordination site of the heme iron','It reduces Fe³⁺ to Fe²⁺','It displaces 2,3-BPG from its pocket'],
     answer:0,
     why:'This is the indirect route. The H⁺ released from carbonic acid lowers pH and the Bohr mechanism does the rest.' },
 
@@ -716,7 +716,7 @@ var POOL = [
     stem:'In the γ chain, a histidine of the 2,3-BPG binding site is replaced by serine. Which chain of consequences follows?',
     options:['Less positive charge → weaker 2,3-BPG binding → higher oxygen affinity','More positive charge → stronger 2,3-BPG binding → higher oxygen affinity','Less positive charge → stronger 2,3-BPG binding → lower oxygen affinity','More negative charge → weaker 2,3-BPG binding → lower oxygen affinity'],
     answer:0,
-    why:'Serine is neutral where histidine is positive, so the pocket grips negatively charged 2,3-BPG less well, less T state is stabilised, affinity rises, and oxygen moves from maternal to fetal blood.' },
+    why:'Serine is neutral where histidine is positive, so the pocket grips negatively charged 2,3-BPG less well, less T state is stabilized, affinity rises, and oxygen moves from maternal to fetal blood.' },
 
   { id:'HGB-035', m:'m5', area:'Methemoglobinemia', level:'concept',
     stem:'Which iron oxidation state defines methemoglobin?',
@@ -737,7 +737,7 @@ var POOL = [
     why:'Methylene blue supports the enzymatic pathway that restores functional hemoglobin rather than acting on the hemoglobin molecule directly.' },
 
   { id:'HGB-038', m:'m5', area:'Sickle cell disease', level:'concept',
-    stem:'Which amino acid substitution characterises hemoglobin S?',
+    stem:'Which amino acid substitution characterizes hemoglobin S?',
     options:['Glutamate replaced by valine at position 6 of the β chain','Valine replaced by glutamate at position 6 of the β chain','Histidine replaced by serine in the 2,3-BPG pocket','Glycine replaced by alanine at the α-chain N-terminus'],
     answer:0,
     why:'A single substitution, Glu6Val, places a hydrophobic residue on the protein surface where a charged one belonged.' },
@@ -746,7 +746,7 @@ var POOL = [
     stem:'Why does hemoglobin S aggregate mainly in its deoxygenated form?',
     options:['The partner hydrophobic residues are exposed only in the T state','The valine substitution appears only in the T state','Oxygen binding adds a positive charge to the valine','The R state has a stronger affinity for 2,3-BPG'],
     answer:0,
-    why:'The surface valine needs a hydrophobic partner surface on a neighbouring molecule, and that surface is available only in the T state. This is why conditions favouring T make sickling more likely.' },
+    why:'The surface valine needs a hydrophobic partner surface on a neighboring molecule, and that surface is available only in the T state. This is why conditions favoring T make sickling more likely.' },
 
   { id:'HGB-040', m:'m5', area:'Sickle cell disease', level:'integration',
     stem:'Which sequence describes how the HbS mutation leads to tissue injury?',
@@ -762,22 +762,22 @@ var POOL = [
     why:'Tight association is what a prosthetic group means. A heme group that diffused away between deliveries would make an oxygen transporter useless — the iron chemistry has to stay attached to the protein that positions it.' },
 
   { id:'HGB-042', m:'m2', area:'Distal histidine & CO', level:'integration',
-    stem:'The distal histidine disfavours CO binding, yet carbon monoxide poisoning remains clinically serious. Which explanation fits both observations?',
+    stem:'The distal histidine disfavors CO binding, yet carbon monoxide poisoning remains clinically serious. Which explanation fits both observations?',
     options:['The distal histidine reduces but does not eliminate CO binding, which is still about 250 times stronger than O₂','The distal histidine acts only in myoglobin, leaving hemoglobin unprotected','CO binds a separate site that the distal histidine cannot reach','CO binds only once the iron has been oxidised to Fe³⁺'],
     answer:0,
-    why:'Structural discouragement and clinical danger are compatible: the pocket makes CO binding less favourable than it would otherwise be, but the residual affinity is still far above that of oxygen.' },
+    why:'Structural discouragement and clinical danger are compatible: the pocket makes CO binding less favorable than it would otherwise be, but the residual affinity is still far above that of oxygen.' },
 
   { id:'HGB-043', m:'m3', area:'Models of cooperativity', level:'integration',
     stem:'Evidence supports both the concerted and the sequential model of hemoglobin cooperativity. Which conclusion does this support?',
-    options:['Hemoglobin behaviour lies between the two models','The concerted model applies to myoglobin and the sequential model to hemoglobin','The two models describe the same mechanism using different terms','Cooperativity occurs without any conformational change'],
+    options:['Hemoglobin behavior lies between the two models','The concerted model applies to myoglobin and the sequential model to hemoglobin','The two models describe the same mechanism using different terms','Cooperativity occurs without any conformational change'],
     answer:0,
     why:'A 20-fold affinity rise at three-of-four occupancy fits the concerted picture; a 3–4 fold rise after the first oxygen fits the sequential one. Real hemoglobin does not obey either model exclusively.' },
 
   { id:'HGB-044', m:'m4', area:'Bohr effect', level:'integration',
     stem:'Blood passes through skeletal muscle during vigorous exercise, where H⁺ and CO₂ concentrations are elevated. Which combination is expected?',
-    options:['The T state is stabilised, affinity falls, and oxygen is delivered to the muscle','The R state is stabilised, affinity rises, and oxygen is retained in the blood','Affinity is unchanged, since only 2,3-BPG alters the equilibrium','Hemoglobin is oxidised to methemoglobin and delivery stops'],
+    options:['The T state is stabilized, affinity falls, and oxygen is delivered to the muscle','The R state is stabilized, affinity rises, and oxygen is retained in the blood','Affinity is unchanged, since only 2,3-BPG alters the equilibrium','Hemoglobin is oxidised to methemoglobin and delivery stops'],
     answer:0,
-    why:'Both effectors push the same direction through salt bridges that stabilise T. The elegance of the Bohr effect is that the tissue signalling its need is the same tissue generating the signal.' },
+    why:'Both effectors push the same direction through salt bridges that stabilize T. The elegance of the Bohr effect is that the tissue signaling its need is the same tissue generating the signal.' },
 
   { id:'HGB-045', m:'m5', area:'Fetal hemoglobin', level:'integration',
     stem:'Which comparison of fetal and adult hemoglobin correctly links structure to physiological role?',
@@ -792,8 +792,8 @@ var POOL = [
     why:'2,3-BPG and the Bohr effect work through completely independent interactions — a binding pocket and a salt bridge — so nothing about one blocks the other. Their effects on the equilibrium add.' },
 
   { id:'HGB-049', m:'m4', area:'T⇌R equilibrium (integration)', level:'integration',
-    stem:'Why is exercising skeletal muscle unusually effective at extracting oxygen from passing blood, compared with a single T-stabilising condition in isolation?',
-    options:['It generates low local O₂, high CO₂, and low pH simultaneously, and all three push toward T together','It generates only one dominant T-stabilising signal, which is sufficient by itself','It shifts hemoglobin toward the R state, which favours oxygen retention','Muscle tissue produces 2,3-BPG directly, which is the only effector that matters here'],
+    stem:'Why is exercising skeletal muscle unusually effective at extracting oxygen from passing blood, compared with a single T-stabilizing condition in isolation?',
+    options:['It generates low local O₂, high CO₂, and low pH simultaneously, and all three push toward T together','It generates only one dominant T-stabilizing signal, which is sufficient by itself','It shifts hemoglobin toward the R state, which favors oxygen retention','Muscle tissue produces 2,3-BPG directly, which is the only effector that matters here'],
     answer:0,
     why:'None of the three signals is doing this alone. Falling local O₂, rising CO₂, and falling pH all show up together in active tissue, and because they act through independent mechanisms, their push toward T compounds rather than competes.' }
 ];
