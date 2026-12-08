@@ -103,7 +103,7 @@ In each companion page the scripts load in this order (see the header of
 7. `shared/engine.js`
 8. `shared/menu.js` (always last)
 
-When adding a new companion, copy this order exactly. Also add its bank and
+When adding a new companion (see the `/new-companion` skill below), copy this order exactly. Also add its bank and
 manifest to `index.html` (followed by `HUB.capture('<topic>')`) and to the list
 of valid `m` values in `banks/hub.js`.
 
@@ -211,6 +211,25 @@ never edit files.
 - **ios-reviewer**: checks pages and shared scripts for problems that only
   show up on iPhones and iPads. Use it after a page, activity or shared script
   changes.
+
+## Building a new companion (`/new-companion` skill)
+
+To build a new companion from a lecture PowerPoint, the owner types
+`/new-companion <topic-id>` (the skill is in `.claude/skills/new-companion/`).
+It walks through every rule in this file in order: it proposes three color
+schemes and an outline with activities, **stops for the owner to choose and
+approve**, then builds the bank, manifest and page, registers the companion
+everywhere it must be listed, and runs the checks. Its helper scripts only
+read files:
+
+- `scripts/color-check.js`: lists every companion's colors and checks proposed
+  schemes for 4.5:1 contrast and for clashing with colors already in use.
+- `scripts/activity-inventory.js`: counts which kinds of activity each
+  companion uses, so a new one can lean on the less-used kinds.
+- `scripts/check-new-companion.js <topic>`: runs the bank checker, then checks
+  what a new companion also needs (script order, Study Hub registration, lists
+  of companions, colors, activities, areas with too few questions, writing habits,
+  American spelling, images, phone-safe code).
 
 ## Housekeeping
 
