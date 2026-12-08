@@ -13,9 +13,12 @@
     --green-ink:#0B776D; /* readable text + button color (4.5:1 on white and --green-soft) */
     --green:#0D8C80; --green-bright:#14B8A6; --green-soft:#DDF5F1; --green-line:#A6E3DA;
   }
-  .opt.sel{color:#0A6B62}
+  /* shared/styles.css writes these in Enzymes dark green (#1C7554). */
+  .mod-head.current .mod-badge,.mod-badge.done,.mod-head.current,.sub button.current,
+  .ring-num,.pill,.btn.ghost.on,.opt.sel,.dnd-pill,.dnd-ghost,.s-strong,
+  .home-num.done,.home-status.done{color:#0A6B62}
   .dnd-pill,.dnd-ghost{color:#0A6B62}
-  .bd-fill{background:var(--green)!important}
+  .bd-fill[style*="2FA97A" i]{background:var(--green)!important}
 
   /* shared/styles.css only sizes <svg> inside .figure; these three sections
      use photographed/rendered diagrams instead, so extend the same rule to <img> */
@@ -456,7 +459,7 @@
     <p>The remaining eleven amino acids carry polar side chains, and they split three ways by what happens to that side chain in water.</p>
 
     <table >
-      <thead><tr><th>Group</th><th>Members</th><th>Behaviour</th></tr></thead>
+      <thead><tr><th>Group</th><th>Members</th><th>Behavior</th></tr></thead>
       <tbody>
         <tr><td>Polar, neutral</td><td>Ser, Thr, Asn, Gln, Tyr</td><td>Polar enough to hydrogen bond, but no proton gained or lost at physiological pH</td></tr>
         <tr><td>Polar, acidic</td><td>Asp, Glu, Cys</td><td>Can donate a proton; Asp and Glu are fully ionized in the cell</td></tr>
@@ -911,7 +914,7 @@
   <div class="card">
     <div class="eyebrow">Module 4 &middot; Section 1</div>
     <h2>The four levels</h2>
-    <p>A protein is a macromolecule of at least one polypeptide chain, and it does an enormous range of jobs: catalysing reactions, transport, DNA replication, structural support, signalling, movement, and immune response. All of that variety comes from structure.</p>
+    <p>A protein is a macromolecule of at least one polypeptide chain, and it does an enormous range of jobs: catalyzing reactions, transport, DNA replication, structural support, signaling, movement, and immune response. All of that variety comes from structure.</p>
     <table >
       <thead><tr><th>Level</th><th>What it describes</th></tr></thead>
       <tbody>

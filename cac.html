@@ -30,7 +30,7 @@
   .dnd-pill,.dnd-ghost,.s-strong,.home-num.done,.home-status.done{color:#5F2270}
   .apply .tag{background:#E3C6EF;color:#5F2270}
   /* engine.js writes #2FA97A inline for the "Strong" mastery bar. */
-  .bd-fill{background:var(--green)!important}
+  .bd-fill[style*="2FA97A" i]{background:var(--green)!important}
   .score-hero{background:linear-gradient(135deg,#A855C7,#6E2680)}
   body{
     background:
@@ -2092,7 +2092,7 @@ figure('figPDH',
     s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7" fill="#7A2E8E"/>';
     s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3).toFixed(1) + '" text-anchor="' + anchor +
          '" font-size="13.5" font-weight="700" fill="#1D2B33">' + nd.n +
-         ' <tspan font-size="11" font-weight="600" fill="#2FA97A">' + nd.c + '</tspan></text>';
+         ' <tspan font-size="11" font-weight="600" fill="#227957">' + nd.c + '</tspan></text>';
     /* enzyme label sits inside the ring, between this node and the next */
     var am = (-90 + i * 45 + 22.5) * Math.PI / 180;
     var ex = cx + (r - 38) * Math.cos(am), ey = cy + (r - 38) * Math.sin(am);
@@ -2123,10 +2123,10 @@ figure('figRegulation',
 '<text x="249" y="76" text-anchor="middle" font-size="10.5" fill="#7E8F9B">step 1</text>' +
 '<text x="411" y="76" text-anchor="middle" font-size="10.5" fill="#7E8F9B">step 3</text>' +
 '<text x="563" y="76" text-anchor="middle" font-size="10.5" fill="#7E8F9B">step 4</text>' +
-'<text x="30"  y="106" font-size="10.5" font-weight="700" fill="#2FA97A">ACTIVATED BY</text>' +
-'<text x="192" y="106" font-size="10.5" font-weight="700" fill="#2FA97A">ACTIVATED BY</text>' +
-'<text x="354" y="106" font-size="10.5" font-weight="700" fill="#2FA97A">ACTIVATED BY</text>' +
-'<text x="514" y="106" font-size="10.5" font-weight="700" fill="#2FA97A">ACTIVATED BY</text>' +
+'<text x="30"  y="106" font-size="10.5" font-weight="700" fill="#227957">ACTIVATED BY</text>' +
+'<text x="192" y="106" font-size="10.5" font-weight="700" fill="#227957">ACTIVATED BY</text>' +
+'<text x="354" y="106" font-size="10.5" font-weight="700" fill="#227957">ACTIVATED BY</text>' +
+'<text x="514" y="106" font-size="10.5" font-weight="700" fill="#227957">ACTIVATED BY</text>' +
 '<text x="30"  y="124" font-size="11.5" fill="#4A5C68">ADP, pyruvate, Ca&#178;&#8314;</text>' +
 '<text x="192" y="124" font-size="11.5" fill="#4A5C68">ADP, oxaloacetate</text>' +
 '<text x="354" y="124" font-size="11.5" fill="#4A5C68">ADP, Ca&#178;&#8314;</text>' +
@@ -2392,7 +2392,7 @@ orderActivity('actBuildCycle','buildcycle',
 /* --- M2S2 · Reaction detective -------------------------------- */
 matchRows('actDetective','detective',[
   {heading:'Look at what changed, then decide on the chemistry'},
-  {text:'Citrate &rarr; isocitrate <span class="caption">a hydroxyl group moves to a neighbouring carbon</span>',
+  {text:'Citrate &rarr; isocitrate <span class="caption">a hydroxyl group moves to a neighboring carbon</span>',
    opts:['Isomerization','Oxidation','Hydration','Decarboxylation'], ans:'Isomerization',
    why:'Aconitase. Nothing is gained or lost \u2014 the atoms are rearranged so the next enzyme can oxidize the molecule.'},
   {text:'Isocitrate &rarr; &alpha;-ketoglutarate <span class="caption">an alcohol becomes a ketone and a carbon is lost</span>',

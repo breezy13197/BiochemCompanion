@@ -147,6 +147,12 @@ function checkTopic(topic) {
   if (main && MANIFEST.accent && MANIFEST.accent.toLowerCase() !== main.toLowerCase()) warn(`The manifest's accent ${MANIFEST.accent} is not the page's --green ${main}. The Study Hub shows the manifest's color.`);
   if (soft && MANIFEST.accentSoft && MANIFEST.accentSoft.toLowerCase() !== soft.toLowerCase()) warn(`The manifest's accentSoft ${MANIFEST.accentSoft} is not the page's --green-soft ${soft}.`);
   if (topic !== 'enzymes') {
+    /* Enzymes green where it sets the THEME (the page's <style> block or
+       the progress ring) is a leftover from copying another page. Inside a
+       figure, green can be deliberate (activation, a key's category color),
+       so there it is only flagged when light green is used for text, which
+       is below 4.5:1 on white; readable text should use #227957 or darker. */
+    const styleStart = html.indexOf('<style>'), styleEnd = html.indexOf('</style>');
     const left = [];
     ENZYME_GREENS.forEach((g) => {
       const re = new RegExp(g, 'gi');
@@ -154,10 +160,14 @@ function checkTopic(topic) {
       while ((m = re.exec(html))) {
         const lineText = html.slice(html.lastIndexOf('\n', m.index) + 1, html.indexOf('\n', m.index));
         if (/bd-fill\[style\*=/.test(lineText) || /^\s*(\/\*|\*|\/\/)/.test(lineText) || /styles\.css holds|engine\.js writes/.test(lineText)) continue;
-        left.push(`${g} (line ${lineOf(html, m.index)})`);
+        const inStyle = m.index > styleStart && m.index < styleEnd;
+        if (inStyle || /ringFill|class="ring"|stroke-width="5"/.test(lineText)) left.push(`${g} (line ${lineOf(html, m.index)})`);
       }
     });
-    if (left.length) warn(`${pageFile} still has Enzymes green in it, probably copied from another page: ${left.slice(0, 12).join(', ')}${left.length > 12 ? ', …' : ''}.`);
+    if (left.length) warn(`${pageFile} still has Enzymes green in its theme, probably copied from another page: ${left.slice(0, 12).join(', ')}${left.length > 12 ? ', …' : ''}.`);
+    const lightText = [];
+    html.replace(/<(text|tspan)\b[^>]*fill="#(2FA97A|38C48D)"/gi, (t, tag, c, at) => { lightText.push(`line ${lineOf(html, at)}`); return t; });
+    if (lightText.length) warn(`${pageFile} draws text in light green (#2FA97A), which is hard to read (about 3:1 on white): ${lightText.join(', ')}. Use #227957 or darker for text; keep the light green for shapes.`);
     if (!/\.mod-head\.current[^{]*\{[^}]*color/.test(style) && !/\.mod-head\.current\.mod-badge|\.mod-head\.current \.mod-badge/.test(style)) {
       warn(`${pageFile} does not re-color the rules that shared/styles.css writes in Enzymes dark green (#1C7554): .mod-head.current, .sub button.current, .pill, .opt.sel, and others. Copy the override block from aametabolism.html's <style> and change the color.`);
     }
@@ -239,13 +249,18 @@ function checkTopic(topic) {
   });
 
   // ---- 7. American spelling.
-  const text = [read(`banks/${topic}.js`), read(`banks/${topic}.manifest.js`), html].join('\n');
+  // Code comments are skipped: CLAUDE.md says to leave old British spellings
+  // in comments alone. Only text students can see (and strings) is checked.
+  const text = [read(`banks/${topic}.js`), read(`banks/${topic}.manifest.js`), html].join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
   const brits = new Set((text.match(BRITISH) || []).map((w) => w.toLowerCase()).filter((w) => !LATIN.test(w)));
   if (brits.size) warn(`British spellings (use American English): ${[...brits].join(', ')}.`);
 
   // ---- 8. Images.
+  const sStart = html.indexOf('<style>'), sEnd = html.indexOf('</style>');
   html.replace(/<img\b[^>]*>/g, (tag, at) => {
-    const src = (/\bsrc="([^"]+)"/.exec(tag) || [])[1];
+    const src = (/\bsrc=["']([^"']+)["']/.exec(tag) || [])[1];
+    if (!src || (at > sStart && at < sEnd)) return tag; // a mention in a comment or CSS, not an image
     if (/['"]\s*\+/.test(tag)) return tag; // markup built in code; can't check here
     if (!/\balt="[^"]+"/.test(tag) && !/\balt=""[^>]*aria-hidden/.test(tag)) warn(`An image near line ${lineOf(html, at)} has no alt text${src && !src.startsWith('data:') ? ' (' + src + ')' : ''}.`);
     if (src && !/^(data:|https?:)/.test(src) && !/['"+]/.test(src) && !fs.existsSync(path.join(root, src))) problem(`Image ${src} (line ${lineOf(html, at)}) does not exist.`);

@@ -253,7 +253,7 @@ var POOL = [
       'They hold oxygen less tightly and release less'
     ],
     answer: 0,
-    why: 'Carbon monoxide poisoning does two separate kinds of harm. It removes carrying capacity, and through cooperativity the occupied sites also push the remaining subunits into the high-affinity form, which shifts the curve left. The blood that is still carrying oxygen therefore gives less of it up in tissue, which is why the patient is worse off than an equivalent anaemia would suggest.'
+    why: 'Carbon monoxide poisoning does two separate kinds of harm. It removes carrying capacity, and through cooperativity the occupied sites also push the remaining subunits into the high-affinity form, which shifts the curve left. The blood that is still carrying oxygen therefore gives less of it up in tissue, which is why the patient is worse off than an equivalent anemia would suggest.'
   },
   {
     id: 'HUB-013',
