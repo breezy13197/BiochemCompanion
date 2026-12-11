@@ -109,6 +109,11 @@ var MANIFEST = {
     /* Hemoglobin vs myoglobin */
     'HGB-007':'m1s3',
     /* Oxygen coordination */
-    'HGB-016':'m2s3'
+    'HGB-016':'m2s3',
+    /* T⇌R equilibrium: these are Module 4 quiz questions, and the
+       area's own lesson (lab2) stays locked until Modules 1-5 are done,
+       so send students to the Module 4 curve simulator instead. */
+    'HGB-048':'m4s4',
+    'HGB-049':'m4s4'
   }
 };
