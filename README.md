@@ -99,6 +99,7 @@ the tests, the `docs/` folder of instructor notes, and this README.
 | `img/` | Images and figures. `img/aa/` holds the amino acid structures. |
 | `docs/` | Notes for the instructor, including the question writing guidelines. Not published. |
 | `tests/` | Automatic browser tests. See `tests/README.md`. |
+| 'tools/' | Holds BankBridge, which is used to edit question banks |
 | `.github/workflows/` | Checks that GitHub runs automatically on every change. |
 | `.claude/` | Settings, helpers, and reviewers for Claude Code. |
 | `CLAUDE.md` | Detailed project rules for Claude (and anyone else editing the code). |
