@@ -255,9 +255,10 @@ pre.out{
 
 @media print{
   @page{ margin:0.75in; }
-  body *{ visibility:hidden; }
-  #printarea, #printarea *{ visibility:visible; }
-  #printarea{ position:static; left:0; width:auto; }
+  /* Take the editor out of the printed layout entirely (display:none, not
+     visibility:hidden), so the printout starts at the top of page 1. */
+  body > *{ display:none !important; }
+  body > #printarea{ display:block !important; position:static; left:0; width:auto; }
   .pdoc{ padding:0; }
 }
 
@@ -971,8 +972,17 @@ function renderQEditor(E, it, idx){
     body.appendChild(field("Question stem","Positive wording, one idea, no more detail than the student needs.",
       textArea(it.stem, function(v){ it.stem = v; touch(); }, 3, "What happens to the reaction rate when...")));
   } else {
-    body.appendChild(field("Checkpoint key","The name used in the page markup: data-check=\"" + it.key + "\".",
-      textInput(it.key, function(v){ it.key = v.trim(); touch(); head.firstChild.textContent = "Checkpoint " + it.key; }, "c1")));
+    var keyIn = textInput(it.key, function(v){ it.key = v.trim(); touch(); head.firstChild.textContent = "Checkpoint " + it.key; }, "c1");
+    if(!it._new){
+      // The companion page and manifest refer to this key, which BankBridge
+      // cannot see. Renaming it here would break the page, so it is locked.
+      keyIn.readOnly = true;
+      keyIn.setAttribute("aria-readonly","true");
+    }
+    body.appendChild(field("Checkpoint key", it._new
+      ? "The name used in the page markup: data-check=\"" + it.key + "\". Add a matching spot to the companion page."
+      : "Locked. The companion page (data-check=\"" + it.key + "\") and its manifest use this name. To rename or remove it, ask Claude to update the page and manifest too.",
+      keyIn));
     body.appendChild(el("div",{class:"note", text:"A checkpoint's question text lives in the companion's HTML page, not in this file. Here you edit its answer choices and rationale."}));
   }
 
@@ -992,7 +1002,10 @@ function renderQEditor(E, it, idx){
       el("button",{class:"btn small danger del", text:"Remove", onclick:function(){
         if(it.options.length <= 2){ toast("A question needs at least two choices before you can remove another."); return; }
         it.options.splice(oi,1);
-        if(it.answer === oi) it.answer = 0; else if(it.answer > oi) it.answer--;
+        // Removing the correct choice leaves no answer marked, so the author must
+        // pick the new one; never promote a distractor to correct silently.
+        if(it.answer === oi){ it.answer = -1; toast("You removed the correct choice. Click 'Mark correct' on the right answer."); }
+        else if(it.answer > oi) it.answer--;
         markDirty(); renderEditor(); renderList(); renderStats();
       }})
     ]);
@@ -1063,7 +1076,7 @@ function addItem(){
     S.pool.push({id:nextId(), m:"", area:"", level:"", stem:"", options:["","","",""], answer:0, why:"", _extra:null});
     S.sel.pool = S.pool.length - 1;
   } else if(S.view === "checkpoints"){
-    S.checkpoints.push({key:nextCpKey(), options:["","","",""], answer:0, why:"", _extra:null});
+    S.checkpoints.push({key:nextCpKey(), options:["","","",""], answer:0, why:"", _extra:null, _new:true});
     S.sel.checkpoints = S.checkpoints.length - 1;
   } else {
     S.cards.push({id:nextCardId(), t:"", d:"", flip:false, _extra:null});
@@ -1077,7 +1090,7 @@ function duplicateItem(i){
   var copy = JSON.parse(JSON.stringify(items[i]));
   if(S.view === "pool") copy.id = nextId();
   else if(S.view === "cards") copy.id = nextCardId();
-  else copy.key = nextCpKey();
+  else { copy.key = nextCpKey(); copy._new = true; }
   items.splice(i+1, 0, copy);
   S.sel[S.view] = i + 1;
   markDirty(); render();
@@ -1086,6 +1099,12 @@ function duplicateItem(i){
 function deleteItem(i){
   var items = collection(), it = items[i];
   var label = it.id || it.key || "this item";
+  if(S.view === "checkpoints" && !it._new){
+    // The companion page and manifest still point at this checkpoint. Removing
+    // only its bank entry would stop the whole page from loading.
+    alert("Checkpoint " + it.key + " can't be retired from BankBridge.\n\nThe companion page shows it (data-check=\"" + it.key + "\") and the manifest may require it to unlock a section. Removing it from the bank alone would stop the page from loading.\n\nAsk Claude to remove it from the page, the manifest and the bank together.");
+    return;
+  }
   if(!confirm("Retire " + label + "?\n\nIt is removed from the bank, and its ID is recorded so it is never given to a future question. This cannot be undone from inside the tool — but nothing is written to your file until you save.")) return;
   if(it.id) S.retired.push(it.id);
   items.splice(i,1);
