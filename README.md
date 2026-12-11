@@ -82,7 +82,8 @@ files by hand:
 
 The settings for this are in `wrangler.jsonc`. The file `.assetsignore`
 lists everything that should **not** appear on the public website, such as
-the tests, the `docs/` folder of instructor notes, and this README.
+the tests, the `docs/` folder of instructor notes, the `lectures/` folder,
+and this README.
 
 ---
 
@@ -98,18 +99,77 @@ the tests, the `docs/` folder of instructor notes, and this README.
 | `shared/` | Code and styles that every page uses (navigation, quizzes, saving progress, the mobile menu). |
 | `img/` | Images and figures. `img/aa/` holds the amino acid structures. |
 | `docs/` | Notes for the instructor, including the question writing guidelines. Not published. |
+| `lectures/` | Your lecture PowerPoint files. **Kept only on your own computer**: never uploaded to GitHub or published (see below). |
 | `tests/` | Automatic browser tests. See `tests/README.md`. |
-| 'tools/' | Holds BankBridge, which is used to edit question banks |
+| `tools/` | Holds BankBridge (`tools/bankbridge.html`), the editor for question banks. |
 | `.github/workflows/` | Checks that GitHub runs automatically on every change. |
 | `.claude/` | Settings, helpers, and reviewers for Claude Code. |
 | `CLAUDE.md` | Detailed project rules for Claude (and anyone else editing the code). |
+| `package.json` | The list of testing tools the project needs, and the shortcut commands such as `npm test`. |
+| `wrangler.jsonc`, `.assetsignore` | Website publishing settings (see above). |
+| `.gitignore` | Files and folders Git leaves out of GitHub: `lectures/` and generated folders such as `node_modules/`. |
+
+---
+
+## The lectures folder (kept off GitHub)
+
+Put each companion's lecture PowerPoint (`.pptx`) in `lectures/`, one
+subfolder per companion, named like the companion's page:
+
+```
+lectures/
+  aminoacids/
+    Biochemistry - Proteins and Amino Acids.pptx
+  hemoglobin/
+    Biochemistry - Hemoglobin.pptx
+```
+
+**Why these files stay on your computer only.** The lectures are your
+teaching materials, not part of the student website, and they don't belong
+in a public place. So:
+
+- The `.gitignore` file tells Git (the tool that tracks changes and sends
+  them to GitHub) to ignore everything in `lectures/` except
+  `lectures/README.md`. Your lecture files can never be committed or pushed
+  by accident, and nobody who copies the project gets them.
+- `lectures/README.md` is the one exception. It is kept so the empty folder
+  still appears for anyone who copies the project, and it explains the same
+  rules.
+- `.assetsignore` also lists `lectures/`, so nothing in it is ever published
+  on the website.
+- Any plain-text copy Claude makes of a lecture to work from (for example a
+  Markdown file next to the `.pptx`) is ignored by Git as well.
+
+**What this means in practice:**
+
+- **Back the lectures up yourself.** GitHub is not keeping a copy of them.
+  Keep the originals wherever you normally store course files (OneDrive,
+  Google Drive, and so on).
+- **On another computer, the folder will be empty.** Copy the lectures you
+  need into it by hand.
+- **Claude only sees the lectures when it runs on your own computer.**
+  Claude Code in the desktop app or a terminal, opened in this project
+  folder, can read `lectures/`. A cloud session (started from claude.ai or
+  the Claude app) works from the copy on GitHub, so it has no lectures; in
+  that case, attach the `.pptx` to your message instead.
 
 ---
 
 ## Editing questions
 
-Question banks are usually edited with **BankBridge**, a separate tool.
-BankBridge rewrites a whole bank file each time it saves, so:
+Question banks are usually edited with **BankBridge**, which lives in this
+project at `tools/bankbridge.html`. To use it:
+
+1. Double-click `tools/bankbridge.html` to open it in your browser.
+2. Open the bank you want to change (for example `banks/enzymes.js`).
+3. Make your changes, then press **Download**. BankBridge saves a complete
+   new copy of the bank to your Downloads folder. Nothing on your computer
+   changes until you do this.
+4. Move the downloaded file into the `banks/` folder, replacing the old one.
+   Keep a copy of the old file until you have opened the companion and
+   checked that the questions still appear.
+
+BankBridge writes the whole bank file from scratch each time it saves, so:
 
 - **Keep bank files as data only.** Anything BankBridge doesn't recognize
   (new fields, extra code) is silently deleted the next time it saves.
@@ -271,6 +331,12 @@ Test desktop Chrome, the "known good" comparison:
 npm run test:chrome
 ```
 
+Test desktop Safari's engine:
+
+```bash
+npm run test:safari
+```
+
 Test every browser (slow: about 4–5 minutes per browser):
 
 ```bash
@@ -288,6 +354,20 @@ to `main`, automatically runs the bank checker plus the iPhone and Chrome
 browser tests on GitHub. A **green check** means everything passed. A **red
 X** means something needs fixing (or explaining) before the change is merged.
 The plain-language failure list is on that run's **Summary** page on GitHub.
+
+### Automatic checks while Claude edits
+
+When Claude Code edits a file in this project, two small checks run by
+themselves straight afterward (they are set up in `.claude/settings.json`):
+
+- **Bank guard** (`.claude/hooks/bank-guard.js`): when the edited file is a
+  bank or manifest, it runs the bank checker on that topic. It also warns
+  if the edit added anything BankBridge would later delete.
+- **Syntax check** (`.claude/hooks/syntax-check.js`): when the edited file
+  contains JavaScript, it checks the code for typing mistakes such as a
+  missing bracket, which could otherwise blank out a whole page.
+
+If either finds a problem, Claude is told right away and fixes it.
 
 ---
 
@@ -308,5 +388,8 @@ devices.
 - "How the code fits together" above: where to make a change and which names must never change.
 - `CLAUDE.md`: the full set of project rules and conventions.
 - `tests/README.md`: a detailed guide to the browser tests.
-- `.claude/skills/new-companion/SKILL.md`: the step-by-step recipe Claude follows to build a new companion from a lecture PowerPoint. In Claude Code, type `/new-companion <topic-id>` to start it. It always stops to let you choose the colors and approve the outline before it builds anything.
+- `lectures/README.md`: where the lecture PowerPoints go and why they stay off GitHub.
+- `.claude/skills/new-companion/SKILL.md`: the step-by-step recipe Claude follows to build a new companion from a lecture PowerPoint. In Claude Code, type `/new-companion <topic-id>` to start it. Put the lecture in `lectures/<topic-id>/` first so Claude can find it. It always stops to let you choose the colors and approve the outline before it builds anything.
+- `/check-bank`: in Claude Code, runs the bank checker and explains anything it finds.
+- `.claude/agents/`: two reviewers Claude can call on. **question-reviewer** checks quiz questions for correct answer keys, fair wording and American spelling; **ios-reviewer** checks pages for problems that only show up on iPhones and iPads. They only report problems; they never change files.
 - `docs/ios-fixes.md`: a list of iPhone and iPad problems found in a review, with suggested fixes.
