@@ -51,6 +51,8 @@ detail and adds instructions written for Claude.
 | `shared/styles.css` | Shared styles. |
 | `img/` | Images. `img/aa/` holds amino acid structures (see its README). |
 | `tests/` | Browser tests (Playwright). `tests/README.md` explains them for the owner. |
+| `tools/bankbridge.html` | BankBridge, the owner's question bank editor (see below). |
+| `lectures/` | The owner's lecture PowerPoints, one subfolder per companion. Local only: ignored by git (except its README) and by `.assetsignore`. |
 
 ## Rules that are easy to break
 
@@ -235,6 +237,12 @@ read files:
 
 - `node_modules/`, `test-results/` and `playwright-report/` are generated and
   ignored by git. Never commit them.
+- `lectures/` holds the owner's own lecture files and stays on their computer.
+  Never commit or publish the lecture files themselves (no `git add -f`).
+  Images taken from a lecture for a companion's figures belong in `img/` as
+  usual. Text or Markdown copies made from a lecture go in the same
+  subfolder, where git ignores them. A cloud session has no lectures: ask the
+  owner to attach the `.pptx` instead.
 - Scientific content (stems, options, `why` explanations) should be accurate and
   current. When changing it, check claims against reliable sources (PubMed is
   available).

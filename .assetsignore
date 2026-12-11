@@ -28,3 +28,6 @@ node_modules
 
 # Notes for the instructor (not for students)
 /docs
+
+# Lecture PowerPoints (kept only on the instructor's computer; see lectures/README.md)
+/lectures
