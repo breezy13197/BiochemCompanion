@@ -136,6 +136,10 @@ code{background:#F1F5F7;padding:1px 5px;border-radius:5px;font-size:.92em}
 .choice.right{border-color:var(--green);background:var(--green-soft)}
 .choice.wrong{border-color:var(--rose);background:var(--rose-soft)}
 .mark{font-weight:700;margin-right:6px}
+/* "Your answer" / "Correct answer" labels added to quiz choices after grading */
+.ans-tag{display:block;margin-top:4px;font-size:.8rem;font-weight:650;color:var(--ink-soft)}
+.choice.right .ans-tag{color:var(--green-ink)}
+.choice.wrong .ans-tag{color:var(--rose-ink)}
 .feedback{display:none;margin-top:12px;padding:14px 16px;border-radius:var(--r-sm);
   background:#fff;border-left:4px solid var(--green);font-size:.94rem}
 .feedback.show{display:block}
@@ -232,6 +236,9 @@ tbody tr:last-child td{border-bottom:0}
   background:#fff;border:1.5px solid var(--green);color:#1C7554;font-weight:600;font-size:.85rem;
   box-shadow:0 8px 20px rgba(29,43,51,.2);transform:translate(-50%,-50%);opacity:.95}
 .dnd-pill.dragging{opacity:.3}
+/* Tap-or-keyboard placement: the chosen pill, and a visible focus ring on rows */
+.dnd-pill.picked{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft)}
+.dnd-slot:focus-visible{outline:3px solid var(--green-ink);outline-offset:2px}
 
 .fc-stage{perspective:1200px;margin:18px 0 10px}
 .fc{position:relative;height:215px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}

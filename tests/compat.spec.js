@@ -811,3 +811,69 @@ test('17. resume: Home keeps offering Continue to the last section', async ({ pa
   await expect.soft(cta, 'a ?s= link did not update the place to continue from').toHaveAttribute('data-go', other);
   expect.soft(problems).toEqual([]);
 });
+
+/* ============================================================
+   24. A MISS STAYS QUEUED UNTIL ITS OWN LESSON IS REASSESSED
+   Amino Acids' "Post-translational modifications" area spans two
+   lessons. A miss queued for one lesson must not be cleared by a
+   perfect quiz that never asked about that lesson, and must clear
+   once a quiz answers that lesson's questions correctly.
+   ============================================================ */
+test('24. review queue: a right answer elsewhere does not clear a missed lesson', async ({ page }) => {
+  const AREA = 'Post-translational modifications';
+  async function perfectQuiz(remap) {
+    await page.goto('/aminoacids.html?s=m5home');
+    await page.evaluate((area) => { state.review = {}; state.review[area] = { ts: 1, quiz: 'm5', ids: ['AA-058'] }; saveState(); }, AREA);
+    await page.goto('/aminoacids.html?s=m5quiz');
+    return page.evaluate((remap) => {
+      /* remap: pretend AA-058 is taught in a lesson this quiz never asks about */
+      if (remap) MANIFEST.questionSection['AA-058'] = 'm4s2';
+      const sec = document.querySelector('.section[data-key="m5quiz"]');
+      sec.querySelectorAll('.q').forEach((w) => {
+        const q = POOL.find((x) => w.textContent.indexOf(x.stem) > -1);
+        [...w.querySelectorAll('.choice')].find((b) => b.textContent.indexOf(q.options[q.answer]) > -1).click();
+      });
+      [...sec.querySelectorAll('button')].find((b) => /Submit/.test(b.textContent)).click();
+      return state.review;
+    }, remap);
+  }
+  const kept = await perfectQuiz(true);
+  expect(kept[AREA] && kept[AREA].ids, 'a miss about an unasked lesson was cleared').toEqual(['AA-058']);
+  const cleared = await perfectQuiz(false);
+  expect(cleared[AREA], 'a lesson answered correctly should leave the queue').toBeUndefined();
+});
+
+/* ============================================================
+   25. HUB: THE ADAPTIVE PREVIEW PROMISES ONLY WHAT THE ROUND ASKS
+   Seeds several weak hub areas, one of which has only integration
+   questions, then asks for a concept-only round. That area must be
+   listed as excluded with a reason, and every area the preview does
+   promise must appear in the round, even with one question slot.
+   ============================================================ */
+test('25. hub: adaptive preview and round agree', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    const areas = ['Clinical and pharmacologic integration', 'Ionization, pH and charge', 'Structure and function across proteins',
+      'Catalysis and kinetics in context', 'Cooperativity and allosteric control', 'Signal amplification and control', 'Membranes, gradients and energy'];
+    H.history = [{ ts: Date.now(), mode: 'normal', items: [], byArea: areas.reduce((o, a) => { o['hub::' + a] = { got: 0, total: 3 }; return o; }, {}) }];
+    const conceptOnly = planAdaptive({ topics: ['hub'], levels: ['concept'], count: 8, preferUnseen: true, priority: [] });
+    let missing = 0;
+    [8, 3, 1].forEach((count) => {
+      for (let t = 0; t < 10; t++) {
+        const built = buildAdaptive({ topics: ['hub'], levels: [], count: count, preferUnseen: true, priority: [] });
+        if (built.items.length > count) missing += 100;
+        built.areas.forEach((e) => { if (!built.items.some((x) => x.topic === e.topic && x.q.area === e.area)) missing++; });
+      }
+    });
+    const first = planAdaptive({ topics: ['hub'], levels: [], count: 8, preferUnseen: true, priority: ['hub::Membranes, gradients and energy'] }).targets[0].area;
+    return {
+      excluded: conceptOnly.skipped.filter((x) => x.e.area === 'Clinical and pharmacologic integration').map((x) => x.why),
+      promisedClinical: conceptOnly.targets.some((e) => e.area === 'Clinical and pharmacologic integration'),
+      missing: missing, first: first,
+    };
+  });
+  expect(r.promisedClinical, 'a concept-only round promised an integration-only area').toBe(false);
+  expect(r.excluded.join(' '), 'the excluded area needs a reason').toMatch(/no concept questions/);
+  expect(r.missing, 'a promised target was missing from the round').toBe(0);
+  expect(r.first, "this attempt's own miss should come first").toBe('Membranes, gradients and energy');
+});

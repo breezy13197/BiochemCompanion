@@ -13,6 +13,12 @@
    21. Hub dashboard: a new student is pointed at the companions first,
        with a short diagnostic exam on offer, not an adaptive review
        that has nothing to adapt to yet.
+   22. Enzymes class matching: every class can be placed, revised and
+       returned to the tray with only a keyboard, and an untouched board
+       is not graded.
+   23. Companion quiz answers: a radio group that Tab enters once, the
+       arrow keys move through, and whose graded result says "Your
+       answer" and "Correct answer" in words.
    ============================================================ */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -164,4 +170,59 @@ test('21. hub dashboard: a new student is pointed at the companions first', asyn
   await expect(buttons.first()).toHaveClass(/primary/);
   await expect(page.locator('.hero .cta')).toContainText('Take a diagnostic exam');
   await expect(page.locator('.hero .cta'), 'adaptive review has nothing to target yet').not.toContainText('adaptive');
+});
+
+/* ---------- 22. enzyme class matching without dragging ---------- */
+test('22. enzymes: class matching works with only a keyboard', async ({ page }) => {
+  await page.goto('/enzymes.html?s=m3s1');
+  const answers = await page.evaluate(() => CLASS_TREE.map((r) => r.answer));
+  // An untouched board is not graded or saved.
+  await page.locator('#dndCheck').click();
+  await expect(page.locator('#dndScore')).toContainText('every row');
+  expect(await page.evaluate(() => state.activities.tree), 'an empty board was saved').toBeFalsy();
+  for (const ans of answers) {
+    await page.locator('#dndTray .dnd-pill', { hasText: ans }).first().focus();
+    await page.keyboard.press('Enter');
+    await page.locator(`.dnd-slot[data-answer="${ans}"]`).focus();
+    await page.keyboard.press('Enter');
+  }
+  const first = page.locator('.dnd-slot').first();
+  await expect(first).toHaveAttribute('aria-label', new RegExp(': ' + answers[0] + '$'));
+  // Revise: choose the placed pill through its row, then send it back.
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#dndUnplace').focus();
+  await page.keyboard.press('Enter');
+  await expect(first).toHaveAttribute('aria-label', /: empty$/);
+  await expect(page.locator('#dndStatus')).toContainText('returned to the tray');
+  // Put it back and grade.
+  await page.locator('#dndTray .dnd-pill').first().focus();
+  await page.keyboard.press('Enter');
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#dndCheck').click();
+  await expect(page.locator('#dndScore')).toHaveText(`${answers.length} of ${answers.length} correct.`);
+});
+
+/* ---------- 23. companion quiz answers are a radio group ---------- */
+test('23. companion quiz: answers are a radio group with spoken results', async ({ page }) => {
+  await page.goto('/enzymes.html?s=m1quiz');
+  const q = page.locator('.section.active .q').first();
+  const group = q.locator('[role="radiogroup"]');
+  await expect(group).toHaveAttribute('aria-labelledby', /.+/);
+  await expect(q.locator('[role="radio"][tabindex="0"]'), 'Tab should enter the set once').toHaveCount(1);
+  await q.locator('[role="radio"]').first().focus();
+  await page.keyboard.press('ArrowDown');
+  const focused = page.locator(':focus');
+  await expect(focused).toHaveAttribute('aria-checked', 'true');
+  await expect(q.locator('[aria-checked="true"]')).toHaveCount(1);
+  // Answer the rest and submit: results are stated in words, not only color.
+  await page.evaluate(() => {
+    const sec = document.querySelector('.section.active');
+    sec.querySelectorAll('.q').forEach((w) => { if (!w.querySelector('[aria-checked="true"]')) w.querySelector('.choice').click(); });
+    [...sec.querySelectorAll('button')].find((b) => /Submit/.test(b.textContent)).click();
+  });
+  await expect(q.locator('.ans-tag').first()).toBeVisible();
+  const tags = await q.locator('.ans-tag').allTextContents();
+  expect(tags.some((t) => /Correct answer|Your answer · correct/.test(t)), 'the correct answer is labeled').toBe(true);
 });
