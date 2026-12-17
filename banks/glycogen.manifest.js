@@ -131,6 +131,6 @@ var MANIFEST = {
      Every active HUB- question with m:'glycogen' needs a line here. */
   hubSection: {
     'HUB-027':'m4s3', 'HUB-028':'m4s1', 'HUB-029':'m2s3',
-    'HUB-030':'m3s2', 'HUB-031':'m1s3', 'HUB-032':'m5s2'
+    'HUB-030':'m3s2', 'HUB-032':'m5s2'
   }
 };

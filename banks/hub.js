@@ -515,7 +515,7 @@ var POOL = [
   },
   {
     id: 'HUB-031',
-    m: 'glycogen',
+    m: 'enzymes',
     area: 'Catalysis and kinetics in context',
     level: 'application',
     stem: 'As blood glucose rises from fasting to fed levels, the liver enzyme that phosphorylates glucose speeds up in step, while the muscle enzyme barely changes its rate. Which difference in the liver enzyme explains this?',
