@@ -113,5 +113,12 @@ var MANIFEST = {
     'Oxygen and redox balance'           : 'm5s1',
     'Metabolic fate of pyruvate'         : 'm5s2',
     'Aerobic and anaerobic efficiency'   : 'm5s3'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'cac' needs a line here. */
+  hubSection: {
+    'HUB-033':'m2s2', 'HUB-034':'m4s1', 'HUB-035':'m3s4',
+    'HUB-036':'m3s3', 'HUB-037':'m3s1', 'HUB-038':'m5s2'
   }
 };

@@ -196,7 +196,7 @@ in more detail, plus instructions written for Claude.)
 |---|---|
 | A question, checkpoint, flashcard, or its explanation | `banks/<topic>.js` (usually through BankBridge) |
 | A companion's modules, sections, which checkpoints unlock a section, its colors, or its summaries | `banks/<topic>.manifest.js` |
-| Which lesson a missed question sends the student to | `areaSection` or `questionSection` in `banks/<topic>.manifest.js` |
+| Which lesson a missed question sends the student to | `areaSection` or `questionSection` in `banks/<topic>.manifest.js`; for a Study Hub question, `hubSection` in its home companion's manifest |
 | A figure, a lesson's wording, or one topic's own activity | `<topic>.html` |
 | Navigation, locking, quizzes, or the final exam for every companion | `shared/engine.js` |
 | Questions that combine topics | `banks/hub.js` |

@@ -205,7 +205,7 @@ function checkTopic(name, allIds, topicIds) {
   if (!MF.file || !fs.existsSync(path.join(ROOT, MF.file))) problem(t, `Manifest file '${MF.file}' does not exist, so the hub's link would be broken.`);
 
   const page = readPage(path.join(ROOT, MF.file || name + '.html'));
-  const sectionKeys = {}, moduleIds = {}, usedChecks = {}, quizIds = {};
+  const sectionKeys = {}, moduleIds = {}, usedChecks = {}, quizIds = {}, quizSections = {};
   MF.modules.forEach((mod) => {
     if (moduleIds[mod.id]) problem(t, `Module id '${mod.id}' appears twice in the manifest.`);
     moduleIds[mod.id] = true;
@@ -219,7 +219,7 @@ function checkTopic(name, allIds, topicIds) {
         if (usedChecks[c]) warn(t, `Checkpoint '${c}' is required by two sections ('${usedChecks[c]}' and '${s.key}').`);
         usedChecks[c] = s.key;
       });
-      if (s.quiz) quizIds[s.quiz] = s.key;
+      if (s.quiz) { quizIds[s.quiz] = s.key; quizSections[s.key] = true; }
     });
   });
   MF.modules.forEach((mod) => {
@@ -277,6 +277,32 @@ function checkTopic(name, allIds, topicIds) {
     if (!poolIds[id]) warn(t, `questionSection lists '${id}', but no question in banks/${name}.js has that id. Check the spelling, or remove the line if the question was retired.`);
     if (!sectionKeys[qSec[id]]) problem(t, `questionSection sends '${id}' to section '${qSec[id]}', which does not exist.`);
   });
+
+  /* Study Hub questions sent to this companion's lessons (hubSection) */
+  const hSec = MF.hubSection || {};
+  const hub = hubPool();
+  Object.keys(hSec).forEach((id) => {
+    const hq = hub[id];
+    if (!hq) warn(t, `hubSection lists '${id}', but banks/hub.js has no question with that id. Check the spelling, or remove the line if the question was retired.`);
+    else if (hq.m !== name) warn(t, `hubSection lists '${id}', but that Hub question's home companion (m) is '${hq.m}', so the Study Hub looks it up there instead. Move the line to banks/${hq.m}.manifest.js.`);
+    if (!sectionKeys[hSec[id]]) problem(t, `hubSection sends '${id}' to section '${hSec[id]}', which does not exist.`);
+    else if (quizSections[hSec[id]]) warn(t, `hubSection sends '${id}' to '${hSec[id]}', which is a quiz or exam, not a lesson.`);
+  });
+  Object.keys(hub).forEach((id) => {
+    if (hub[id].m === name && !hSec[id]) problem('hub', `${id} (home companion '${name}') has no line in hubSection in banks/${name}.manifest.js, so a student who misses it in a Hub exam gets no lesson link.`);
+  });
+}
+
+/* The Hub's own questions, by id (loaded once). */
+let hubCache = null;
+function hubPool() {
+  if (hubCache) return hubCache;
+  hubCache = {};
+  const file = path.join(BANKS, 'hub.js');
+  if (!fs.existsSync(file)) return hubCache;
+  const ctx = vm.createContext({});
+  if (load(file, ctx) === true && Array.isArray(ctx.POOL)) ctx.POOL.forEach((q) => { if (q && q.id) hubCache[q.id] = q; });
+  return hubCache;
 }
 
 /* ---------- main ---------- */

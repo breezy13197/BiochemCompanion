@@ -97,5 +97,12 @@ var MANIFEST = {
     'OXP-035':'m4s2', 'OXP-071':'m4s2', 'OXP-072':'m4s2',
     /* Inhibitors and uncouplers */
     'OXP-042':'m5s2', 'OXP-043':'m5s2', 'OXP-044':'m5s2', 'OXP-045':'m5s2'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'oxphos' needs a line here. */
+  hubSection: {
+    'HUB-039':'m1s2', 'HUB-040':'m2s2', 'HUB-041':'m3s1',
+    'HUB-042':'m5s1', 'HUB-043':'m5s1', 'HUB-044':'m5s2'
   }
 };

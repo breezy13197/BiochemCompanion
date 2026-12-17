@@ -90,5 +90,12 @@ var MANIFEST = {
     'Serotonin & melatonin'               : 'm5s2',
     'Histamine & glutathione'             : 'm5s3',
     'Pathway disruptions'                 : 'm5s4'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'aametabolism' needs a line here. */
+  hubSection: {
+    'HUB-045':'m2s4', 'HUB-046':'m5s1', 'HUB-047':'m2s4',
+    'HUB-048':'m2s1', 'HUB-049':'m4s3', 'HUB-050':'m2s4'
   }
 };

@@ -1462,14 +1462,19 @@ function renderExamSetup(adaptive){
     var weakAll = rankedWeak(0.5).filter(function(e){ return EXAMSETUP.topics.indexOf(e.topic) > -1; });
     if(!weakAll.length){
       M.appendChild(el("div",{class:"note warn", text:
-        "There is not enough evidence yet to target anything. Finish some checkpoints inside a companion, or sit one ordinary practice exam, and the adaptive round will have something to work from. Until then it behaves like a normal exam."}));
+        "There is not enough evidence yet to target anything. Take a module quiz inside a companion, or sit one ordinary practice exam, and the adaptive round will have something to work from. Until then it behaves like a normal exam."}));
     } else {
       var n = el("div",{class:"note"});
       n.appendChild(el("div",{style:"font-weight:650;margin-bottom:6px", text:"What this round will target"}));
       var ul = el("div",{});
       weakAll.slice(0,5).forEach(function(e){
         ul.appendChild(el("div",{style:"margin:3px 0"}, [
-          el("span",{class:"chip bad", text: Math.round(e.score*100) + "% gap"}),
+          /* Plain evidence, not a percentage: the blended score mixes
+             hub exams, companion quizzes and the review list with
+             recency weights, so "73% gap" would claim false precision. */
+          el("span",{class:"chip bad", text: e.asked
+            ? "Missed " + (e.asked - e.right) + " of " + e.asked
+            : "On review list"}),
           el("span",{text:" " + e.area + " — " + (HUB.byId[e.topic] ? HUB.byId[e.topic].title.split(":")[0] : e.topic) +
             (e.why.length ? " (" + e.why[0] + ")" : "")})
         ]));
@@ -2006,13 +2011,17 @@ function renderResults(score, correct, byArea, byTopic, rows, auto){
    the question's area decides, through areaSection. The link uses the
    companion's ?s= route, so it opens that lesson directly instead of
    the companion's home page. Hub questions (HUB-…) are routed through
-   the companion named in their m field. */
+   the companion named in their m field, using that companion's
+   hubSection list (Hub areas never match a companion's own areas). */
 function lessonLink(topicId, q){
   if(!q) return null;
-  var t = HUB.byId[topicId === "hub" ? q.m : topicId];
+  var isHub = topicId === "hub";
+  var t = HUB.byId[isHub ? q.m : topicId];
   if(!t || !t.manifest || !t.file) return null;
   var mf = t.manifest;
-  var key = (mf.questionSection && mf.questionSection[q.id]) || (mf.areaSection && mf.areaSection[q.area]);
+  var key = isHub
+    ? (mf.hubSection && mf.hubSection[q.id])
+    : ((mf.questionSection && mf.questionSection[q.id]) || (mf.areaSection && mf.areaSection[q.area]));
   if(!key) return null;
   var label = null;
   (mf.modules || []).forEach(function(m){ (m.sections || []).forEach(function(s){ if(s.key === key) label = s.label; }); });

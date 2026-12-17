@@ -105,5 +105,12 @@ var MANIFEST = {
     'Antimetabolite drugs'            : 'm5s1',
     'Nucleotide catabolism'           : 'm5s2',
     'Uric acid and gout'              : 'm5s3'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'nucleotides' needs a line here. */
+  hubSection: {
+    'HUB-021':'m4s1', 'HUB-022':'m1s2', 'HUB-023':'m5s3',
+    'HUB-025':'m4s2', 'HUB-026':'m5s3', 'HUB-057':'m4s2'
   }
 };

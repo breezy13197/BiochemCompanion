@@ -92,5 +92,12 @@ var MANIFEST = {
     'Comparing pathways' : 'm3s3',
     'Signal termination' : 'm4s1',
     'Broken switches & cancer' : 'm4s2'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'signaling' needs a line here. */
+  hubSection: {
+    'HUB-005':'m2s2', 'HUB-006':'m1s2', 'HUB-011':'m1s3',
+    'HUB-015':'m2s2', 'HUB-018':'m1s1'
   }
 };
