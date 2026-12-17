@@ -173,7 +173,7 @@ var POOL = [
     m: 'aminoacids',
     area: 'Structure and function across proteins',
     level: 'concept',
-    stem: 'Which residue most often disrupts a regular alpha helix, and so tends to appear near a helix\u2019s ends or in turns rather than in its middle?',
+    stem: 'Which residue most often disrupts a regular alpha helix?',
     options: [
       'Proline',
       'Alanine',
@@ -346,7 +346,7 @@ var POOL = [
       'A vesicle that fuses with the surface'
     ],
     answer: 0,
-    why: 'Aquaporins are channels: an open, selective path that molecules stream through without the protein changing shape for each one. Carriers must bind, switch conformation and release for every molecule, which caps their throughput orders of magnitude lower. Neither channels nor these carriers spend ATP, and on their own neither moves anything against its gradient. A carrier can move a molecule uphill only when it couples that movement to another ion flowing down its gradient, as SGLT1 does with sodium and glucose.'
+    why: 'Aquaporins are channels: an open, selective path that molecules stream through without the protein changing shape for each one. Carriers must bind, switch conformation and release for every molecule, which caps their throughput orders of magnitude lower. Neither channels nor these carriers spend ATP, and on their own neither moves anything against its gradient. A carrier can move a molecule uphill only when it couples that movement to another ion flowing down its gradient, as SGLT1 does with sodium and glucose. Vasopressin does raise water permeability in the kidney by fusing vesicles that carry aquaporin-2 into the membrane, but that changes how many channels there are, not how fast each one conducts. Pumps are slower still, because every cycle needs ATP hydrolysis and a change of shape.'
   },
   {
     id: 'HUB-019',
@@ -521,12 +521,12 @@ var POOL = [
     stem: 'As blood glucose rises from fasting to fed levels, the liver enzyme that phosphorylates glucose speeds up in step, while the muscle enzyme barely changes its rate. Which difference in the liver enzyme explains this?',
     options: [
       'A higher Km, so its rate tracks a wide range of levels',
-      'A lower Km, so its rate tracks a wide range of levels',
-      'A higher Km, so its rate saturates at low levels',
-      'A lower Km, so its rate saturates at low levels'
+      'A lower Km, so its rate saturates at low levels',
+      'A higher Vmax, so it works faster at every level',
+      'Product inhibition, so it slows as glucose 6-phosphate builds'
     ],
     answer: 0,
-    why: 'The liver enzyme has a Km well above normal blood glucose, so its rate keeps climbing as portal glucose climbs after a meal, and the liver acts as a buffer for the rest of the body. The muscle enzyme has a Km far below normal blood glucose, so it is already near maximum at rest and cannot speed up much when more arrives. A low Km means early saturation, which is the correct description of muscle rather than liver, so the two options pairing a low Km with a wide working range or a high Km with early saturation contradict what Km means. This compares the enzymes only: how much glucose muscle actually takes up also depends on GLUT4 transporters, which insulin and exercise bring to the cell surface.'
+    why: 'The liver enzyme has a Km well above normal blood glucose, so its rate keeps climbing as portal glucose climbs after a meal, and the liver acts as a buffer for the rest of the body. The muscle enzyme has a Km far below normal blood glucose, so it is already near maximum at rest and cannot speed up much when more arrives. A low Km with early saturation is the correct description of the muscle enzyme, not the liver one. A higher Vmax would raise the rate at every glucose level but would not make the rate follow glucose across the fed range; that depends on Km. Inhibition by glucose 6-phosphate is a feature of muscle hexokinase, not the liver enzyme. This compares the enzymes only: how much glucose muscle actually takes up also depends on GLUT4 transporters, which insulin and exercise bring to the cell surface.'
   },
   {
     id: 'HUB-032',
@@ -706,7 +706,7 @@ var POOL = [
       'Arterial oxygen content is lower than expected'
     ],
     answer: 0,
-    why: 'The two poisons fail at different points. Carbon monoxide occupies some heme sites, so blood carries less oxygen, and the sites left free hold their oxygen more tightly and release it less readily in the tissues. The tissues still extract what they can, so venous blood returns depleted. Cyanide blocks complex IV, so oxygen is delivered normally and simply cannot be used \u2014 it goes back to the heart still bound, and the venous blood looks arterialized. Both produce lactate because both leave the cell dependent on glycolysis, which is why the acidosis alone does not separate them.'
+    why: 'The two poisons fail at different points. Carbon monoxide occupies some heme sites, so blood carries less oxygen, and the sites left free hold their oxygen more tightly and release it less readily in the tissues. The tissues still extract what they can, so venous blood returns depleted. Cyanide blocks complex IV, so oxygen is delivered normally and simply cannot be used \u2014 it goes back to the heart still bound, and the venous blood looks arterialized. Both produce lactate because both leave the cell dependent on glycolysis, which is why the acidosis alone does not separate them. Low arterial oxygen content would point to carbon monoxide, and high arterial content fits neither poison.'
   },
   {
     id: 'HUB-044',
@@ -912,10 +912,10 @@ var POOL = [
     options: [
       'It supplies reduced folate beyond the blocked enzyme',
       'It reduces dihydrofolate in place of the blocked enzyme',
-      'It lets thymidylate synthase work without any folate',
+      'It speeds up thymidylate synthase to offset the block',
       'It breaks a covalent bond between drug and enzyme'
     ],
     answer: 0,
-    why: 'Leucovorin is 5-formyl-tetrahydrofolate, a folate that is already in its reduced form. Cells convert it into the tetrahydrofolate cofactors that thymidylate synthase and purine synthesis need without passing through dihydrofolate reductase, so the enzyme can stay inhibited while DNA precursors are still made. That is why it is called a rescue: it goes around the block rather than removing it. Leucovorin is a cofactor, not an enzyme, so it cannot reduce dihydrofolate itself, and thymidylate synthase cannot make dTMP without its folate partner. Methotrexate binds the enzyme very tightly but not covalently. At high doses leucovorin also competes with methotrexate for entry into cells, which adds to the rescue, but bypassing the blocked step is the main reason it works.'
+    why: 'Leucovorin is 5-formyl-tetrahydrofolate, a folate that is already in its reduced form. Cells convert it into the tetrahydrofolate cofactors that thymidylate synthase and purine synthesis need without passing through dihydrofolate reductase, so the enzyme can stay inhibited while DNA precursors are still made. That is why it is called a rescue: it goes around the block rather than removing it. Leucovorin is a cofactor, not an enzyme, so it cannot reduce dihydrofolate itself, and speeding up thymidylate synthase would not help, because that enzyme still needs a reduced folate partner to make dTMP. Methotrexate binds the enzyme very tightly but not covalently. At high doses leucovorin also competes with methotrexate for entry into cells, which adds to the rescue, but bypassing the blocked step is the main reason it works.'
   }
 ];
