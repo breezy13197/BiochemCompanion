@@ -821,26 +821,33 @@ test('17. resume: Home keeps offering Continue to the last section', async ({ pa
    ============================================================ */
 test('24. review queue: a right answer elsewhere does not clear a missed lesson', async ({ page }) => {
   const AREA = 'Post-translational modifications';
-  async function perfectQuiz(remap) {
+  /* The quiz draws its questions at random, so the queued miss is chosen
+     after the quiz appears: a question from this area that the quiz did
+     NOT ask. "elsewhere" moves its lesson to one this quiz never covers;
+     otherwise it shares a lesson with a question the quiz did ask. */
+  async function perfectQuiz(elsewhere) {
     await page.goto('/aminoacids.html?s=m5home');
-    await page.evaluate((area) => { state.review = {}; state.review[area] = { ts: 1, quiz: 'm5', ids: ['AA-058'] }; saveState(); }, AREA);
+    await page.evaluate(() => { state.review = {}; saveState(); });
     await page.goto('/aminoacids.html?s=m5quiz');
-    return page.evaluate((remap) => {
-      /* remap: pretend AA-058 is taught in a lesson this quiz never asks about */
-      if (remap) MANIFEST.questionSection['AA-058'] = 'm4s2';
+    return page.evaluate(({ area, elsewhere }) => {
       const sec = document.querySelector('.section[data-key="m5quiz"]');
-      sec.querySelectorAll('.q').forEach((w) => {
-        const q = POOL.find((x) => w.textContent.indexOf(x.stem) > -1);
+      const shown = [...sec.querySelectorAll('.q')].map((w) => POOL.find((x) => w.textContent.indexOf(x.stem) > -1));
+      const askedHere = shown.find((q) => q.area === area);
+      const missed = POOL.find((q) => q.area === area && shown.indexOf(q) < 0);
+      MANIFEST.questionSection[missed.id] = elsewhere ? 'm4s2' : lessonFor(askedHere);
+      state.review = {}; state.review[area] = { ts: 1, quiz: 'm5', ids: [missed.id] };
+      sec.querySelectorAll('.q').forEach((w, i) => {
+        const q = shown[i];
         [...w.querySelectorAll('.choice')].find((b) => b.textContent.indexOf(q.options[q.answer]) > -1).click();
       });
       [...sec.querySelectorAll('button')].find((b) => /Submit/.test(b.textContent)).click();
-      return state.review;
-    }, remap);
+      return { entry: state.review[area], id: missed.id };
+    }, { area: AREA, elsewhere });
   }
   const kept = await perfectQuiz(true);
-  expect(kept[AREA] && kept[AREA].ids, 'a miss about an unasked lesson was cleared').toEqual(['AA-058']);
+  expect(kept.entry && kept.entry.ids, 'a miss about an unasked lesson was cleared').toEqual([kept.id]);
   const cleared = await perfectQuiz(false);
-  expect(cleared[AREA], 'a lesson answered correctly should leave the queue').toBeUndefined();
+  expect(cleared.entry, 'a lesson answered correctly should leave the queue').toBeUndefined();
 });
 
 /* ============================================================

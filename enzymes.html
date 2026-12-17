@@ -1455,7 +1455,7 @@ CLASS_TREE.forEach(function(row){
      keyboard: select a pill, then activate the row. */
   var slot=el('div','dnd-slot');slot.dataset.answer=row.answer;slot.dataset.desc=row.desc;
   slot.setAttribute('role','button');slot.tabIndex=0;
-  slot.onclick=function(e){if(e.target.closest&&e.target.closest('.dnd-pill'))return;activateSlot(slot);};
+  slot.onclick=function(e){if(recentDrag()||(e.target.closest&&e.target.closest('.dnd-pill')))return;activateSlot(slot);};
   slot.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();activateSlot(slot);}};
   r.appendChild(slot);dndBoard.appendChild(r);
   labelSlot(slot);
@@ -1473,6 +1473,12 @@ function labelSlot(slot){
   slot.setAttribute('aria-label',slot.dataset.desc+': '+(p?p.dataset.value:'empty'));
 }
 function labelAllSlots(){dndBoard.querySelectorAll('.dnd-slot').forEach(labelSlot);}
+/* After a mouse drag ends, the browser may also report a click on the
+   row it was dropped on. That click must not select the dropped pill. */
+var dndDragEnd=0;
+function recentDrag(){return Date.now()-dndDragEnd<400;}
+/* Tapping an empty part of the tray returns the chosen pill to it. */
+dndTray.addEventListener('click',function(e){if(e.target===dndTray)document.getElementById('dndUnplace').click();});
 function selectPill(p){
   if(dndSelected)dndSelected.classList.remove('picked');
   dndSelected=p;
@@ -1518,7 +1524,7 @@ function wireDndPill(p){
   var justDragged=false;
   p.addEventListener('click',function(){
     if(dndChecked)return;
-    if(justDragged){justDragged=false;return;}
+    if(justDragged||recentDrag()){justDragged=false;return;}
     /* Tapping a row's pill while another pill is chosen means "put the
        chosen one here", the same as tapping the row itself. */
     if(dndSelected&&dndSelected!==p&&p.classList.contains('placed')){activateSlot(p.parentElement);return;}
@@ -1554,7 +1560,7 @@ function wireDndPill(p){
       ghost.remove();p.classList.remove('dragging');
       if(overSlot){overSlot.classList.remove('over');}
       if(drop&&moved){
-        justDragged=true;setTimeout(function(){justDragged=false;},400);
+        justDragged=true;dndDragEnd=Date.now();setTimeout(function(){justDragged=false;},400);
         if(overSlot){selectPill(null);placePill(p,overSlot);dndSay(p.dataset.value+' placed on: '+overSlot.dataset.desc+'.');}
       }
     }

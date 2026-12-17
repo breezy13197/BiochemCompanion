@@ -217,7 +217,7 @@ tbody tr:last-child td{border-bottom:0}
 .dnd-row{display:flex;align-items:center;gap:14px;padding:11px 14px;background:#F7FAFB;
   border:1.5px dashed var(--line);border-radius:var(--r-md);transition:border-color .15s,background .15s}
 .dnd-desc{flex:1;font-size:.92rem;color:var(--ink-mid)}
-.dnd-slot{flex:0 0 200px;min-height:42px;border:2px dashed var(--green-line);border-radius:999px;
+.dnd-slot{flex:0 0 200px;min-height:48px;-webkit-tap-highlight-color:transparent;border:2px dashed var(--green-line);border-radius:999px;
   display:flex;align-items:center;justify-content:center;background:#fff;transition:background .15s,border-color .15s}
 .dnd-slot.over{background:var(--green-soft);border-color:var(--green)}
 .dnd-row.correct{border-color:var(--green);background:var(--green-soft)}
@@ -226,7 +226,7 @@ tbody tr:last-child td{border-bottom:0}
 .dnd-row.incorrect .dnd-slot{border-style:solid;border-color:var(--rose)}
 .dnd-tray{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding:14px;background:#FAFCFD;
   border:1px solid var(--line);border-radius:var(--r-md);min-height:58px}
-.dnd-pill{padding:9px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--green-line);
+.dnd-pill{min-height:44px;display:inline-flex;align-items:center;padding:9px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--green-line);
   color:#1C7554;font-weight:600;font-size:.85rem;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;box-shadow:0 1px 4px rgba(29,43,51,.06)}
 .dnd-pill:active{cursor:grabbing}
