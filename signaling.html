@@ -158,7 +158,7 @@
     <div class="eyebrow">Module 1 · Section 1</div>
     <h2>Passive transport</h2>
     <p>The interior of a membrane is a wall of hydrocarbon tails. A small neutral lipophilic molecule dissolves into it and diffuses straight through. An ion cannot: it carries charge and drags a shell of water with it, and stripping that shell costs more energy than the bilayer will ever give back.</p>
-    <p>So ions and polar molecules use <strong>membrane transport proteins</strong>. When the molecule moves <em>down</em> its own gradient — high concentration to low — the process is <strong>passive</strong>. No energy is added; the second law does the work. A carrier protein simply changes shape to shuttle the solute across, and a channel simply opens a hole.</p>
+    <p>So ions and polar molecules use <strong>membrane transport proteins</strong>. When the molecule moves <em>down</em> its own gradient — high concentration to low, or for an ion, its <em>electrochemical</em> gradient, which adds the pull of the membrane voltage — the process is <strong>passive</strong>. No energy is added; the second law does the work. A carrier protein simply changes shape to shuttle the solute across, and a channel simply opens a hole.</p>
     <p>Gating decides <em>when</em> a channel is open, never which way the solute goes. <strong>Ligand-gated</strong> channels open when a signaling molecule binds — the usual arrangement at a synapse. <strong>Voltage-gated</strong> channels open when the membrane potential changes. Both are still passive once open.</p>
 
     <div class="figure">
@@ -1378,11 +1378,11 @@ function tableFill(hostId, spec, name){
   var scenarios=[
     {id:'L1', name:'Level 1 · Open channel',
      sliders:true, out:145, inn:12,
-     q:'An ion channel selective for Na⁺ opens. Which way does Na⁺ move?',
+     q:'An ion channel selective for Na⁺ opens. In this model the voltage across the membrane is held at 0 mV, so only concentration matters. Which way does Na⁺ move?',
      dir:function(o,i){return o>i?'Into the cell':(i>o?'Out of the cell':'No net movement');},
      why:function(o,i){return o===i
-        ? 'With equal concentrations there is no gradient left to follow, so there is no <em>net</em> movement even though the channel is open.'
-        : 'Passive transport follows the gradient, full stop. Na⁺ is at '+o+' mM outside and '+i+' mM inside, so it moves toward the lower side.';}},
+        ? 'With equal concentrations and no voltage across the membrane, there is no gradient left to follow, so there is no <em>net</em> movement even though the channel is open. A real cell is different: its inside is negative (about −70 mV), and that charge would still pull Na⁺ in at equal concentrations.'
+        : 'With the voltage held at 0 mV, passive transport follows the concentration gradient. Na⁺ is at '+o+' mM outside and '+i+' mM inside, so it moves toward the lower side. In a real cell the negative inside (about −70 mV) also pulls Na⁺ inward, so what Na⁺ follows is its electrochemical gradient: concentration and voltage together.';}},
     {id:'L2', name:'Level 2 · Na⁺/K⁺ pump',
      sliders:false, out:145, inn:12,
      q:'The Na⁺/K⁺-ATPase hydrolyzes ATP. Which way does it move Na⁺?',
@@ -1417,24 +1417,40 @@ function tableFill(hostId, spec, name){
       b.classList.toggle('on',i===cur);
     });
     body.innerHTML='';
+    /* The sliders are built once per level and never rebuilt while they
+       move: replacing a range input mid-drag loses keyboard focus and
+       breaks a finger drag on iPhone. Moving one redraws only `stage`. */
+    var stage=el('div');
     if(s.sliders){
       var sl=el('div','sliders');
-      [['Extracellular [Na⁺], mM','out'],['Intracellular [Na⁺], mM','inn']].forEach(function(pair){
+      [['Extracellular [Na⁺]','out'],['Intracellular [Na⁺]','inn']].forEach(function(pair){
         var blk=el('div','slider-block');
-        var lab=el('label',null,pair[0]+': <strong class="v"></strong>');
+        var rid='transportsim-'+pair[1];
+        var lab=el('label',null,pair[0]+': <strong class="v"></strong> mM');
+        lab.setAttribute('for',rid);
         var r=document.createElement('input');
-        r.type='range'; r.min=5; r.max=200; r.step=5;
+        r.type='range'; r.id=rid; r.min=5; r.max=200; r.step=1;
         r.value=(pair[1]==='out'?out:inn);
-        lab.querySelector('.v').textContent=r.value;
+        function show(){
+          lab.querySelector('.v').textContent=r.value;
+          r.setAttribute('aria-valuetext',r.value+' millimolar');
+        }
+        show();
         r.oninput=function(){
           if(pair[1]==='out')out=+r.value; else inn=+r.value;
-          lab.querySelector('.v').textContent=r.value;
-          pick=null; ran=false; render();
+          show();
+          pick=null; ran=false; drawStage(s);
         };
         blk.appendChild(lab); blk.appendChild(r); sl.appendChild(blk);
       });
       body.appendChild(sl);
     }
+    body.appendChild(stage);
+    drawStage(s);
+
+  function drawStage(s){
+    var body=stage;
+    body.innerHTML='';
     var o=s.sliders?out:s.out, i2=s.sliders?inn:s.inn;
 
     var svgWrap=el('div');
@@ -1498,6 +1514,7 @@ function tableFill(hostId, spec, name){
       saveAct('transportsim',{done:done.slice()});
       counter.textContent=done.length+' of 3 levels run.';
     };
+  }
   }
 
   var counter=capt();
@@ -1718,6 +1735,7 @@ cascadeReveal('cascadeHost', 'Epinephrine binds<br>the receptor', [
   lab.style.fontSize='.85rem'; lab.style.color='var(--ink-soft)';
   var r=document.createElement('input');
   r.type='range'; r.min=1; r.max=20; r.value=1;
+  r.id='ampRange'; lab.setAttribute('for','ampRange');
   var rows=el('div');
   wrap.appendChild(lab); wrap.appendChild(r); wrap.appendChild(rows);
   host.appendChild(wrap);

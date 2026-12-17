@@ -33,7 +33,7 @@ var CHECKPOINTS = {
       'The membrane potential is converted into chemical energy'
     ],
     answer: 0,
-    why: 'A ligand-gated channel controls <em>when</em> the pore opens, not which way ions travel. Once open, ions flow down their existing electrochemical gradient, so the transport itself is passive.'
+    why: 'A ligand-gated channel controls when the pore opens, not which way ions travel. Once open, ions flow down their existing electrochemical gradient, so the transport itself is passive.'
   },
   c1c: {
     options: [
@@ -215,7 +215,7 @@ var CHECKPOINTS = {
       'The receptor binds GTP and dissociates into monomers'
     ],
     answer: 0,
-    why: 'The insulin receptor is already a dimer. Insulin binding to the extracellular \u03b1 subunits triggers <em>trans</em>-autophosphorylation: each intracellular \u03b2 subunit phosphorylates tyrosines on its partner.'
+    why: 'The insulin receptor is already a dimer. Insulin binding to the extracellular \u03b1 subunits triggers trans-autophosphorylation: each intracellular \u03b2 subunit phosphorylates tyrosines on its partner.'
   },
   c7b: {
     options: [
@@ -235,7 +235,7 @@ var CHECKPOINTS = {
       'DAG, made from PIP\u2082 by PLC'
     ],
     answer: 0,
-    why: 'Both messengers start from PIP\u2082, so the enzyme is the tell. PLC <em>cleaves</em> PIP\u2082 to release soluble IP\u2083; PI3K <em>phosphorylates</em> PIP\u2082 to make membrane-bound PIP\u2083.'
+    why: 'Both messengers start from PIP\u2082, so the enzyme is the tell. PLC cleaves PIP\u2082 to release soluble IP\u2083; PI3K phosphorylates PIP\u2082 to make membrane-bound PIP\u2083.'
   },
 
   /* --- Module 3 · Section 2 — EGFR --- */
@@ -279,7 +279,7 @@ var CHECKPOINTS = {
       'All three use one equally'
     ],
     answer: 0,
-    why: 'Only the \u03b2-adrenergic (GPCR) pathway uses a heterotrimeric G protein. EGFR uses Ras, a <em>small</em> monomeric G protein. The insulin pathway uses no G protein at all.'
+    why: 'Only the \u03b2-adrenergic (GPCR) pathway uses a heterotrimeric G protein. EGFR uses Ras, a small monomeric G protein. The insulin pathway uses no G protein at all.'
   },
   c9b: {
     options: [
@@ -608,7 +608,7 @@ var POOL = [
    stem:'Insulin binds the \u03b1 subunits of its receptor. Which event occurs next?',
    options:['The \u03b2 subunits phosphorylate tyrosine residues on each other','The receptor dissociates into two independent monomers','A G\u03b1 subunit binds GTP and leaves the complex','Adenylate cyclase converts ATP to cAMP'],
    answer:0,
-   why:'Ligand binding on the outside triggers <em>trans</em>-autophosphorylation on the inside, and those new phosphotyrosines become docking sites for IRS1/2.'},
+   why:'Ligand binding on the outside triggers trans-autophosphorylation on the inside, and those new phosphotyrosines become docking sites for IRS1/2.'},
 
   {id:'SIG-030', m:'m3', area:'Insulin signaling', level:'application',
    stem:'Which enzyme converts PIP\u2082 into PIP\u2083 during insulin signaling?',
