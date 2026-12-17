@@ -769,6 +769,18 @@ function lessonsForArea(a){
   }
   return keys;
 }
+/* Lesson keys ('' for none) of the questions still pending in one
+   queued area. Empty when the entry has no ids (older saved progress). */
+function pendingLessons(a){
+  var r=state.review&&state.review[a],out=[];
+  if(!r||!Array.isArray(r.ids))return out;
+  r.ids.forEach(function(id){
+    var q=POOL.find(function(x){return x.id===id;});
+    var k=q?(lessonFor(q)||''):null;
+    if(k!==null&&out.indexOf(k)===-1)out.push(k);
+  });
+  return out;
+}
 /* A button that opens one lesson, scrolled to its activity. */
 function lessonButton(key,cls){
   var b=el('button','btn ghost '+(cls||'rn-go'),'Open “'+sectionLabelFor(key)+'”');
@@ -867,19 +879,46 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       wrap.id='qjump-'+quizId+'-'+i;
       wrap.appendChild(el('div','q-num','Question '+(i+1)+' of '+list.length+
         '<span class="q-level">'+q.level+'</span>'));
-      wrap.appendChild(el('p','q-stem',q.stem));
+      var stemId=wrap.id+'-stem';
+      var stem=el('p','q-stem',q.stem);stem.id=stemId;
+      wrap.appendChild(stem);
+      /* The answers behave like radio buttons, the same pattern as the
+         Study Hub's exam: screen readers hear which one is chosen, Tab
+         enters the set once, and the arrow keys move between answers.
+         A tap, Enter or Space chooses one. */
       var box=el('div','choices');
+      box.setAttribute('role','radiogroup');
+      box.setAttribute('aria-labelledby',stemId);
+      var btns=[];
+      function choose(realIdx,focus){
+        if(graded)return;
+        picks[i]=realIdx;
+        btns.forEach(function(x,pos){
+          var on=ord[pos]===realIdx;
+          x.classList.toggle('picked',on);
+          x.setAttribute('aria-checked',on?'true':'false');
+          x.tabIndex=on?0:-1;
+          if(on&&focus){try{x.focus();}catch(e){}}
+        });
+        wrap.classList.remove('q-missing');
+        saveProgress();
+      }
+      var hasPick=ord.indexOf(picks[i])>-1;
       ord.forEach(function(realIdx,pos){
-        var b=el('button','choice'+(picks[i]===realIdx?' picked':''),'<span class="mark">'+LETTERS[pos]+'</span>'+q.options[realIdx]);
-        b.onclick=function(){
-          if(graded)return;
-          picks[i]=realIdx;
-          box.querySelectorAll('.choice').forEach(function(x){x.classList.remove('picked');});
-          b.classList.add('picked');
-          wrap.classList.remove('q-missing');
-          saveProgress();
+        var on=picks[i]===realIdx;
+        var b=el('button','choice'+(on?' picked':''),'<span class="mark" aria-hidden="true">'+LETTERS[pos]+'</span>'+q.options[realIdx]);
+        b.type='button';
+        b.setAttribute('role','radio');
+        b.setAttribute('aria-checked',on?'true':'false');
+        b.tabIndex=(on||(!hasPick&&pos===0))?0:-1;
+        b.onclick=function(){choose(realIdx,false);};
+        b.onkeydown=function(e){
+          var step=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:(e.key==='ArrowUp'||e.key==='ArrowLeft')?-1:0;
+          if(!step||graded)return;
+          e.preventDefault();
+          choose(ord[(pos+step+ord.length)%ord.length],true);
         };
-        box.appendChild(b);
+        btns.push(b);box.appendChild(b);
       });
       wrap.appendChild(box);wrap.appendChild(el('div','feedback'));
       body.appendChild(wrap);
@@ -943,14 +982,19 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       if(!byArea[q.area])byArea[q.area]={got:0,total:0};
       byArea[q.area].total++;if(right)byArea[q.area].got++;
       state.seenQ[q.id]=seenQCount(q.id)+1;
+      /* Grading says which answer was yours and which is correct in
+         words as well as color, so it reads the same in grayscale and
+         to a screen reader. */
       wrap.querySelectorAll('.choice').forEach(function(b,pos){
         b.disabled=true;b.classList.remove('picked');
-        if(orders[i][pos]===q.answer)b.classList.add('right');
-        else if(orders[i][pos]===picks[i])b.classList.add('wrong');
+        var real=orders[i][pos],tag=null;
+        if(real===q.answer){b.classList.add('right');tag=real===picks[i]?'Your answer · correct':'Correct answer';}
+        else if(real===picks[i]){b.classList.add('wrong');tag='Your answer';}
+        if(tag)b.appendChild(el('span','ans-tag',tag));
       });
       var fb=wrap.querySelector('.feedback');
       fb.className='feedback show'+(right?'':' miss');
-      fb.innerHTML='<strong>'+(right?'Correct.':'The better answer is highlighted above.')+'</strong>'+q.why;
+      fb.innerHTML='<strong>'+(right?'Correct.':'Not quite. The correct answer is marked above.')+'</strong>'+q.why;
       /* Flagging is offered only once an answer has been graded and its
          explanation is on screen, so it is a considered "come back to
          this", not a distraction mid-quiz. Flags are stored per question
@@ -994,22 +1038,51 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       s.asked+=b.total;s.right+=b.got;
       s.lastAcc=b.got/b.total;s.lastTs=Date.now();
     });
-    /* Review queue: an area leaves it only when every question asked
-       about it in THIS attempt was right; any miss puts (or keeps) it on. */
+    /* Review queue, kept per LESSON inside each concept area. A broad
+       area can span several lessons (e.g. Phosphorylation and
+       Glycosylation), so a missed question stays queued until a later
+       attempt answers every question it asks from that same lesson
+       correctly. A right answer about one lesson no longer clears a
+       miss about another. An area leaves the queue once none of its
+       missed questions is still pending. Older saved entries without
+       question ids are treated at the area level, as before. */
     if(!state.review||typeof state.review!=='object')state.review={};
+    var byLesson={};   /* area -> lesson key -> {got,total} for this attempt */
+    questions.forEach(function(q,i){
+      var L=lessonFor(q)||'',A=byLesson[q.area]||(byLesson[q.area]={});
+      var b=A[L]||(A[L]={got:0,total:0});
+      b.total++;if(picks[i]===q.answer)b.got++;
+    });
+    var hadMiss={};
     Object.keys(byArea).forEach(function(a){
-      var b=byArea[a];
-      if(b.got===b.total){delete state.review[a];}
-      else{state.review[a]={ts:(state.review[a]&&state.review[a].ts)||Date.now(),quiz:quizId,
-        ids:missedIds[a]||[]};}
+      var b=byArea[a],prev=state.review[a];
+      var prevIds=(prev&&Array.isArray(prev.ids))?prev.ids:[];
+      var now=missedIds[a]||[];
+      hadMiss[a]=now.length>0;
+      if(!prev||!prevIds.length){
+        if(b.got===b.total){delete state.review[a];}
+        else{state.review[a]={ts:(prev&&prev.ts)||Date.now(),quiz:quizId,ids:now.slice()};}
+        return;
+      }
+      var keep=prevIds.filter(function(id){
+        if(now.indexOf(id)>-1)return false;   /* re-added below */
+        var q=POOL.find(function(x){return x.id===id;});
+        if(!q)return false;                   /* retired from the bank */
+        var s2=byLesson[a]&&byLesson[a][lessonFor(q)||''];
+        return !(s2&&s2.got===s2.total);      /* still pending unless its lesson was cleared */
+      });
+      var ids=keep.concat(now);
+      if(!ids.length){delete state.review[a];}
+      else{state.review[a]={ts:prev.ts||Date.now(),quiz:quizId,ids:ids};}
     });
     /* How the concepts that were already queued when this attempt began
-       came out: answered right, missed again, or not asked at all. */
+       came out: cleared, missed again, or still waiting on a lesson
+       this attempt didn't ask about. */
     var outcome={improved:[],still:[],notYet:[]};
     targets.forEach(function(a){
-      if(!byArea[a])outcome.notYet.push(a);
-      else if(byArea[a].got===byArea[a].total)outcome.improved.push(a);
-      else outcome.still.push(a);
+      if(!state.review[a])outcome.improved.push(a);
+      else if(hadMiss[a])outcome.still.push(a);
+      else outcome.notYet.push(a);
     });
     if(state.inprogress)delete state.inprogress[quizId];
     if(mode==='normal'){
@@ -1080,7 +1153,7 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
       var oc=el('div','review-outcome','<strong>From your review list:</strong> '+parts.join('; ')+'.');
       var detail=[];
       if(outcome.still.length)detail.push('Still needs practice: '+outcome.still.join(', ')+'.');
-      if(outcome.notYet.length)detail.push('Not asked this time, so still pending: '+outcome.notYet.join(', ')+'.');
+      if(outcome.notYet.length)detail.push('Still pending, because this round did not ask about the lesson you missed: '+outcome.notYet.join(', ')+'.');
       if(detail.length)oc.appendChild(el('div','review-outcome-detail',detail.join(' ')));
       resultCard.appendChild(oc);
     }
@@ -1155,8 +1228,19 @@ document.querySelectorAll('.quiz-body').forEach(function(body){
         return seenQCount(a.id)-seenQCount(b.id);
       });
     }
+    /* Within each area, questions from the lessons still pending come
+       first, and a different question from that lesson is preferred to
+       the one that was missed (rank() puts the least-seen first). */
     var byA={};
-    areas.forEach(function(a){byA[a]=rank(POOL.filter(function(q){return q.area===a;}));});
+    areas.forEach(function(a){
+      var pend=pendingLessons(a);
+      var list=rank(POOL.filter(function(q){return q.area===a;}));
+      if(pend.length){
+        var hit=list.filter(function(q){return pend.indexOf(lessonFor(q)||'')>-1;});
+        list=hit.concat(list.filter(function(q){return hit.indexOf(q)===-1;}));
+      }
+      byA[a]=list;
+    });
     var size=Math.max(areas.length,8),set=[],round=0,more=true;
     while(more&&set.length<size){
       more=false;
