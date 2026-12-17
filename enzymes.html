@@ -657,7 +657,7 @@
           <div class="controls">
             <button class="btn" id="dndCheck">Check my matches</button>
             <button class="btn ghost" id="dndReset">Try again</button>
-            <span class="caption" id="dndScore" style="margin:0"></span>
+            <span class="caption" id="dndScore" style="margin:0" aria-live="polite"></span>
           </div>
         </div>
         <div class="box predict">
@@ -1480,19 +1480,30 @@ function wireDndPill(p){
       if(slot)slot.classList.add('over');
       overSlot=slot||null;
     }
-    function onUp(){
+    /* A canceled drag (the browser takes over the touch, e.g. to scroll)
+       must leave the board as it was, so only a real release places. */
+    function finish(drop){
       document.removeEventListener('pointermove',onMove);
       document.removeEventListener('pointerup',onUp);
-      document.removeEventListener('pointercancel',onUp);
+      document.removeEventListener('pointercancel',onCancel);
       ghost.remove();p.classList.remove('dragging');
-      if(overSlot){overSlot.classList.remove('over');placePill(p,overSlot);}
+      if(overSlot){overSlot.classList.remove('over');if(drop)placePill(p,overSlot);}
     }
+    function onUp(){finish(true);}
+    function onCancel(){finish(false);}
     document.addEventListener('pointermove',onMove);
     document.addEventListener('pointerup',onUp);
-    document.addEventListener('pointercancel',onUp);
+    document.addEventListener('pointercancel',onCancel);
   });
 }
 document.getElementById('dndCheck').onclick=function(){
+  /* Only a filled-in board is graded and saved, so an untouched board
+     can't count as completing the activity. */
+  var empty=[].slice.call(dndBoard.querySelectorAll('.dnd-slot')).filter(function(sl){return !sl.querySelector('.dnd-pill');}).length;
+  if(empty){
+    document.getElementById('dndScore').textContent='Place a class in every row first ('+empty+' still empty).';
+    return;
+  }
   var got=0,map={};
   dndBoard.querySelectorAll('.dnd-row').forEach(function(row){
     var pill=row.querySelector('.dnd-slot .dnd-pill');

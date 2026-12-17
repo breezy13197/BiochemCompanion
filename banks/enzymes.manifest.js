@@ -93,5 +93,12 @@ var MANIFEST = {
   questionSection: {
     /* Competitive vs uncompetitive */
     'ENZ-028':'m4s2', 'ENZ-029':'m4s2'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'enzymes' needs a line here. */
+  hubSection: {
+    'HUB-003':'m4s1', 'HUB-009':'m4s4', 'HUB-013':'m2s2',
+    'HUB-017':'m4s1', 'HUB-031':'m2s1'
   }
 };

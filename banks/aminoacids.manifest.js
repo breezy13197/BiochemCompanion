@@ -120,5 +120,12 @@ var MANIFEST = {
     'AA-051':'m5s1', 'AA-056':'m5s3', 'AA-057':'m5s3', 'AA-058':'m5s3',
     'AA-059':'m5s1', 'AA-060':'m5s1', 'AA-061':'m5s3', 'AA-062':'m5s1',
     'AA-091':'m5s3', 'AA-093':'m5s1'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'aminoacids' needs a line here. */
+  hubSection: {
+    'HUB-001':'m2s3', 'HUB-007':'m4s2', 'HUB-010':'m2s1',
+    'HUB-014':'m4s4', 'HUB-019':'m1s3'
   }
 };

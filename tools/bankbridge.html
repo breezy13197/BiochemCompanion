@@ -388,7 +388,7 @@ var S = {
   filter:{q:"", m:"all", area:"all", level:"all", only:"all"},
   dirty:false,
   loadNotes:[],     // things worth telling the user about the file we read
-  pdfOpts:{ includePool:true, includeCheckpoints:false, includeCards:false, skipMods:{}, skipLevels:{}, skipAreas:{}, keyMode:true, title:"" }
+  pdfOpts:{ includePool:true, includeCheckpoints:false, includeCards:false, skipMods:{}, skipLevels:{}, skipAreas:{}, keyMode:true, title:"", form:"" }
 };
 
 /* ------------------------------------------------------------- helpers -- */
@@ -1194,6 +1194,51 @@ function groupByModule(list){
 // state and the options chosen on the Export to PDF screen. Used for both
 // the on-screen preview and the hidden area that actually gets printed, so
 // what you see in the preview is exactly what prints.
+// Printed forms. Every question's answer choices are printed in a shuffled
+// order worked out from the FORM CODE and the question's ID, so:
+//  - the bank's own order (correct answer usually first) never prints;
+//  - a practice copy and an answer key with the same form code always match,
+//    whatever filters are ticked, because each question's order depends only
+//    on the code and its own ID;
+//  - "New form" picks another code, giving a differently shuffled set.
+// Nothing here changes the bank: the stored answer index is untouched.
+function newFormCode(){
+  var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+  for(var i = 0; i < 4; i++) out += c.charAt(Math.floor(Math.random() * c.length));
+  return out;
+}
+function formSeed(str){            // FNV-1a hash of a string, as a 32-bit number
+  var h = 2166136261;
+  for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+function formOrder(form, id, n){   // a repeatable shuffle of 0..n-1
+  var a = 0, ord = [], i, j, t, x;
+  a = formSeed(String(form) + "|" + String(id));
+  for(i = 0; i < n; i++) ord.push(i);
+  for(i = n - 1; i > 0; i--){
+    a = (a + 0x6D2B79F5) >>> 0;     // mulberry32 step
+    x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    j = (((x ^ (x >>> 14)) >>> 0) % (i + 1));
+    t = ord[i]; ord[i] = ord[j]; ord[j] = t;
+  }
+  return ord;
+}
+// One printed multiple-choice item: its options in form order, the correct
+// one marked on the answer key. Returns the printed letter of the answer.
+function pdfChoices(out, o, item, id){
+  var opts = item.options || [], ord = formOrder(o.form, id, opts.length), keyLetter = "?";
+  out.push('<ol>');
+  ord.forEach(function(src, pos){
+    var isKey = (src === item.answer);
+    if(isKey) keyLetter = LETTERS[pos] || String(pos + 1);
+    var cls = (o.keyMode && isKey) ? ' class="key"' : '';
+    out.push('<li' + cls + '><b class="let">' + (LETTERS[pos]||(pos+1)) + '.</b> ' + esc(opts[src]) + '</li>');
+  });
+  out.push('</ol>');
+  return keyLetter;
+}
 var PDF_LEVELS = [["concept","Concept"],["application","Application"],["integration","Integration"],["","No level set"]];
 function pdfPool(o){
   return S.pool.filter(function(q){ return !o.skipMods[q.m || ""] && !o.skipLevels[q.level || ""] && !o.skipAreas[q.area || ""]; });
@@ -1219,9 +1264,12 @@ function pdfFilterLabel(o){
 function buildPdfHTML(o){
   var out = [];
   var title = o.title || S.topicTitle || S.topicId || "Question bank";
+  if(!o.form) o.form = newFormCode();
   out.push('<div class="phead"><h1>' + esc(title) + '</h1><div class="pmeta">'
     + (o.keyMode ? "Answer key \u2014 shows correct answers and rationale" : "Practice copy \u2014 no answers marked")
+    + ' &middot; Form ' + esc(o.form)
     + ' &middot; generated ' + new Date().toLocaleDateString() + '</div></div>');
+  var keyLetters = {};
 
   var usedPool = false;
   if(o.includePool){
@@ -1234,12 +1282,8 @@ function buildPdfHTML(o){
         if(g.order.length > 1) out.push('<h3 style="font-size:12.5px;color:#555;margin:14px 0 8px">' + esc(mod) + '</h3>');
         g.map[mod].forEach(function(q){
           n++;
-          out.push('<div class="pq"><div class="pstem"><b>' + n + '.</b> ' + esc(q.stem) + '</div><ol>');
-          q.options.forEach(function(opt, i){
-            var cls = (o.keyMode && i === q.answer) ? ' class="key"' : '';
-            out.push('<li' + cls + '><b class="let">' + (LETTERS[i]||(i+1)) + '.</b> ' + esc(opt) + '</li>');
-          });
-          out.push('</ol>');
+          out.push('<div class="pq"><div class="pstem"><b>' + n + '.</b> ' + esc(q.stem) + '</div>');
+          keyLetters[q.id || ("#" + n)] = pdfChoices(out, o, q, q.id || ("#" + n));
           if(o.keyMode && q.why) out.push('<div class="prat">Why: ' + esc(q.why) + '</div>');
           out.push('</div>');
         });
@@ -1249,15 +1293,16 @@ function buildPdfHTML(o){
     }
   }
 
-  if(o.includeCheckpoints && S.checkpoints.length){
+  if(o.includeCheckpoints && S.checkpoints.length && !o.keyMode){
+    // Checkpoint questions live in the companion page, not the bank, so a
+    // student copy would be answer choices with no question. Leave them out.
+    out.push('<h2 class="psec">Checkpoints</h2><div class="pnote">Left out of the practice copy: checkpoint question text lives in the companion\u2019s page, so students would see answer choices with no question. Switch to the answer key to print them for your own reference.</div>');
+  }
+  if(o.includeCheckpoints && S.checkpoints.length && o.keyMode){
     out.push('<h2 class="psec">Checkpoints</h2><div class="pnote">Checkpoint question text lives in the companion\u2019s page and is not included here \u2014 only the answer choices and rationale below.</div>');
     S.checkpoints.forEach(function(c, idx){
-      out.push('<div class="pq"><div class="pstem"><b>' + esc(c.key) + '.</b></div><ol>');
-      c.options.forEach(function(opt, i){
-        var cls = (o.keyMode && i === c.answer) ? ' class="key"' : '';
-        out.push('<li' + cls + '><b class="let">' + (LETTERS[i]||(i+1)) + '.</b> ' + esc(opt) + '</li>');
-      });
-      out.push('</ol>');
+      out.push('<div class="pq"><div class="pstem"><b>' + esc(c.key) + '.</b></div>');
+      pdfChoices(out, o, c, "checkpoint:" + c.key);
       if(o.keyMode && c.why) out.push('<div class="prat">Why: ' + esc(c.why) + '</div>');
       out.push('</div>');
     });
@@ -1274,8 +1319,9 @@ function buildPdfHTML(o){
   if(o.keyMode && usedPool){
     var keyList = pdfPool(o);
     out.push('<div class="pkey"><h2 class="psec">Answer key \u2014 quick reference</h2><div class="pkeygrid">');
-    keyList.forEach(function(q){
-      out.push('<div>' + esc(q.id||"?") + ': ' + (LETTERS[q.answer]||"?") + '</div>');
+    keyList.forEach(function(q, i){
+      var k = q.id || ("#" + (i + 1));
+      out.push('<div>' + esc(q.id||"?") + ': ' + (keyLetters[k] || "?") + '</div>');
     });
     out.push('</div></div>');
   }
@@ -1356,6 +1402,23 @@ function renderPdfExport(){
     rg.appendChild(el("label",{},[r, el("span",{},[el("span",{class:"rt", text:p[1]}), el("br"), el("span",{class:"rd", text:p[2]})])]));
   });
   opts.appendChild(field("Answer key or practice copy", null, rg));
+
+  // Form code: the shuffle of answer choices. Print the practice copy and
+  // its answer key with the same code so the letters match.
+  if(!o.form) o.form = newFormCode();
+  var formInput = textInput(o.form, function(v){
+    v = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    if(v){ o.form = v; updatePreview(); }
+  });
+  var formRow = el("div",{class:"pdf-row"},[
+    formInput,
+    el("button",{type:"button", class:"btn", text:"New form (reshuffle)", onclick:function(){
+      o.form = newFormCode(); formInput.value = o.form; updatePreview();
+    }})
+  ]);
+  opts.appendChild(field("Form code",
+    "Answer choices are shuffled for printing. A practice copy and an answer key with the same form code always match, even with different filters. Type an earlier code to reprint the same form.",
+    formRow));
   P.appendChild(opts);
 
   if(o.keyMode === false){

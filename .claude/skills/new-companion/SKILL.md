@@ -276,6 +276,9 @@ change the outline and activities. Do not create any files until they answer.
    Add `<id>` to the "Valid values" list at the top of `banks/hub.js`. Offer to
    write a few cross-topic hub questions (`HUB-###`, next unused number) that
    need this lecture plus an earlier one. Don't add them unless the instructor agrees.
+   Each new hub question needs a line in `hubSection` in the manifest of its
+   home companion (its `m`), naming the lesson a student who misses it should
+   open. The bank checker reports any hub question without one.
 
 8. **Update the records:**
    - `CLAUDE.md`: the list of companions under "What this project is", and a

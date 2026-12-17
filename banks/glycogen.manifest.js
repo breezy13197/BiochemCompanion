@@ -125,5 +125,12 @@ var MANIFEST = {
     'Integrated regulation'     : 'm4s4',
     'Clinical reasoning'        : 'm5s1',
     'Glycogen storage diseases' : 'm5s2'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'glycogen' needs a line here. */
+  hubSection: {
+    'HUB-027':'m4s3', 'HUB-028':'m4s1', 'HUB-029':'m2s3',
+    'HUB-030':'m3s2', 'HUB-032':'m5s2'
   }
 };

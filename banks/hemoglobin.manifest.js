@@ -115,5 +115,12 @@ var MANIFEST = {
        so send students to the Module 4 curve simulator instead. */
     'HGB-048':'m4s4',
     'HGB-049':'m4s4'
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'hemoglobin' needs a line here. */
+  hubSection: {
+    'HUB-002':'m5s3', 'HUB-004':'m4s1', 'HUB-008':'m4s2',
+    'HUB-012':'m2s2', 'HUB-016':'m1s3', 'HUB-020':'m5s1'
   }
 };

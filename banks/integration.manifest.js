@@ -93,5 +93,12 @@ var MANIFEST = {
     "Liver functions"              : "m4s2",
     "Muscle energy systems"        : "m4s3",
     "Creatine and creatinine"      : "m4s4"
+  },
+  /* Study Hub questions (banks/hub.js) whose home companion is this one:
+     the lesson a student is sent to after missing each in a Hub exam.
+     Every active HUB- question with m:'integration' needs a line here. */
+  hubSection: {
+    'HUB-051':'m4s3', 'HUB-052':'m3s2', 'HUB-053':'m4s4',
+    'HUB-054':'m4s1', 'HUB-055':'m2s3', 'HUB-056':'m3s2'
   }
 };
