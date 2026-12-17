@@ -82,7 +82,7 @@ if their lesson differs from the area's lesson.
 
 Study Hub questions (`HUB-…`) use their own areas, which never match a
 companion's, so each one needs a line in `hubSection` in the manifest of its
-home companion (its `m` value), for example `'HUB-057':'m4s2'` in
+home companion (its `m` value), for example `'HUB-057':'m5s1'` in
 `banks/nucleotides.manifest.js`. The bank checker reports any active hub
 question without one. A retired hub question has no line.
 
