@@ -1114,8 +1114,12 @@ function planAdaptive(opts){
         : "No questions are available for it here." });
       return;
     }
+    /* Past the target limit an area is not excluded: the round's
+       top-up may still draw from it, it just isn't promised a question. */
     if(targets.length >= room){
-      skipped.push({ e:e, why: "There isn\u2019t room in a round of " + opts.count + " question" + (opts.count===1?"":"s") + ". Raise the number of questions to include it." });
+      skipped.push({ e:e, chance:true, why: targets.length >= ADAPTIVE_MAX_TARGETS
+        ? "A round promises questions on at most " + ADAPTIVE_MAX_TARGETS + " areas, weakest first. This one may still come up, and it moves up the list as you practice the areas above."
+        : "A round of " + opts.count + " question" + (opts.count===1?"":"s") + " can promise only " + room + " area" + (room===1?"":"s") + ". Raise the number of questions to promise this one too." });
       return;
     }
     targets.push(e); cands[e.key] = c;
@@ -1542,15 +1546,20 @@ function renderExamSetup(adaptive){
       targetBox.appendChild(el("div",{class:"note warn", text:
         "None of your weak areas can be asked about with these settings, so this runs as a regular practice exam. The list below says why."}));
     }
-    if(plan.skipped.length){
-      var k = el("div",{class:"note warn"});
-      k.appendChild(el("div",{style:"font-weight:650;margin-bottom:6px", text:"Weak areas this round can\u2019t include"}));
-      plan.skipped.forEach(function(x){
+    function listBox(cls, heading, list){
+      if(!list.length) return;
+      var k = el("div",{class:cls});
+      k.appendChild(el("div",{style:"font-weight:650;margin-bottom:6px", text:heading}));
+      list.forEach(function(x){
         k.appendChild(el("div",{style:"margin:3px 0"}, [chip(x.e),
           el("span",{text: label(x.e) + ". " + x.why})]));
       });
       targetBox.appendChild(k);
     }
+    listBox("note", "Weak areas that may come up but aren\u2019t promised",
+      plan.skipped.filter(function(x){ return x.chance; }));
+    listBox("note warn", "Weak areas this round can\u2019t include",
+      plan.skipped.filter(function(x){ return !x.chance; }));
   }
 
   var left = el("div",{});

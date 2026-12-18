@@ -872,15 +872,27 @@ test('25. hub: adaptive preview and round agree', async ({ page }) => {
         built.areas.forEach((e) => { if (!built.items.some((x) => x.topic === e.topic && x.q.area === e.area)) missing++; });
       }
     });
+    /* Seven weak areas: a long round promises six and says the seventh
+       may still come up; a short round says more questions would help. */
+    const big = planAdaptive({ topics: ['hub'], levels: [], count: 40, preferUnseen: true, priority: [] });
+    const small = planAdaptive({ topics: ['hub'], levels: [], count: 3, preferUnseen: true, priority: [] });
     const first = planAdaptive({ topics: ['hub'], levels: [], count: 8, preferUnseen: true, priority: ['hub::Membranes, gradients and energy'] }).targets[0].area;
     return {
       excluded: conceptOnly.skipped.filter((x) => x.e.area === 'Clinical and pharmacologic integration').map((x) => x.why),
       promisedClinical: conceptOnly.targets.some((e) => e.area === 'Clinical and pharmacologic integration'),
       missing: missing, first: first,
+      big: { n: big.targets.length, rest: big.skipped.map((x) => [!!x.chance, x.why]) },
+      small: { n: small.targets.length, rest: small.skipped.map((x) => [!!x.chance, x.why]) },
     };
   });
   expect(r.promisedClinical, 'a concept-only round promised an integration-only area').toBe(false);
   expect(r.excluded.join(' '), 'the excluded area needs a reason').toMatch(/no concept questions/);
   expect(r.missing, 'a promised target was missing from the round').toBe(0);
   expect(r.first, "this attempt's own miss should come first").toBe('Membranes, gradients and energy');
+  expect(r.big.n, 'a long round promises the target limit').toBe(6);
+  expect(r.big.rest.length).toBe(1);
+  expect(r.big.rest[0][0], 'past the target limit an area may still come up').toBe(true);
+  expect(r.big.rest[0][1], 'more questions cannot lift the target limit').not.toMatch(/Raise/);
+  expect(r.small.n).toBe(3);
+  expect(r.small.rest.every((x) => x[0] && /Raise the number of questions/.test(x[1])), 'a short round should suggest more questions').toBe(true);
 });
