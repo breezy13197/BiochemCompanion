@@ -101,6 +101,10 @@ failure**.
 | 19 | Hub exam with the keyboard | Choosing an answer with Enter, Space or the arrow keys loses keyboard focus, or screen readers aren't told which answer is chosen, or moving to another question doesn't move focus to it. |
 | 20 | Flashcards for screen readers | A screen reader would read the answer side before the card is flipped (or can't read it after), or focus is lost after Next. Checked in a companion and in the hub. |
 | 21 | Hub dashboard for a new student | A brand-new student isn't shown "Choose a companion" first, with a short diagnostic exam offered alongside. |
+| 22 | Enzymes class matching with the keyboard | A student who can't drag (keyboard, switch control, or a shaky touch) can't place, change or remove a class, or an untouched board is graded and counted as done. |
+| 23 | Companion quiz answers for screen readers | The answers in a companion quiz aren't a radio group (Tab should enter once, arrow keys move between answers), or after grading the result is shown only by color instead of the words "Your answer" and "Correct answer". |
+| 24 | Review list keeps each missed lesson | A correct answer about one lesson (for example Phosphorylation) wrongly clears a miss about another lesson in the same concept area (Glycosylation), or a correctly answered lesson fails to leave the list. |
+| 25 | Adaptive review promises only what it asks | The adaptive review's preview lists an area the round then never asks about, an excluded area has no reason given, or a student's latest misses aren't put first. |
 
 ## Tracking down the iOS problem — a suggested routine
 

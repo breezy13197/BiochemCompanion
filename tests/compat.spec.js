@@ -811,3 +811,88 @@ test('17. resume: Home keeps offering Continue to the last section', async ({ pa
   await expect.soft(cta, 'a ?s= link did not update the place to continue from').toHaveAttribute('data-go', other);
   expect.soft(problems).toEqual([]);
 });
+
+/* ============================================================
+   24. A MISS STAYS QUEUED UNTIL ITS OWN LESSON IS REASSESSED
+   Amino Acids' "Post-translational modifications" area spans two
+   lessons. A miss queued for one lesson must not be cleared by a
+   perfect quiz that never asked about that lesson, and must clear
+   once a quiz answers that lesson's questions correctly.
+   ============================================================ */
+test('24. review queue: a right answer elsewhere does not clear a missed lesson', async ({ page }) => {
+  const AREA = 'Post-translational modifications';
+  /* The quiz draws its questions at random, so the queued miss is chosen
+     after the quiz appears: a question from this area that the quiz did
+     NOT ask. "elsewhere" moves its lesson to one this quiz never covers;
+     otherwise it shares a lesson with a question the quiz did ask. */
+  async function perfectQuiz(elsewhere) {
+    await page.goto('/aminoacids.html?s=m5home');
+    await page.evaluate(() => { state.review = {}; saveState(); });
+    await page.goto('/aminoacids.html?s=m5quiz');
+    return page.evaluate(({ area, elsewhere }) => {
+      const sec = document.querySelector('.section[data-key="m5quiz"]');
+      const shown = [...sec.querySelectorAll('.q')].map((w) => POOL.find((x) => w.textContent.indexOf(x.stem) > -1));
+      const askedHere = shown.find((q) => q.area === area);
+      const missed = POOL.find((q) => q.area === area && shown.indexOf(q) < 0);
+      MANIFEST.questionSection[missed.id] = elsewhere ? 'm4s2' : lessonFor(askedHere);
+      state.review = {}; state.review[area] = { ts: 1, quiz: 'm5', ids: [missed.id] };
+      sec.querySelectorAll('.q').forEach((w, i) => {
+        const q = shown[i];
+        [...w.querySelectorAll('.choice')].find((b) => b.textContent.indexOf(q.options[q.answer]) > -1).click();
+      });
+      [...sec.querySelectorAll('button')].find((b) => /Submit/.test(b.textContent)).click();
+      return { entry: state.review[area], id: missed.id };
+    }, { area: AREA, elsewhere });
+  }
+  const kept = await perfectQuiz(true);
+  expect(kept.entry && kept.entry.ids, 'a miss about an unasked lesson was cleared').toEqual([kept.id]);
+  const cleared = await perfectQuiz(false);
+  expect(cleared.entry, 'a lesson answered correctly should leave the queue').toBeUndefined();
+});
+
+/* ============================================================
+   25. HUB: THE ADAPTIVE PREVIEW PROMISES ONLY WHAT THE ROUND ASKS
+   Seeds several weak hub areas, one of which has only integration
+   questions, then asks for a concept-only round. That area must be
+   listed as excluded with a reason, and every area the preview does
+   promise must appear in the round, even with one question slot.
+   ============================================================ */
+test('25. hub: adaptive preview and round agree', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    const areas = ['Clinical and pharmacologic integration', 'Ionization, pH and charge', 'Structure and function across proteins',
+      'Catalysis and kinetics in context', 'Cooperativity and allosteric control', 'Signal amplification and control', 'Membranes, gradients and energy'];
+    H.history = [{ ts: Date.now(), mode: 'normal', items: [], byArea: areas.reduce((o, a) => { o['hub::' + a] = { got: 0, total: 3 }; return o; }, {}) }];
+    const conceptOnly = planAdaptive({ topics: ['hub'], levels: ['concept'], count: 8, preferUnseen: true, priority: [] });
+    let missing = 0;
+    [8, 3, 1].forEach((count) => {
+      for (let t = 0; t < 10; t++) {
+        const built = buildAdaptive({ topics: ['hub'], levels: [], count: count, preferUnseen: true, priority: [] });
+        if (built.items.length > count) missing += 100;
+        built.areas.forEach((e) => { if (!built.items.some((x) => x.topic === e.topic && x.q.area === e.area)) missing++; });
+      }
+    });
+    /* Seven weak areas: a long round promises six and says the seventh
+       may still come up; a short round says more questions would help. */
+    const big = planAdaptive({ topics: ['hub'], levels: [], count: 40, preferUnseen: true, priority: [] });
+    const small = planAdaptive({ topics: ['hub'], levels: [], count: 3, preferUnseen: true, priority: [] });
+    const first = planAdaptive({ topics: ['hub'], levels: [], count: 8, preferUnseen: true, priority: ['hub::Membranes, gradients and energy'] }).targets[0].area;
+    return {
+      excluded: conceptOnly.skipped.filter((x) => x.e.area === 'Clinical and pharmacologic integration').map((x) => x.why),
+      promisedClinical: conceptOnly.targets.some((e) => e.area === 'Clinical and pharmacologic integration'),
+      missing: missing, first: first,
+      big: { n: big.targets.length, rest: big.skipped.map((x) => [!!x.chance, x.why]) },
+      small: { n: small.targets.length, rest: small.skipped.map((x) => [!!x.chance, x.why]) },
+    };
+  });
+  expect(r.promisedClinical, 'a concept-only round promised an integration-only area').toBe(false);
+  expect(r.excluded.join(' '), 'the excluded area needs a reason').toMatch(/no concept questions/);
+  expect(r.missing, 'a promised target was missing from the round').toBe(0);
+  expect(r.first, "this attempt's own miss should come first").toBe('Membranes, gradients and energy');
+  expect(r.big.n, 'a long round promises the target limit').toBe(6);
+  expect(r.big.rest.length).toBe(1);
+  expect(r.big.rest[0][0], 'past the target limit an area may still come up').toBe(true);
+  expect(r.big.rest[0][1], 'more questions cannot lift the target limit').not.toMatch(/Raise/);
+  expect(r.small.n).toBe(3);
+  expect(r.small.rest.every((x) => x[0] && /Raise the number of questions/.test(x[1])), 'a short round should suggest more questions').toBe(true);
+});

@@ -649,7 +649,9 @@
         <p style="font-size:1.1rem;font-weight:650;text-align:center;margin:20px 0">What happened to the molecule?</p>
         <div class="figure">
           <h3>Match each class to what happened</h3>
-          <p class="caption" style="margin:0 0 12px">Drag a class pill onto the row it belongs with. The
+          <p class="caption" style="margin:0 0 12px">Drag a class pill onto the row it belongs with, or tap a
+          pill and then tap its row. (With a keyboard: Tab to a pill and press Enter, then Tab to a row and
+          press Enter.) The
           distinction the lecture calls out as most important is the third row versus the fourth — did water
           participate in breaking the bond?</p>
           <div class="dnd-board" id="dndBoard"></div>
@@ -657,7 +659,9 @@
           <div class="controls">
             <button class="btn" id="dndCheck">Check my matches</button>
             <button class="btn ghost" id="dndReset">Try again</button>
+            <button class="btn ghost" id="dndUnplace" type="button" disabled>Return to tray</button>
             <span class="caption" id="dndScore" style="margin:0" aria-live="polite"></span>
+            <span class="sr-only" id="dndStatus" aria-live="polite"></span>
           </div>
         </div>
         <div class="box predict">
@@ -1447,23 +1451,89 @@ var dndChecked=false;
 CLASS_TREE.forEach(function(row){
   var r=el('div','dnd-row');r.dataset.answer=row.answer;
   r.appendChild(el('div','dnd-desc',row.desc));
-  var slot=el('div','dnd-slot');slot.dataset.answer=row.answer;
+  /* Each row's slot is also a named destination for tapping or the
+     keyboard: select a pill, then activate the row. */
+  var slot=el('div','dnd-slot');slot.dataset.answer=row.answer;slot.dataset.desc=row.desc;
+  slot.setAttribute('role','button');slot.tabIndex=0;
+  slot.onclick=function(e){if(recentDrag()||(e.target.closest&&e.target.closest('.dnd-pill')))return;activateSlot(slot);};
+  slot.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();activateSlot(slot);}};
   r.appendChild(slot);dndBoard.appendChild(r);
+  labelSlot(slot);
 });
 shuffle(CLASS_TREE.map(function(r){return r.answer;})).forEach(function(name){
   var p=el('button','dnd-pill',name);p.type='button';p.dataset.value=name;
   dndTray.appendChild(p);wireDndPill(p);
 });
 
+/* ---- select-then-place (tap and keyboard), alongside drag ---- */
+var dndSelected=null;
+function dndSay(msg){document.getElementById('dndStatus').textContent=msg;}
+function labelSlot(slot){
+  var p=slot.querySelector('.dnd-pill');
+  slot.setAttribute('aria-label',slot.dataset.desc+': '+(p?p.dataset.value:'empty'));
+}
+function labelAllSlots(){dndBoard.querySelectorAll('.dnd-slot').forEach(labelSlot);}
+/* After a mouse drag ends, the browser may also report a click on the
+   row it was dropped on. That click must not select the dropped pill. */
+var dndDragEnd=0;
+function recentDrag(){return Date.now()-dndDragEnd<400;}
+/* Tapping an empty part of the tray returns the chosen pill to it. */
+dndTray.addEventListener('click',function(e){if(e.target===dndTray)document.getElementById('dndUnplace').click();});
+function selectPill(p){
+  if(dndSelected)dndSelected.classList.remove('picked');
+  dndSelected=p;
+  document.querySelectorAll('.dnd-pill').forEach(function(x){x.setAttribute('aria-pressed',x===p?'true':'false');});
+  if(p){
+    p.classList.add('picked');
+    dndSay(p.dataset.value+' selected. Now choose the row it belongs with.');
+  }
+  var un=document.getElementById('dndUnplace');
+  if(un)un.disabled=!(p&&p.classList.contains('placed'));
+}
+function activateSlot(slot){
+  if(dndChecked)return;
+  if(dndSelected){
+    var p=dndSelected;selectPill(null);
+    placePill(p,slot);
+    dndSay(p.dataset.value+' placed on: '+slot.dataset.desc+'.');
+    try{slot.focus();}catch(e){}
+  }else{
+    var here=slot.querySelector('.dnd-pill');
+    if(here)selectPill(here);
+    else dndSay('Choose a class from the tray first.');
+  }
+}
 function placePill(pill,slot){
   var existing=slot.querySelector('.dnd-pill');
-  if(existing&&existing!==pill){dndTray.appendChild(existing);}
+  if(existing&&existing!==pill){dndTray.appendChild(existing);existing.classList.remove('placed');}
   slot.innerHTML='';slot.appendChild(pill);pill.classList.add('placed');
+  labelAllSlots();
 }
+document.getElementById('dndUnplace').onclick=function(){
+  if(dndChecked||!dndSelected||!dndSelected.classList.contains('placed'))return;
+  var p=dndSelected;selectPill(null);
+  dndTray.appendChild(p);p.classList.remove('placed');
+  labelAllSlots();
+  dndSay(p.dataset.value+' returned to the tray.');
+  try{p.focus();}catch(e){}
+};
 function wireDndPill(p){
+  p.setAttribute('aria-pressed','false');
+  /* A click without a drag (tap, mouse click, Enter or Space) selects
+     the pill; a drag that just ended must not also count as a tap. */
+  var justDragged=false;
+  p.addEventListener('click',function(){
+    if(dndChecked)return;
+    if(justDragged||recentDrag()){justDragged=false;return;}
+    /* Tapping a row's pill while another pill is chosen means "put the
+       chosen one here", the same as tapping the row itself. */
+    if(dndSelected&&dndSelected!==p&&p.classList.contains('placed')){activateSlot(p.parentElement);return;}
+    selectPill(dndSelected===p?null:p);
+  });
   p.addEventListener('pointerdown',function(e){
     if(dndChecked)return;
     e.preventDefault();
+    var sx=e.clientX,sy=e.clientY,moved=false;
     var ghost=el('div','dnd-ghost',p.textContent);
     document.body.appendChild(ghost);
     var overSlot=null;
@@ -1471,6 +1541,7 @@ function wireDndPill(p){
     place(e.clientX,e.clientY);
     p.classList.add('dragging');
     function onMove(ev){
+      if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>6)moved=true;
       place(ev.clientX,ev.clientY);
       ghost.style.display='none';
       var under=document.elementFromPoint(ev.clientX,ev.clientY);
@@ -1487,7 +1558,11 @@ function wireDndPill(p){
       document.removeEventListener('pointerup',onUp);
       document.removeEventListener('pointercancel',onCancel);
       ghost.remove();p.classList.remove('dragging');
-      if(overSlot){overSlot.classList.remove('over');if(drop)placePill(p,overSlot);}
+      if(overSlot){overSlot.classList.remove('over');}
+      if(drop&&moved){
+        justDragged=true;dndDragEnd=Date.now();setTimeout(function(){justDragged=false;},400);
+        if(overSlot){selectPill(null);placePill(p,overSlot);dndSay(p.dataset.value+' placed on: '+overSlot.dataset.desc+'.');}
+      }
     }
     function onUp(){finish(true);}
     function onCancel(){finish(false);}
@@ -1513,6 +1588,7 @@ document.getElementById('dndCheck').onclick=function(){
     map[row.dataset.answer]=pill?pill.dataset.value:null;
     if(right)got++;
   });
+  selectPill(null);
   document.querySelectorAll('.dnd-pill').forEach(function(p){p.classList.add('locked');});
   dndChecked=true;
   document.getElementById('dndScore').textContent=got+' of '+CLASS_TREE.length+' correct.';
@@ -1521,7 +1597,9 @@ document.getElementById('dndCheck').onclick=function(){
 document.getElementById('dndReset').onclick=function(){
   dndChecked=false;
   dndBoard.querySelectorAll('.dnd-row').forEach(function(row){row.classList.remove('correct','incorrect');});
+  selectPill(null);
   document.querySelectorAll('.dnd-pill').forEach(function(p){p.classList.remove('locked','placed');dndTray.appendChild(p);});
+  labelAllSlots();
   document.getElementById('dndScore').textContent='';
   state.activities.tree=null;saveState();paintNav();
 };
@@ -1532,6 +1610,7 @@ if(state.activities.tree){
     var pill=[].slice.call(dndTray.querySelectorAll('.dnd-pill')).filter(function(p){return p.dataset.value===val;})[0];
     if(slot&&pill){slot.appendChild(pill);pill.classList.add('placed','locked');}
   });
+  labelAllSlots();
   var restoredGot=0;
   dndBoard.querySelectorAll('.dnd-row').forEach(function(row){
     var pill=row.querySelector('.dnd-slot .dnd-pill');
