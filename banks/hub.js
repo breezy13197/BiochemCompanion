@@ -638,15 +638,15 @@ var POOL = [
     m: 'oxphos',
     area: 'Structure and function across proteins',
     level: 'integration',
-    stem: 'Cytochrome c and hemoglobin both carry an iron atom held in a heme group, yet each protein needs that iron in a different oxidation state to do its job. Which pairing is correct?',
+    stem: 'Cytochrome c and hemoglobin both carry an iron atom held in a heme group. Which oxidation state must that iron be in before each protein can pick up its cargo?',
     options: [
-      'Cytochrome c cycles between Fe2+ and Fe3+, while hemoglobin stays Fe2+',
-      'Cytochrome c stays Fe2+, while hemoglobin cycles between Fe2+ and Fe3+',
-      'Both cycle between Fe2+ and Fe3+ as they carry out their roles',
-      'Both stay as Fe2+ as they carry out their roles'
+      'Fe3+ for cytochrome c to accept an electron; Fe2+ for hemoglobin to bind oxygen',
+      'Fe2+ for cytochrome c to accept an electron; Fe3+ for hemoglobin to bind oxygen',
+      'Fe3+ for cytochrome c to accept an electron; Fe3+ for hemoglobin to bind oxygen',
+      'Fe2+ for cytochrome c to accept an electron; Fe2+ for hemoglobin to bind oxygen'
     ],
     answer: 0,
-    why: 'Cytochrome c exists to move electrons, so its iron must change oxidation state on every pass \u2014 it accepts one electron from complex III as Fe3+ and gives it up to complex IV as Fe2+. Hemoglobin exists to carry a molecule rather than an electron, and only ferrous iron binds oxygen reversibly; oxidation to Fe3+ produces methemoglobin, which holds no oxygen at all. The same cofactor is doing two different chemical jobs, and the protein around it determines which one. This is worth noticing because the heme group is often taught as though it always means oxygen transport.'
+    why: 'Cytochrome c exists to move electrons, so its iron must change oxidation state on every pass \u2014 it accepts one electron from complex III as Fe3+ and gives it up to complex IV as Fe2+. Hemoglobin exists to carry a molecule rather than an electron, and only ferrous iron (Fe2+) can bind oxygen. While oxygen is bound, the iron is temporarily oxidized toward Fe3+ and the oxygen becomes superoxide, but both changes reverse on release. In methemoglobin the iron is left as Fe3+, and it cannot bind oxygen at all. The same cofactor is doing two different chemical jobs, and the protein around it determines which one. This is worth noticing because the heme group is often taught as though it always means oxygen transport.'
   },
   {
     id: 'HUB-040',

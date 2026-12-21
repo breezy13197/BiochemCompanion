@@ -459,7 +459,7 @@
 
     <div class="box clinical">
       <h3><span class="tag">Where heme comes from</span></h3>
-      <p style="margin-bottom:0">Heme is synthesised mainly in the mitochondria of liver and
+      <p style="margin-bottom:0">Heme is synthesized mainly in the mitochondria of liver and
       bone marrow cells. Glycine and acetate supply the nitrogen and carbon
       atoms of the scaffold, and once that scaffold is built,
       <strong>ferrochelatase</strong> inserts the iron atom into the center.</p>
@@ -2258,10 +2258,10 @@ buildSorter({
         { id:'mb', label:'Give methylene blue',
           works:true,
           note:'Methemoglobin falls, the cyanosis resolves, and the blood returns ' +
-               'to normal red. Methylene blue feeds the reducing pathway that ' +
-               'converts <strong>Fe<sup>3+</sup> back to Fe<sup>2+</sup></strong>, ' +
-               'restoring functional hemoglobin. Note that it works <em>through ' +
-               'the enzyme pathway</em> rather than acting on hemoglobin directly.' },
+               'to normal red. An NADPH-dependent enzyme turns methylene blue into leucomethylene blue, which ' +
+               'reduces <strong>Fe<sup>3+</sup> back to Fe<sup>2+</sup></strong>, ' +
+               'restoring functional hemoglobin. Note that the enzyme only <em>activates ' +
+               'the drug</em>; the activated drug then reduces the heme iron directly.' },
         { id:'transfuse', label:'Transfuse packed red cells',
           works:false,
           note:'This would eventually dilute the methemoglobin, but it treats the ' +
@@ -3257,12 +3257,14 @@ var HbCurve = {
     if (correct){
       fb.className = 'feedback ok';
       fb.innerHTML = '<strong>That\u2019s the setup.</strong> Falling pH, rising CO\u2082, rising 2,3-BPG, ' +
-        'and falling local O\u2082 all push toward T at once \u2014 exactly what exercising muscle does to the ' +
-        'blood passing through it, and exactly why it gets so much oxygen delivered.';
+        'and falling local O\u2082 all push toward T at once. Exercising muscle supplies the acid, the CO\u2082 and the low O\u2082 to the ' +
+        'blood passing through it. 2,3-BPG is different: it is made inside the red cells and changes over hours to days, ' +
+        'so it sets the background level of unloading rather than responding to one bout of exercise.';
     } else {
       fb.className = 'feedback no';
       fb.innerHTML = '<strong>Not quite that setup yet.</strong> Working muscle produces acid, CO\u2082, ' +
-        'and low local O\u2082, and 2,3-BPG rises with it \u2014 all four conditions push the same direction. ' +
+        'and low local O\u2082, and each favors unloading. For the maximum, also set 2,3-BPG (made inside the red cells, not by muscle) ' +
+        'to the level that favors the T state. ' +
         'Check which of your four levers still isn\u2019t set that way.';
     }
     state.activities.trmeter = {checked:true, lastCorrect:correct};
