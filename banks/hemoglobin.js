@@ -271,16 +271,16 @@ var CHECKPOINTS = {
       'It reacts with water to form carbonic acid, a reaction catalyzed by carbonic anhydrase',
       'It binds the sixth coordination site of the heme iron',
       'It reduces Fe³⁺ back to Fe²⁺',
-      'It displaces 2,3-BPG from its binding pocket'
+      'It oxidizes Fe²⁺ to Fe³⁺ in the heme'
     ],
     answer: 0,
-    why: 'This is the indirect route: CO₂ acts as a mild acid via carbonic acid, the resulting H⁺ drops the pH, and the Bohr mechanism from the previous section takes over. CO₂ does not take the heme’s sixth site (that is CO), does not change the iron’s oxidation state, and does not displace 2,3-BPG.'
+    why: 'This is the indirect route: CO₂ acts as a mild acid via carbonic acid, the resulting H⁺ drops the pH, and the Bohr mechanism from the previous section takes over. CO₂ does not take the heme’s sixth site (that is CO), and it does not oxidize or reduce the iron.'
   },
   c12b: {
     options: [
       'Negatively charged carbamates that form salt bridges with the other αβ dimer',
       'Positively charged carbamates that repel the other αβ dimer',
-      'Neutral carbamates that block the 2,3-BPG pocket',
+      'Neutral carbamates that displace the proximal histidine',
       'Bicarbonate ions bound directly to the heme iron'
     ],
     answer: 0,
@@ -303,10 +303,10 @@ var CHECKPOINTS = {
       'Reduced maximum saturation with a left shift of the remaining curve',
       'Increased maximum saturation with a right shift',
       'A right shift only, with no change in maximum saturation',
-      'No effect on the curve at physiological CO exposure'
+      'A left shift only, with no change in maximum saturation'
     ],
     answer: 0,
-    why: 'CO takes up some of the oxygen-binding seats outright, lowering the ceiling on how much oxygen the molecule can carry, and it also raises the affinity of the remaining sites — a double penalty on delivery that looks different on the curve from the four allosteric effectors.'
+    why: 'CO takes up some of the oxygen-binding seats outright, lowering the ceiling on how much oxygen the molecule can carry, and it also raises the affinity of the remaining sites — a double penalty on delivery that looks different on the curve from the three allosteric effectors, which shift it without lowering the maximum.'
   },
 
   /* ---- Module 5 · Fetal hemoglobin ---- */
@@ -426,7 +426,7 @@ var CHECKPOINTS = {
       'CO₂ has risen'
     ],
     answer: 0,
-    why: 'A shortened curve — reduced maximum saturation — is the tell. Only CO removes usable capacity outright, on top of left-shifting whatever sites remain. None of the three allosteric effectors change how much oxygen the molecule could carry at best.'
+    why: 'A shortened curve — reduced maximum saturation — is the tell. Of these choices, only CO removes usable capacity outright, on top of left-shifting whatever sites remain. None of the three allosteric effectors change how much oxygen the molecule could carry at best.'
   },
 
   /* ---- Mastery Lab · T⇌R equilibrium simulator ---- */
@@ -514,7 +514,7 @@ var POOL = [
     stem:'Which term describes a non-amino-acid component tightly bound to a protein, such as heme?',
     options:['Prosthetic group','Allosteric effector','Substrate analog','Chaperone'],
     answer:0,
-    why:'A prosthetic group is a non-amino-acid part held tightly by its protein. In hemoglobin, heme b is not covalently attached: it sits in a hydrophobic pocket, held by the proximal histidine’s bond to the iron, yet it stays in place for the life of the red cell. An allosteric effector such as 2,3-BPG binds reversibly at a separate site. A substrate analog is something an enzyme’s active site acts on, and a chaperone helps other proteins fold.' },
+    why:'A prosthetic group is a non-amino-acid part held tightly by its protein. In hemoglobin, heme b is not covalently attached: it sits in a hydrophobic pocket, held by the proximal histidine’s bond to the iron, yet it stays in place for the life of the red cell. An allosteric effector such as 2,3-BPG binds reversibly at a separate site. A substrate analog resembles an enzyme’s substrate and can occupy its active site, often as an inhibitor, and a chaperone helps other proteins fold.' },
 
   { id:'HGB-004', m:'m1', area:'Heme & iron chemistry', level:'concept',
     stem:'Which feature places hemoglobin in the class of metalloproteins?',
@@ -677,15 +677,15 @@ var POOL = [
 
   { id:'HGB-030', m:'m4', area:'CO₂ transport', level:'concept',
     stem:'By which mechanism does CO₂ act as a mild acid to promote oxygen release?',
-    options:['It reacts with water to form carbonic acid, catalyzed by carbonic anhydrase','It binds the sixth coordination site of the heme iron','It reduces Fe³⁺ to Fe²⁺','It displaces 2,3-BPG from its pocket'],
+    options:['It reacts with water to form carbonic acid, catalyzed by carbonic anhydrase','It binds the sixth coordination site of the heme iron','It reduces Fe³⁺ to Fe²⁺','It oxidizes Fe²⁺ to Fe³⁺ in the heme'],
     answer:0,
-    why:'This is the indirect route. The H⁺ released from carbonic acid lowers pH and the Bohr mechanism does the rest. Binding the heme’s sixth site is what CO does, not CO₂; CO₂ does not change the iron’s oxidation state or displace 2,3-BPG.' },
+    why:'This is the indirect route. The H⁺ released from carbonic acid lowers pH and the Bohr mechanism does the rest. Binding the heme’s sixth site is what CO does, not CO₂; CO₂ does not oxidize or reduce the iron.' },
 
   { id:'HGB-031', m:'m4', area:'CO₂ transport', level:'concept',
     stem:'CO₂ also reacts with N-terminal amino groups of hemoglobin. What is formed, and what does it do?',
-    options:['Negatively charged carbamates that form salt bridges with the other αβ dimer','Positively charged carbamates that block the 2,3-BPG pocket','Neutral carbamates that displace the proximal histidine','Bicarbonate ions that bind the heme iron'],
+    options:['Negatively charged carbamates that form salt bridges with the other αβ dimer','Positively charged carbamates that repel the other αβ dimer','Neutral carbamates that displace the proximal histidine','Bicarbonate ions that bind the heme iron'],
     answer:0,
-    why:'This is the direct route, and it doubles as transport: carbamate formation accounts for about 15% of total CO₂ carried back to the lungs, with the remainder traveling as bicarbonate. Carbamates are negative, which is why they can form salt bridges; they do not block the 2,3-BPG pocket or displace the proximal histidine, and bicarbonate does not bind the iron.' },
+    why:'This is the direct route, and it doubles as transport: carbamate formation accounts for about 15% of total CO₂ carried back to the lungs, with the remainder traveling as bicarbonate. Carbamates are negative, which is why they can form salt bridges; they do not repel the other dimer or displace the proximal histidine, and bicarbonate does not bind the iron.' },
 
   { id:'HGB-032', m:'m4', area:'2,3-BPG', level:'concept',
     stem:'Hemoglobin is studied in the complete absence of 2,3-BPG. Which outcome is expected?',
@@ -808,5 +808,5 @@ var POOL = [
     stem:'A patient’s oxygen dissociation curve sits to the left of normal and levels off well below 100% saturation, even at high pO₂. Which exposure most likely explains this curve?',
     options:['Carbon monoxide','Transfusion of stored blood low in 2,3-BPG','Acidosis from lactic acid build-up','A rise in blood CO₂'],
     answer:0,
-    why:'A lower maximum is the tell: only CO takes heme sites out of use, so the curve cannot reach full saturation, and the CO-bound subunits raise the affinity of the sites that remain, shifting the curve left. Loss of 2,3-BPG also shifts the curve left, but the maximum stays normal. Acidosis and high CO₂ stabilize the T state and shift the curve right.' }
+    why:'A lower maximum is the tell: of these choices, only CO takes heme sites out of use, so the curve cannot reach full saturation, and the CO-bound subunits raise the affinity of the sites that remain, shifting the curve left. Loss of 2,3-BPG also shifts the curve left, but the maximum stays normal. Acidosis and high CO₂ stabilize the T state and shift the curve right.' }
 ];
