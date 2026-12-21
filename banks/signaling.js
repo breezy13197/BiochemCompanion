@@ -71,11 +71,11 @@ var CHECKPOINTS = {
     options: [
       'Each electrical signal moves ions down their gradients, and the pump has to restore them',
       'The pump is unusually inefficient compared with other ATPases',
-      'Excitable cells synthesize far more pump protein than other cells',
+      'Neurons synthesize far more pump protein than other cells',
       'The pump runs continuously at a fixed rate regardless of ion movement'
     ],
     answer: 0,
-    why: 'Excitable cells fire repeatedly, and every action potential dissipates a little of the Na\u207a and K\u207a gradients. The pump pays the ATP bill to rebuild them, which is why roughly 75% of these cells\u2019 energy budget goes to it.'
+    why: 'Neurons fire repeatedly, and every action potential dissipates a little of the Na\u207a and K\u207a gradients. The pump pays the ATP bill to rebuild them, which is why it is one of a neuron\u2019s largest energy costs.'
   },
 
   /* --- Module 1 · Section 3 — secondary active transport --- */
@@ -123,13 +123,13 @@ var CHECKPOINTS = {
   },
   c4b: {
     options: [
-      'The extracellular N-terminal domain',
-      'The intracellular C-terminal domain',
-      'The center of the transmembrane helical bundle only',
-      'The cytoplasmic loop between helices 5 and 6'
+      'In a pocket among the transmembrane helices',
+      'On the intracellular C-terminal tail',
+      'On the cytoplasmic loop between helices 5 and 6',
+      'On the G\u03b1 subunit beneath the receptor'
     ],
     answer: 0,
-    why: 'A GPCR has three regions: an extracellular N-terminal ligand-binding domain, seven transmembrane \u03b1-helices, and an intracellular C-terminal domain where the G protein docks.'
+    why: 'Small ligands such as epinephrine reach a pocket among the seven helices from outside the cell. The G protein docks on the intracellular face, mainly against the loops and the inner ends of helices 5 and 6. Some GPCRs for larger peptide ligands also use the extracellular N-terminus to bind them.'
   },
   c4c: {
     options: [
@@ -161,7 +161,7 @@ var CHECKPOINTS = {
       'PIP\u2082 into IP\u2083 and DAG'
     ],
     answer: 0,
-    why: 'Adenylate cyclase cyclizes ATP into cAMP, the second messenger. The reverse step \u2014 cAMP to AMP \u2014 belongs to phosphodiesterase, which is a termination mechanism.'
+    why: 'Adenylate cyclase cyclizes ATP into cAMP, the second messenger. Breaking cAMP down to AMP is a different reaction, catalyzed by phosphodiesterase. It ends the signal but does not remake ATP.'
   },
   c5c: {
     options: [
@@ -279,7 +279,7 @@ var CHECKPOINTS = {
       'All three use one equally'
     ],
     answer: 0,
-    why: 'Only the \u03b2-adrenergic (GPCR) pathway uses a heterotrimeric G protein. EGFR uses Ras, a small monomeric G protein. The insulin pathway uses no G protein at all.'
+    why: 'Only the \u03b2-adrenergic (GPCR) pathway uses a heterotrimeric G protein. EGFR uses Ras, a small monomeric G protein. The insulin branch taught here, PI3K to Akt, does not run through a G protein.'
   },
   c9b: {
     options: [
@@ -343,7 +343,7 @@ var CHECKPOINTS = {
       'cAMP rises and PKA activity falls'
     ],
     answer: 0,
-    why: 'Blocking the enzyme that destroys a second messenger lets that messenger accumulate. More cAMP for longer means more PKA activity for longer \u2014 the mechanism behind caffeine\u2019s and sildenafil\u2019s PDE inhibition.'
+    why: 'Blocking the enzyme that destroys a second messenger lets that messenger accumulate. More cAMP for longer means more PKA activity for longer. PDE3 inhibitors such as milrinone work this way in the heart. Sildenafil blocks a different isozyme, PDE5, which breaks down cGMP rather than cAMP.'
   },
   c11c: {
     options: [
@@ -353,7 +353,7 @@ var CHECKPOINTS = {
       'Roughly 50%'
     ],
     answer: 0,
-    why: 'Constitutively active K-Ras appears in about 90% of pancreatic ductal adenocarcinomas. Long considered undruggable, K-Ras finally yielded to sotorasib, approved in 2021 for non-small cell lung cancer.'
+    why: 'Constitutively active K-Ras appears in about 90% of pancreatic ductal adenocarcinomas. The first approved K-Ras drug, sotorasib (2021, lung cancer), fits only the G12C mutation, which is rare in the pancreas. Daraxonrasib, a broader RAS inhibitor, was approved for metastatic pancreatic cancer in 2026.'
   },
 
   /* --- Pathway Lab --- */
@@ -390,7 +390,7 @@ var CARDS = [
   {id:'SIG-CARD-03', t:'Secondary active transport',
    d:'One solute moves down its gradient and the free energy released drags a second solute up its own gradient. Depends on a gradient built by primary active transport.'},
   {id:'SIG-CARD-04', t:'Na\u207a/K\u207a pump stoichiometry',
-   d:'One ATP hydrolyzed moves 3 Na\u207a out of the cell and 2 K\u207a in. Accounts for roughly 75% of energy use in excitable cells.'},
+   d:'One ATP hydrolyzed moves 3 Na\u207a out of the cell and 2 K\u207a in. One of the largest energy costs in neurons.'},
   {id:'SIG-CARD-05', t:'Uniporter / symporter / antiporter',
    d:'Uniporter: one substrate. Symporter: two substrates, same direction. Antiporter: two substrates, opposite directions. Sym- and antiporters are cotransporters.'},
   {id:'SIG-CARD-06', t:'SGLT1/2',
@@ -398,7 +398,7 @@ var CARDS = [
   {id:'SIG-CARD-07', t:'Second messenger',
    d:'A small intracellular molecule generated in response to receptor activation that relays and amplifies the signal. One receptor can generate 10\u2013100s of them.'},
   {id:'SIG-CARD-08', t:'G-protein coupled receptor',
-   d:'Seven-transmembrane receptor with an extracellular ligand-binding N-terminus and an intracellular C-terminus that engages a heterotrimeric G protein. Target of ~34% of approved drugs.'},
+   d:'Seven-transmembrane receptor. Small ligands such as epinephrine bind in a pocket among the helices; the intracellular face engages a heterotrimeric G protein. Target of ~34% of approved drugs.'},
   {id:'SIG-CARD-09', t:'The \u03b2-adrenergic cascade',
    d:'Epinephrine \u2192 \u03b2-adrenergic receptor \u2192 G\u03b1-GTP \u2192 adenylate cyclase \u2192 cAMP \u2192 PKA \u2192 tissue-specific response.'},
   {id:'SIG-CARD-10', t:'G\u03b1 switch logic',
@@ -418,11 +418,11 @@ var CARDS = [
   {id:'SIG-CARD-17', t:'Three ways to terminate a signal',
    d:'GTP hydrolysis returns a G protein to its off state; phosphatases remove activating phosphates; phosphodiesterases destroy cyclic second messengers.'},
   {id:'SIG-CARD-18', t:'Phosphodiesterase',
-   d:'Hydrolyzes cAMP to AMP, ending the cAMP signal. A common drug target \u2014 caffeine and sildenafil both inhibit PDEs.'},
+   d:'Hydrolyzes cAMP to AMP, ending the cAMP signal. PDEs are a family of drug targets; some, such as PDE5 (sildenafil\u2019s target), act on cGMP instead.'},
   {id:'SIG-CARD-19', t:'Ras as a proto-oncogene',
    d:'Ras mutations that block GTP hydrolysis lock it ON, driving constant ERK signaling and proliferation. K-Ras is mutated in roughly 90% of pancreatic ductal adenocarcinomas.'},
   {id:'SIG-CARD-20', t:'Sotorasib',
-   d:'A K-Ras inhibitor approved in 2021 for non-small cell lung cancer \u2014 the first drug to make a target long considered undruggable.'}
+   d:'The first approved K-Ras inhibitor (2021, non-small cell lung cancer). It bonds to the cysteine in one mutant form, K-Ras G12C, so it does not work on other K-Ras mutations.'}
 ];
 
 /* ------------------------------------------------------------
@@ -477,8 +477,8 @@ var POOL = [
    why:'The pump moves 2 K\u207a in per ATP, so 10 ATP brings in 20 K\u207a \u2014 and simultaneously exports 30 Na\u207a. The unequal 3:2 ratio also makes the pump electrogenic.'},
 
   {id:'SIG-008', m:'m1', area:'Active transport', level:'integration',
-   stem:'Excitable cells devote roughly 75% of their energy expenditure to the Na\u207a/K\u207a pump. Which explanation best accounts for this?',
-   options:['Repeated electrical activity dissipates ion gradients that the pump must rebuild','The pump has a far lower catalytic efficiency than other membrane ATPases','Excitable cells lack the passive channels that other cell types use','The pump also synthesizes the ATP used by neighboring transporters'],
+   stem:'Neurons spend a large share of their energy on the Na\u207a/K\u207a pump. Which explanation best accounts for this?',
+   options:['Repeated electrical activity dissipates ion gradients that the pump must rebuild','The pump has a far lower catalytic efficiency than other membrane ATPases','Neurons lack the passive channels that other cell types use','The pump also synthesizes the ATP used by neighboring transporters'],
    answer:0,
    why:'Every action potential lets Na\u207a in and K\u207a out down their gradients. Restoring those gradients after each firing event is continuous, ATP-expensive work.'},
 
@@ -526,10 +526,10 @@ var POOL = [
    why:'The seven-helix bundle is the defining GPCR architecture. Intracellular kinase domains belong to receptor tyrosine kinases, a structurally distinct receptor class.'},
 
   {id:'SIG-016', m:'m2', area:'Signaling fundamentals & GPCR structure', level:'application',
-   stem:'An investigator mutates the extracellular N-terminal domain of a \u03b2-adrenergic receptor. Which function is most directly disrupted?',
+   stem:'An investigator mutates the pocket formed by the outer half of a \u03b2-adrenergic receptor\u2019s transmembrane helices. Which function is most directly disrupted?',
    options:['Binding of epinephrine to the receptor','Hydrolysis of GTP by the G\u03b1 subunit','Conversion of ATP to cAMP by adenylate cyclase','Phosphorylation of downstream targets by PKA'],
    answer:0,
-   why:'The N-terminal extracellular domain is the ligand-binding site. The other three events occur on the cytoplasmic side, downstream of a receptor that would still need to bind its ligand to start.'},
+   why:'Epinephrine binds in a pocket among the transmembrane helices that opens to the outside of the cell. The other three events happen on the cytoplasmic side, after the receptor has bound its ligand.'},
 
   {id:'SIG-017', m:'m2', area:'\u03b2-adrenergic cascade', level:'concept',
    stem:'Which event activates the G\u03b1 subunit of a heterotrimeric G protein?',
@@ -550,7 +550,7 @@ var POOL = [
    why:'The order is fixed by what each step needs: G\u03b1 must load GTP before it can reach adenylate cyclase, the cyclase must run before cAMP exists, and cAMP must exist before PKA can respond to it.'},
 
   {id:'SIG-020', m:'m2', area:'\u03b2-adrenergic cascade', level:'application',
-   stem:'A single \u03b2-adrenergic receptor is activated and hundreds of PKA molecules become active. Which feature of the pathway explains this?',
+   stem:'A single \u03b2-adrenergic receptor is activated and many PKA molecules become active. Which feature of the pathway explains this?',
    options:['One activated adenylate cyclase produces many cAMP molecules','Each receptor binds hundreds of epinephrine molecules simultaneously','PKA activates additional receptors in a positive feedback loop','Each cAMP molecule activates hundreds of adenylate cyclase enzymes'],
    answer:0,
    why:'Amplification comes from catalysis: an enzyme turns over repeatedly, so one activated cyclase yields many messenger molecules and one receptor event produces a much larger downstream response.'},
@@ -656,7 +656,7 @@ var POOL = [
    stem:'Which pathway uses a heterotrimeric G protein as its transducer?',
    options:['The \u03b2-adrenergic pathway','The insulin pathway','The EGFR pathway','The SGLT1 transport pathway'],
    answer:0,
-   why:'Heterotrimeric G proteins belong to GPCR signaling. EGFR uses the small G protein Ras, and insulin signaling proceeds through phosphorylation without a G protein.'},
+   why:'Heterotrimeric G proteins belong to GPCR signaling. EGFR uses the small G protein Ras, and the insulin branch taught here, PI3K to Akt, does not run through a G protein.'},
 
   {id:'SIG-038', m:'m3', area:'Comparing pathways', level:'integration',
    stem:'Which kinase is the major endpoint taught for the insulin pathway?',
@@ -681,7 +681,7 @@ var POOL = [
    stem:'What reaction does a phosphodiesterase catalyze in the \u03b2-adrenergic pathway?',
    options:['Hydrolysis of cAMP to AMP','Hydrolysis of ATP to cAMP','Hydrolysis of GTP to GDP','Cleavage of PIP\u2082 to IP\u2083 and DAG'],
    answer:0,
-   why:'PDE opens the cyclic phosphate, giving AMP, which cannot activate PKA. Adenylate cyclase runs the opposite reaction, so the two enzymes together set the lifetime of a cAMP signal.'},
+   why:'PDE opens the cyclic phosphate, giving AMP, which cannot activate PKA. Adenylate cyclase makes cAMP from ATP and PDE destroys it, so the balance between them sets the level and lifetime of the signal. PDE does not remake ATP.'},
 
   {id:'SIG-042', m:'m4', area:'Signal termination', level:'application',
    stem:'The insulin receptor pathway is built by successive phosphorylation events. Which enzyme class terminates it?',
@@ -713,11 +713,11 @@ var POOL = [
    answer:0,
    why:'Hydrolysis is the only off switch Ras has. Blocked, Ras stays GTP-loaded and keeps recruiting Raf whether or not EGF is present, so the whole MAPK cascade runs continuously.'},
 
-  {id:'SIG-047', m:'m4', area:'Broken switches & cancer', level:'application',
-   stem:'Which protein family is most commonly mutated across human cancers, according to the lecture?',
-   options:['The Ras family, with K-Ras the most prevalent','The phosphodiesterase family','The heterotrimeric G\u03b1 family','The insulin receptor substrate family'],
+  {id:'SIG-047', m:'m4', area:'Broken switches & cancer', level:'concept',
+   stem:'Which oncogene family in the EGFR pathway is most often mutated in human cancers?',
+   options:['Ras','Raf','MEK','ERK'],
    answer:0,
-   why:'Almost every gene in the EGFR pathway is a proto-oncogene, and Ras leads the list. K-Ras in particular appears in roughly 90% of pancreatic ductal adenocarcinomas.'},
+   why:'Ras leads the oncogenes, and K-Ras is its most often mutated member, found in roughly 90% of pancreatic ductal adenocarcinomas. Raf, MEK and ERK act downstream and are mutated less often. The most often mutated gene overall is the tumor suppressor TP53.'},
 
   {id:'SIG-048', m:'m4', area:'Broken switches & cancer', level:'integration',
    stem:'A tumor carries a K-Ras mutation that locks Ras in its GTP-bound form. Why would an antibody blocking EGF binding to EGFR be expected to have limited effect?',
@@ -725,11 +725,11 @@ var POOL = [
    answer:0,
    why:'Inhibiting a pathway upstream of a constitutively active component leaves the break untouched. This is the biochemical reason K-Ras status guides the use of EGFR-targeted therapy in the clinic.'},
 
-  {id:'SIG-049', m:'m4', area:'Broken switches & cancer', level:'integration',
-   stem:'Which development made K-Ras a druggable target?',
-   options:['The approval of sotorasib in 2021 for non-small cell lung cancer','The approval of the first phosphodiesterase inhibitor','The discovery that Ras binds GTP rather than ATP','The finding that Ras is a heterotrimeric G protein'],
+  {id:'SIG-049', m:'m4', area:'Broken switches & cancer', level:'application',
+   stem:'Sotorasib inhibits K-Ras G12C but spares normal K-Ras. Which feature explains this selectivity?',
+   options:['It bonds covalently to the mutant cysteine','It competes with GTP at the nucleotide site','It blocks EGF binding to the receptor','It speeds removal of phosphate from ERK'],
    answer:0,
-   why:'K-Ras lacked an obvious binding pocket and was long considered undruggable. Sotorasib, approved in 2021, showed that a covalent inhibitor could exploit a specific mutant form.'},
+   why:'The G12C mutation puts a cysteine beside a pocket that forms on K-Ras, and sotorasib bonds to it. Normal K-Ras has glycine there, so the drug has nothing to attach to. K-Ras binds GTP too tightly for simple competition to work. Sotorasib was approved in 2021 for K-Ras G12C non-small cell lung cancer.'},
 
   {id:'SIG-050', m:'m4', area:'Broken switches & cancer', level:'integration',
    stem:'A mutation leaves a G\u03b1 subunit unable to hydrolyze GTP. Which combination of changes is most likely?',

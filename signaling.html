@@ -223,7 +223,7 @@
     <h2>Primary active transport</h2>
     <p>Sometimes a cell needs a solute moved the wrong way — low concentration to high. That is thermodynamically uphill (ΔG &gt; 0), so it will not happen on its own. <strong>Active transport</strong> couples the uphill movement to an energy source. In <strong>primary</strong> active transport that energy is applied directly to the transporter, almost always as ATP hydrolysis.</p>
     <p>The reference example is the <strong>Na⁺/K⁺-ATPase</strong>. One ATP hydrolyzed moves <strong>3 Na⁺ out</strong> of the cell and <strong>2 K⁺ in</strong>, both against their gradients. Because three positive charges leave for every two that enter, the pump is also electrogenic — it contributes to the negative resting membrane potential.</p>
-    <p>That work is expensive. In excitable cells, roughly <strong>75%</strong> of total energy expenditure goes to this one pump, because every action potential dissipates a little of the gradients the pump then has to rebuild.</p>
+    <p>That work is expensive. In neurons, this one pump is <strong>one of the largest energy costs</strong>, because every action potential dissipates a little of the gradients the pump then has to rebuild.</p>
 
     <div class="figure">
       <svg viewBox="0 0 640 200" role="img" aria-label="The sodium potassium pump moving three sodium ions out and two potassium ions in per ATP">
@@ -268,7 +268,7 @@
         <div class="choices"></div><div class="feedback"></div>
       </div>
       <div class="cp-item" data-check="c2c">
-        <p>Why do excitable cells spend such a large share of their energy budget on this pump?</p>
+        <p>Why do neurons spend such a large share of their energy budget on this pump?</p>
         <div class="choices"></div><div class="feedback"></div>
       </div>
     </div>
@@ -404,10 +404,10 @@
     <h2>Anatomy of a signal transduction pathway</h2>
     <p>Nearly every pathway in this lecture has the same five parts. A <strong>signal</strong> is released in response to some stimulus — stress, hunger, injury. It binds a <strong>receptor</strong>, usually in the plasma membrane, and changes that receptor's conformation. The receptor engages a <strong>transducer</strong> inside the cell, which switches on an effector enzyme that generates a <strong>second messenger</strong>. The messenger activates a kinase, and the kinase produces the <strong>response</strong>.</p>
     <p>The messenger step is where amplification happens: one activated receptor can generate tens to hundreds of second messenger molecules, because the enzyme making them turns over repeatedly.</p>
-    <p>A GPCR has three structural regions: an <strong>extracellular N-terminal</strong> ligand-binding domain, <strong>seven transmembrane α-helices</strong> (hence "7-TM" or heptahelical), and an <strong>intracellular C-terminal</strong> domain where the G protein docks. Histamine, opioid, adrenergic, dopamine, serotonin, and cannabinoid receptors are all GPCRs.</p>
+    <p>A GPCR has three structural regions: an <strong>extracellular N-terminus</strong>, <strong>seven transmembrane α-helices</strong> (hence "7-TM" or heptahelical), and an <strong>intracellular C-terminus</strong>. Small ligands such as epinephrine bind in a <strong>pocket among the helices</strong> that opens to the outside of the cell. The G protein docks on the intracellular face, mainly against the loops and the inner ends of helices 5 and 6. Histamine, opioid, adrenergic, dopamine, serotonin, and cannabinoid receptors are all GPCRs.</p>
 
     <div class="figure">
-      <svg viewBox="0 0 640 200" role="img" aria-label="A seven-transmembrane G-protein coupled receptor with its three domains">
+      <svg viewBox="0 0 640 200" role="img" aria-label="A seven-transmembrane G-protein coupled receptor, with the ligand in a pocket among the helices and the G protein docked on the intracellular face">
         <rect x="0" y="60" width="640" height="80" fill="#FDF2DC"/>
         <line x1="0" y1="60" x2="640" y2="60" stroke="#F0D9A6" stroke-width="2"/>
         <line x1="0" y1="140" x2="640" y2="140" stroke="#F0D9A6" stroke-width="2"/>
@@ -420,16 +420,17 @@
           <rect x="370" y="56" width="17" height="88" rx="8"/>
           <rect x="398" y="56" width="17" height="88" rx="8"/>
         </g>
-        <path d="M238 56 C238 30 300 22 322 34" stroke="#B07213" stroke-width="2.5" fill="none"/>
-        <circle cx="330" cy="30" r="9" fill="#D4536B"/>
+        <path d="M238 56 C238 34 262 22 290 28" stroke="#B07213" stroke-width="2.5" fill="none"/>
+        <line x1="354" y1="32" x2="340" y2="66" stroke="#D4536B" stroke-width="1.5"/>
+        <circle cx="336.5" cy="76" r="9" fill="#D4536B"/>
         <text x="348" y="26" font-size="12" fill="#D4536B" font-weight="700">signal (ligand)</text>
-        <text x="120" y="46" font-size="11" fill="#7E8F9B">extracellular · N-terminus</text>
-        <text x="120" y="186" font-size="11" fill="#7E8F9B">intracellular · C-terminus</text>
+        <text x="104" y="46" font-size="11" fill="#7E8F9B">extracellular · N-terminus</text>
+        <text x="104" y="186" font-size="11" fill="#7E8F9B">intracellular · C-terminus</text>
         <path d="M406 144 C406 166 440 172 462 168" stroke="#B07213" stroke-width="2.5" fill="none"/>
-        <ellipse cx="500" cy="166" rx="34" ry="19" fill="#EFEBFC" stroke="#6B4FD8" stroke-width="2"/>
-        <text x="500" y="171" font-size="11" text-anchor="middle" fill="#6B4FD8" font-weight="700">G protein</text>
+        <ellipse cx="364" cy="165" rx="34" ry="19" fill="#EFEBFC" stroke="#6B4FD8" stroke-width="2"/>
+        <text x="364" y="169" font-size="11" text-anchor="middle" fill="#6B4FD8" font-weight="700">G protein</text>
       </svg>
-      <p class="caption">Seven helices through the bilayer, ligand above, transducer below. Every GPCR in the course shares this plan.</p>
+      <p class="caption">Seven helices through the bilayer, a small ligand in the pocket among them, and the G protein docked below. Every GPCR in the course shares this plan.</p>
     </div>
 
     <div class="box apply">
@@ -445,7 +446,7 @@
         <div class="choices"></div><div class="feedback"></div>
       </div>
       <div class="cp-item" data-check="c4b">
-        <p>Which part of a GPCR binds the extracellular signaling molecule?</p>
+        <p>Where does epinephrine bind on the β-adrenergic receptor?</p>
         <div class="choices"></div><div class="feedback"></div>
       </div>
       <div class="cp-item" data-check="c4c">
@@ -473,7 +474,7 @@
 
     <div class="sim-wrap">
       <h3>Signal amplification meter</h3>
-      <p class="caption" style="margin:0 0 12px">Change the number of receptors epinephrine activates and watch how far the signal has grown by the time it reaches PKA. This one is exploratory — nothing to submit.</p>
+      <p class="caption" style="margin:0 0 12px">Change the number of receptors epinephrine activates and watch how far the signal has grown by the end. The enzyme steps multiply the signal. The binding steps do not: it takes about two cAMP to switch on each PKA catalytic subunit, so that bar dips. The numbers are illustrative, not measured. This one is exploratory — nothing to submit.</p>
       <div id="ampHost"></div>
     </div>
 
@@ -850,7 +851,7 @@
     <p>The simplest termination is the signal itself going away: once the ligand is no longer produced it dissociates, and the receptor reverts to its inactive form. Beyond that, three biochemical mechanisms do the real work.</p>
     <p><strong>GTP hydrolysis.</strong> G proteins have intrinsic GTPase activity. Gα slowly hydrolyzes its bound GTP to GDP; the GDP-bound subunit releases adenylate cyclase and rejoins the heterotrimer. The rate matters: too fast and the cascade never runs, too slow and cAMP accumulates unchecked. Ras carries the same built-in timer.</p>
     <p><strong>Phosphatases.</strong> Pathways built by adding phosphates come apart by removing them. Lipid phosphatases turn PIP₃ back into PIP₂, protein tyrosine phosphatases strip the receptor, and serine phosphatases reverse the activated kinases.</p>
-    <p><strong>Phosphodiesterases.</strong> PDEs hydrolyze cAMP to AMP, which cannot activate PKA. They are common drug targets — caffeine and sildenafil both inhibit PDEs.</p>
+    <p><strong>Phosphodiesterases.</strong> PDEs hydrolyze cAMP to AMP, which cannot activate PKA. PDEs are a family of drug targets. Milrinone blocks PDE3, which raises cAMP in the heart. Sildenafil blocks PDE5, which breaks down a different messenger, cGMP.</p>
 
     <div class="box apply">
       <h3><span class="tag">1 · PICK THE OFF SWITCH</span></h3>
@@ -882,7 +883,8 @@
     <div class="eyebrow">Module 4 · Section 2</div>
     <h2>Break the pathway</h2>
     <p>Now run the logic backwards. If you know what each component does, you can predict what happens when one of them stops working — and that prediction is what most application questions are actually testing.</p>
-    <p>The clinical payoff is EGFR. Its output is proliferation, so a stuck ON switch translates directly into tumor growth. Almost every gene in the pathway is a proto-oncogene. The <strong>Ras</strong> family is the most commonly mutated protein family in human cancer, with <strong>K-Ras</strong> the most prevalent — permanently activated K-Ras appears in roughly <strong>90%</strong> of pancreatic cancers. Eleven approved drugs target EGFR directly, and K-Ras itself, long considered undruggable, finally yielded to <strong>sotorasib</strong>, approved in 2021 for non-small cell lung cancer.</p>
+    <p>The clinical payoff is EGFR. Its output is proliferation, so a stuck ON switch translates directly into tumor growth. Almost every gene in the pathway is a proto-oncogene. The <strong>Ras</strong> family is the most commonly mutated oncogene family in human cancer, with <strong>K-Ras</strong> the most prevalent — permanently activated K-Ras appears in roughly <strong>90%</strong> of pancreatic cancers. Eleven approved drugs target EGFR directly.</p>
+    <p>K-Ras itself was long considered undruggable. That changed when researchers found a pocket beside the mutant cysteine in one form, <strong>K-Ras G12C</strong>. <strong>Sotorasib</strong>, approved in 2021 for non-small cell lung cancer, bonds to that cysteine, so it works only on G12C, a mutation found in just 1–2% of pancreatic cancers. <strong>Daraxonrasib</strong>, a broader RAS inhibitor, was approved for metastatic pancreatic cancer in 2026.</p>
     <p>Note what this implies for treatment: blocking EGF from binding EGFR does very little if the break is downstream at Ras.</p>
 
     <div class="box apply">
@@ -1714,20 +1716,21 @@ cascadeReveal('cascadeHost', 'Epinephrine binds<br>the receptor', [
   {q:'cAMP has accumulated in the cytosol. What does it directly activate?',
    opts:['Protein kinase A','Protein kinase C','Akt (protein kinase B)','Phospholipase C'],
    a:0,
-   why:'cAMP\u2019s one direct target is PKA. PKA then phosphorylates whichever tissue-specific proteins produce the actual response.',
+   why:'PKA is cAMP\u2019s main direct target, and the one this pathway runs through. PKA then phosphorylates whichever tissue-specific proteins produce the actual response.',
    next:'PKA is active —<br>response produced'}
 ], 'cascadereveal');
 
 /* ---------- Amplification meter (m2s2, exploratory) ----------
    Bars share ONE scale (the final row's max) so their widths are
    comparable to each other and actually grow as the cascade
-   progresses — the earlier version normalized every row to its own
+   progresses. The earlier version normalized every row to its own
    max, so all five bars were always the same length regardless of
    how many receptors were activated. A log scale keeps the smaller
    early-stage numbers visible instead of vanishing to nothing next
-   to the thousands-large final count. Values are also monotonically
-   increasing step to step, since a meter meant to show amplification
-   should never visually shrink between stages. */
+   to the thousands-large final count. The numbers
+   are illustrative. PKA is deliberately LOWER than cAMP: each PKA
+   catalytic subunit released takes about two cAMP, so PKA can never
+   exceed half the cAMP. Keep that true if you change the numbers. */
 (function(){
   var host=document.getElementById('ampHost'); if(!host)return;
   var wrap=el('div');
@@ -1739,7 +1742,7 @@ cascadeReveal('cascadeHost', 'Epinephrine binds<br>the receptor', [
   var rows=el('div');
   wrap.appendChild(lab); wrap.appendChild(r); wrap.appendChild(rows);
   host.appendChild(wrap);
-  var SHARED_MAX=20*450; /* the largest row at the top of the slider range */
+  var SHARED_MAX=20*500; /* the largest row at the top of the slider range */
   function meter(name,val){
     var row=el('div','amp-row');
     row.appendChild(el('div','k','<span>'+name+'</span><span>'+val.toLocaleString()+'</span>'));
@@ -1752,11 +1755,11 @@ cascadeReveal('cascadeHost', 'Epinephrine binds<br>the receptor', [
     var n=+r.value;
     lab.querySelector('.v').textContent=n;
     rows.innerHTML='';
-    rows.appendChild(meter('Activated Gα subunits', n));
-    rows.appendChild(meter('Activated adenylate cyclase', n));
+    rows.appendChild(meter('Activated Gα subunits', n*5));
+    rows.appendChild(meter('Activated adenylate cyclase', n*5));
     rows.appendChild(meter('cAMP molecules produced', n*100));
-    rows.appendChild(meter('PKA molecules activated', n*180));
-    rows.appendChild(meter('Downstream targets phosphorylated', n*450));
+    rows.appendChild(meter('PKA catalytic subunits activated', n*50));
+    rows.appendChild(meter('Downstream targets phosphorylated', n*500));
   }
   r.oninput=paint; paint();
 })();
@@ -1839,7 +1842,7 @@ dndAssign('egfrHost', [
 
 /* ---------- Three-pathway comparison grid (m3s3) ---------- */
 tableFill('cmp3Host', {
-  cols:['β-adrenergic','Insulin','EGFR'],
+  cols:['β-adrenergic','Insulin (PI3K–Akt branch)','EGFR'],
   rows:[
     {label:'Receptor class', cells:[
       {options:['GPCR','RTK'], answer:'GPCR'},
@@ -1885,7 +1888,7 @@ sortActivity('breakHost', [
   var PERTS=[
     {id:'pde', name:'Inhibit phosphodiesterase', path:'β-adrenergic',
      rows:[{t:'cAMP concentration',a:'Increase'},{t:'PKA activity',a:'Increase'},{t:'Duration of the signal',a:'Increase'}],
-     why:'PDE is the only route of cAMP removal here. Block it and cAMP accumulates, PKA stays engaged, and the signal outlasts the ligand. This is how caffeine and sildenafil act.'},
+     why:'PDE is the only route of cAMP removal here. Block it and cAMP accumulates, PKA stays engaged, and the signal outlasts the ligand. Milrinone, a PDE3 inhibitor, works this way in the heart. Sildenafil does not: its target, PDE5, breaks down cGMP.'},
     {id:'ac', name:'Block adenylate cyclase', path:'β-adrenergic',
      rows:[{t:'cAMP concentration',a:'Decrease'},{t:'PKA activity',a:'Decrease'},{t:'Epinephrine binding to the receptor',a:'No change'}],
      why:'A fully occupied receptor produces no response if the effector below it is blocked. Ligand binding and Gα activation still happen — they just have nowhere to go.'},
