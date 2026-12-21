@@ -27,7 +27,7 @@ var CHECKPOINTS = {
   },
   c1b: {
     options: [
-      'The ions move down a gradient that already exists, so no energy is added',
+      'The ions move down a gradient that already exists',
       'The channel hydrolyzes ATP each time it opens',
       'The bound ligand is consumed to power the movement',
       'The membrane potential is converted into chemical energy'
@@ -49,7 +49,7 @@ var CHECKPOINTS = {
   /* --- Module 1 · Section 2 — primary active transport --- */
   c2: {
     options: [
-      'It must be coupled to an energy source, because the movement opposes the gradient',
+      'It must be coupled to a source of energy',
       'It happens spontaneously once a channel opens',
       'It requires only a change in membrane potential',
       'It occurs whenever a carrier protein changes conformation'
@@ -69,7 +69,7 @@ var CHECKPOINTS = {
   },
   c2c: {
     options: [
-      'Each electrical signal moves ions down their gradients, and the pump has to restore them',
+      'Each signal runs down ion gradients the pump must rebuild',
       'The pump is unusually inefficient compared with other ATPases',
       'Neurons synthesize far more pump protein than other cells',
       'The pump runs continuously at a fixed rate regardless of ion movement'
@@ -145,7 +145,7 @@ var CHECKPOINTS = {
   /* --- Module 2 · Section 2 — the beta-adrenergic cascade --- */
   c5: {
     options: [
-      'It binds GTP and dissociates from the other subunits',
+      'It binds GTP and leaves the other subunits',
       'It binds GDP and stays bound to the receptor',
       'It is phosphorylated on a tyrosine residue',
       'It binds cAMP produced by adenylate cyclase'
@@ -209,7 +209,7 @@ var CHECKPOINTS = {
   /* --- Module 3 · Section 1 — insulin --- */
   c7: {
     options: [
-      'The two \u03b2 subunits phosphorylate tyrosine residues on each other',
+      'The \u03b2 subunits phosphorylate tyrosines on each other',
       'The \u03b1 subunits phosphorylate each other on the cell surface',
       'A separate cytosolic kinase phosphorylates both \u03b2 subunits',
       'The receptor binds GTP and dissociates into monomers'
@@ -442,7 +442,7 @@ var POOL = [
 
   {id:'SIG-002', m:'m1', area:'Passive transport', level:'concept',
    stem:'What distinguishes passive transport from active transport?',
-   options:['Passive transport requires no added energy because the solute moves down its gradient','Passive transport requires a carrier protein while active transport does not','Passive transport moves only ions while active transport moves only sugars','Passive transport occurs only at the plasma membrane'],
+   options:['Passive transport moves a solute down its gradient without added energy','Passive transport requires a carrier protein while active transport does not','Passive transport moves only ions while active transport moves only sugars','Passive transport occurs only at the plasma membrane'],
    answer:0,
    why:'The defining difference is thermodynamic. Passive transport follows the existing gradient (\u0394G &lt; 0) and needs no energy input; active transport opposes it (\u0394G &gt; 0) and must be coupled to an energy source.'},
 
@@ -460,7 +460,7 @@ var POOL = [
 
   {id:'SIG-005', m:'m1', area:'Active transport', level:'concept',
    stem:'What defines primary active transport?',
-   options:['Energy is applied directly to the transporter, typically by ATP hydrolysis','The gradient of a second solute supplies the energy','The solute moves down its own concentration gradient','A ligand must bind before the transporter opens'],
+   options:['Energy, usually from ATP, drives the pump directly','The gradient of a second solute supplies the energy','The solute moves down its own concentration gradient','A ligand must bind before the transporter opens'],
    answer:0,
    why:'In primary active transport the energy source is coupled straight to the transport protein. In secondary active transport the transporter uses a gradient that some other pump established.'},
 
@@ -478,7 +478,7 @@ var POOL = [
 
   {id:'SIG-008', m:'m1', area:'Active transport', level:'integration',
    stem:'Neurons spend a large share of their energy on the Na\u207a/K\u207a pump. Which explanation best accounts for this?',
-   options:['Repeated electrical activity dissipates ion gradients that the pump must rebuild','The pump has a far lower catalytic efficiency than other membrane ATPases','Neurons lack the passive channels that other cell types use','The pump also synthesizes the ATP used by neighboring transporters'],
+   options:['Repeated firing runs down ion gradients that the pump must rebuild','The pump has a far lower catalytic efficiency than other membrane ATPases','Neurons lack the passive channels that other cell types use','The pump also synthesizes the ATP used by neighboring transporters'],
    answer:0,
    why:'Every action potential lets Na\u207a in and K\u207a out down their gradients. Restoring those gradients after each firing event is continuous, ATP-expensive work.'},
 
@@ -508,14 +508,14 @@ var POOL = [
 
   {id:'SIG-013', m:'m1', area:'Active transport', level:'integration',
    stem:'A mitochondrial poison abolishes ATP synthesis in a cell. Which sequence best describes what follows for Na\u207a handling?',
-   options:['The pump stalls, intracellular Na\u207a rises, and Na\u207a-dependent cotransport weakens','The pump accelerates, intracellular Na\u207a falls, and cotransport strengthens','The pump is unaffected because it uses GTP rather than ATP','Na\u207a channels close to preserve the existing gradient'],
+   options:['The pump stalls, intracellular Na\u207a rises, and cotransport weakens','The pump accelerates, intracellular Na\u207a falls, and cotransport strengthens','The pump is unaffected because it uses GTP rather than ATP','Na\u207a channels close to preserve the existing gradient'],
    answer:0,
    why:'Tracing the dependency forward gives the whole chain: ATP \u2192 pump \u2192 Na\u207a gradient \u2192 every secondary active transporter that borrows from it.'},
 
   /* =========== MODULE 2 =========== */
   {id:'SIG-014', m:'m2', area:'Signaling fundamentals & GPCR structure', level:'concept',
    stem:'What is the role of a second messenger in a signal transduction pathway?',
-   options:['To relay and amplify the signal inside the cell after receptor activation','To bind the extracellular receptor in place of the original ligand','To transport the signaling molecule across the plasma membrane','To terminate the pathway once the response is complete'],
+   options:['To relay and amplify the signal inside the cell','To bind the extracellular receptor in place of the original ligand','To transport the signaling molecule across the plasma membrane','To terminate the pathway once the response is complete'],
    answer:0,
    why:'The receptor converts an outside event into an inside one; the second messenger spreads it. Because one activated enzyme makes many messenger molecules, this step is where most amplification happens.'},
 
@@ -575,7 +575,7 @@ var POOL = [
 
   {id:'SIG-024', m:'m2', area:'IP\u2083/DAG pathway', level:'application',
    stem:'Which pair of signals is required to activate protein kinase C?',
-   options:['DAG in the membrane and released Ca\u00b2\u207a','cAMP and released Ca\u00b2\u207a','PIP\u2083 and DAG','IP\u2083 and cAMP'],
+   options:['DAG and Ca\u00b2\u207a','cAMP and Ca\u00b2\u207a','PIP\u2083 and DAG','IP\u2083 and cAMP'],
    answer:0,
    why:'PKC integrates both PLC outputs \u2014 the lipid product that stays put and the calcium that the soluble product liberates \u2014 which is why activation reports on the whole branch rather than one arm of it.'},
 
@@ -587,7 +587,7 @@ var POOL = [
 
   {id:'SIG-026', m:'m2', area:'Signaling fundamentals & GPCR structure', level:'integration',
    stem:'Roughly 34% of approved drugs act on GPCRs. Which feature of these receptors best accounts for their pharmacological importance?',
-   options:['They are surface receptors controlling many distinct physiological responses','They are the only receptors that use second messengers','They are found exclusively in excitable tissues','They act directly as transcription factors in the nucleus'],
+   options:['They are surface receptors with many distinct roles','They carry their own intrinsic tyrosine kinase domains','They pump drug molecules into the cell using ATP','They move into the nucleus and act on DNA directly'],
    answer:0,
    why:'GPCRs sit on the cell surface where drugs can reach them without crossing the membrane, and the family covers histamine, opioid, adrenergic, dopamine, serotonin, and cannabinoid signaling among others.'},
 
@@ -606,7 +606,7 @@ var POOL = [
 
   {id:'SIG-029', m:'m3', area:'Insulin signaling', level:'application',
    stem:'Insulin binds the \u03b1 subunits of its receptor. Which event occurs next?',
-   options:['The \u03b2 subunits phosphorylate tyrosine residues on each other','The receptor dissociates into two independent monomers','A G\u03b1 subunit binds GTP and leaves the complex','Adenylate cyclase converts ATP to cAMP'],
+   options:['The \u03b2 subunits phosphorylate each other on tyrosines','The receptor dissociates into two independent monomers','A G\u03b1 subunit binds GTP and leaves the complex','Adenylate cyclase converts ATP to cAMP'],
    answer:0,
    why:'Ligand binding on the outside triggers trans-autophosphorylation on the inside, and those new phosphotyrosines become docking sites for IRS1/2.'},
 
@@ -691,7 +691,7 @@ var POOL = [
 
   {id:'SIG-043', m:'m4', area:'Signal termination', level:'application',
    stem:'Why is the slow rate of GTP hydrolysis by G\u03b1 physiologically useful?',
-   options:['It leaves enough time for the downstream cascade to occur before shutdown','It allows G\u03b1 to activate adenylate cyclase without binding GTP','It prevents the receptor from binding additional ligand','It permits cAMP to be recycled back into ATP'],
+   options:['It gives the cascade time to run before shutdown','It allows G\u03b1 to activate adenylate cyclase without binding GTP','It prevents the receptor from binding additional ligand','It permits cAMP to be recycled back into ATP'],
    answer:0,
    why:'The timing is the point. Hydrolysis fast enough and the cyclase never gets going; slow enough and cAMP accumulates unchecked. The intermediate rate produces a signal with a defined duration.'},
 
@@ -721,7 +721,7 @@ var POOL = [
 
   {id:'SIG-048', m:'m4', area:'Broken switches & cancer', level:'integration',
    stem:'A tumor carries a K-Ras mutation that locks Ras in its GTP-bound form. Why would an antibody blocking EGF binding to EGFR be expected to have limited effect?',
-   options:['Ras is downstream of the receptor and no longer depends on it','The antibody cannot reach the extracellular domain of EGFR','K-Ras mutations also prevent EGF from being synthesized','Blocking EGFR would increase ERK signaling further'],
+   options:['Ras acts downstream and no longer needs the receptor','The antibody cannot reach the extracellular domain of EGFR','K-Ras mutations also prevent EGF from being synthesized','Blocking EGFR would increase ERK signaling further'],
    answer:0,
    why:'Inhibiting a pathway upstream of a constitutively active component leaves the break untouched. This is the biochemical reason K-Ras status guides the use of EGFR-targeted therapy in the clinic.'},
 
@@ -745,7 +745,7 @@ var POOL = [
 
   {id:'SIG-052', m:'m4', area:'Broken switches & cancer', level:'integration',
    stem:'Why does loss of signal termination pose a greater risk in the EGFR pathway than in many other pathways?',
-   options:['Its output drives cell proliferation, so continuous signaling promotes tumor growth','It is the only pathway that lacks a phosphatase-based off switch','Its second messenger cannot be metabolized once produced','It operates exclusively in cells that cannot undergo apoptosis'],
+   options:['Its continuous output drives cell proliferation','It lacks a phosphatase-based off switch','Its second messenger cannot be broken down once made','It operates in cells that cannot undergo apoptosis'],
    answer:0,
    why:'What a pathway controls determines the cost of leaving it on. EGFR signaling ends in transcription of growth and division genes, so a stuck ON switch translates directly into uncontrolled proliferation.'}
 ];

@@ -93,11 +93,20 @@ var MANIFEST = {
     'Signal termination' : 'm4s1',
     'Broken switches & cancer' : 'm4s2'
   },
+  /* Question-specific lessons. A missed question normally sends the
+     student to its concept area's lesson (areaSection above). List a
+     question here only when a different lesson teaches its answer. */
+  questionSection: {
+    /* Pump failure weakens cotransport, which m1s3 teaches */
+    'SIG-013':'m1s3',
+    /* The G-alpha GTP timer is taught with the off switches */
+    'SIG-050':'m4s1'
+  },
   /* Study Hub questions (banks/hub.js) whose home companion is this one:
      the lesson a student is sent to after missing each in a Hub exam.
      Every active HUB- question with m:'signaling' needs a line here. */
   hubSection: {
-    'HUB-005':'m2s2', 'HUB-006':'m1s2', 'HUB-011':'m1s3',
+    'HUB-005':'m2s2', 'HUB-006':'m1s3', 'HUB-011':'m1s3',
     'HUB-015':'m2s2', 'HUB-018':'m1s1'
   }
 };
