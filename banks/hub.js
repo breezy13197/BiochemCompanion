@@ -295,13 +295,13 @@ var POOL = [
     level: 'integration',
     stem: 'A handful of bound hormone molecules produce millions of second-messenger molecules inside a cell. Which feature of the cascade produces that gain?',
     options: [
-      'Each active step switches on many copies of the next',
-      'Each active step switches on one copy of the next',
+      'Its enzymes each act on many molecules in turn',
+      'Its enzymes each act on one molecule and stop',
       'The hormone stays bound to its receptor for hours',
       'The messenger diffuses faster than the hormone does'
     ],
     answer: 0,
-    why: 'Amplification comes from the catalytic nature of each stage. One occupied receptor activates many G proteins, each activated cyclase makes many cAMP molecules, and each kinase phosphorylates many targets. Multiplying those factors together is what turns a picomolar hormone signal into a large intracellular response. A one-to-one relay would pass the signal on without any gain.'
+    why: 'Amplification comes from the steps that are catalytic. One receptor can activate several G proteins, each cyclase makes many cAMP molecules, and each kinase phosphorylates many targets. Binding steps, such as cAMP attaching to protein kinase A, pass the signal on without adding gain. A one-to-one relay would add none.'
   },
   {
     id: 'HUB-016',
